@@ -11,7 +11,7 @@ await p.keyboard.press('Enter');await p.waitForTimeout(100);let i=await p.evalua
 if(!i){await p.keyboard.press('Enter');i=await p.evaluate(()=>{run(40);const t=RS.ride.t;run(20);return{t:RS.ride.t-t,v:RS.PH.v,kit:document.querySelector('.stop .kt').textContent};});}
 console.log(i);ok(i.t===0&&i.v===0,'the clock and the bike stop');await p.evaluate(async()=>{shot();for(let i=0;i<10;i++){RS.tickOnly(.05);await new Promise(r=>setTimeout(r,60));}});
 const song=await p.evaluate(()=>RS.audio.song);console.log('song',song);ok(song==='shop','shop music');
-const j=await p.evaluate(()=>{const b=RS.audio.buf.shop,sr=b.sampleRate,d=b.getChannelData(0),i=Math.round(.12*sr),n=Math.round(45.71429*sr);let e=0;for(let k=-400;k<400;k++)e=Math.max(e,Math.abs(d[i+k]-d[i+n+k]));return e;});console.log('join differs by',j.toFixed(3));ok(j<.12,'the music joins up');
+const j=await p.evaluate(()=>{const b=RS.audio.buf.shop,q=RS.audio.src.q,sr=b.sampleRate,d=b.getChannelData(0),i=Math.round(q.loopStart*sr),n=Math.round((q.loopEnd-q.loopStart)*sr);let e=0;for(let k=-400;k<400;k++)e=Math.max(e,Math.abs(d[i+k]-d[i+n+k]));return e;});console.log('join differs by',j.toFixed(3));ok(j<.12,'the music joins up');
 if(out){await p.waitForTimeout(500);await p.screenshot({path:out+'/stop2.png'});}
 await p.click('.stop [data-wear]');await p.keyboard.press('Escape');const r=await p.evaluate(()=>{const s=RS.me.s;run(80);return{stop:RS.ride.stop,gone:RS.me.s-s,again:on(),modal:!!document.querySelector('.modal'),hud:!document.querySelector('#hud').classList.contains('hide')};});console.log(r);ok(!r.stop&&r.gone>5&&!r.modal&&r.hud,'the ride carries on');ok(r.again!==i.name,'no second offer');
 await b.close();console.log(bad?'stop: '+bad+' wrong':'stop ok');process.exit(bad?1:0);

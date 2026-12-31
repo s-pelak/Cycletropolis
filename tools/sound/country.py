@@ -1,4 +1,4 @@
-# Menu and garage loops: modern country with a pop low end, kept quiet. In the game: county is the menu. The garage is garage-torque-spec, from serious.py. python3 country.py <name>
+# Menu and garage loops: modern country with a pop low end, kept quiet. An earlier round, no longer in the game. The garage is garage-torque-spec, from serious.py. python3 country.py <name>
 # Needs songs.py beside it for the shared pieces.
 import sys;_a=sys.argv[:];sys.argv=['x','int']
 import builtins
