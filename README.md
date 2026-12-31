@@ -30,7 +30,6 @@ The browser checks in `test/` (`ride1.mjs`, `ble.mjs`, `opts.mjs` and others) dr
 - `src/trainer.js`, `src/pads.js`: Bluetooth trainer, power meter, heart rate and controllers
 - `src/devices.js`: the one Connect button, works out what a device is and remembers it
 - `src/clean.css`: the clean look on every screen, loaded last; `test/clean.mjs` pictures each screen and `test/contrast.py` measures how readable the words are
-- `src/museum.js`: the history of the bike makers
 - `src/keep.js`: makes sure the saved game is there when the game is opened as a file
 - `src/bikes.js`, `src/sim.js`: gears, shift feel, ride physics
 - `src/garage.js`, `src/bikekit.js`, `src/logos.js`: bikes, wheels and their logos
