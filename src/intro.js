@@ -3,16 +3,16 @@
 // A is the game: see film() in main.js for what it hands over.
 import * as THREE from 'three';import {Reflector} from 'three/examples/jsm/objects/Reflector.js';
 import * as G from './garage.js';import {Rider,DEF} from './rider.js';import {partsMat} from './paint.js';import {logoURL} from './logos.js';import {Cloth} from './cloth.js';import {COVER} from './covers.js';import {mat} from './env.js';import {maverick} from './traileggs.js';
-import LOGO from '../assets/logo/film-logo.svg'; // the title card
-import drais from '../assets/history/drais.webp';import steam from '../assets/history/steam.webp';import wheel from '../assets/history/wheel.webp';import abreast from '../assets/history/abreast.webp';import rover from '../assets/history/rover.webp';import tour from '../assets/history/tour.webp';import eight from '../assets/history/eight.webp';
+import LOGO from '../assets/logo/logo-stacked-on-dark.svg'; // the title card
+import steam from '../assets/history/steam.webp';import wheel from '../assets/history/wheel.webp';import abreast from '../assets/history/abreast.webp';import eight from '../assets/history/eight.webp';
 const V=(x,y,z)=>new THREE.Vector3(x,y,z),cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),mix=(a,b,k)=>a+(b-a)*k,ez=k=>{k=cl(k);return k*k*(3-2*k);};
-export const BAR=2.5,END=36; // seconds in a bar of the score, and how many bars there are
+export const BAR=240/126,END=47; // seconds in a bar of the score, and how many bars there are
 const DREAM='ytho',WHEELS='foursure',CHAIR='lawnchair';
 const GARY={...DEF,fc:1,skin:'#e6b08a',hair:'#c9c4bd',style:'short',jersey:'#8db548',accent:'#e35d9a',pattern:'dots',shorts:'#5a3150',helmet:'#f4b740',bike:'#e35d9a',socks:'#fff3df',tache:1,build:'strong',fid:DREAM,pt:0,own:0,wid:WHEELS,fit:{}};
 /* ---- the people who made it, apparently ---- */
 const IDENT='<g class="arm"><path fill-rule="evenodd" d="M-13-54A13 13 0 0 1 13-54L10 24A10 10 0 0 1-10 24ZM-5 24A5 5 0 1 0 5 24A5 5 0 1 0-5 24ZM-4.5-32L-3.6 6H3.6L4.5-32Z"/><g class="ped" transform="translate(0 -54)"><path d="M10-4H22V4H10Z"/><path fill-rule="evenodd" d="M24-20H58L64-14V14L58 20H24L19 14V-14ZM27-13V-5H56V-13ZM27 5V13H56V5Z"/><path d="M24-24h5v4h-5ZM39-24h5v4h-5ZM54-24h5v4h-5ZM24 20h5v4h-5ZM39 20h5v4h-5ZM54 20h5v4h-5Z"/></g></g>'; // a crank arm and a flat pedal, and also a P
 /* ---- the history: real bicycles and real dates (assets/history/SOURCES.md) ---- */
-const HOLD=1,PAST=[[drais,'1817','The bicycle is invented. Pedals are not.'],[steam,'1869','Somebody adds a boiler.'],[wheel,'1870s','The front wheel gets out of hand.'],[rover,'1885','Both wheels are the same size. It took 68 years.'],[abreast,'1886','Couples ride two abreast. The coach behind has to wait.'],[tour,'1903','The first Tour de France. Nineteen days, one gear.'],[eight,'1907','Eight cylinders. 136 miles an hour. This is cheating.']];
+const HOLD=10/4,PAST=[[steam,'1869','Somebody adds a boiler.'],[wheel,'1870s','The front wheel gets out of hand.'],[abreast,'1886','Couples ride two abreast. The coach behind has to wait.'],[eight,'1907','Eight cylinders. 136 miles an hour. This is cheating.']];
 /* ---- the studio ---- */
 function makeStudio(R){
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(26,1.78,.03,60);scene.background=new THREE.Color('#05080a');
@@ -68,7 +68,7 @@ const SHOTS={
  wheel:macro({at(t,k){bike.w=k*2.6;bike.pose();lit(.8);roll(mix(-.5,.4,k));shine(k*1.5-.35,[[-.06,.34,.61]],.12,1.5);eye([-.5,.5-.06*k,1.25-.2*k],[0,.36,.52],26,-.06);}}),
  bolt:macro({at(t,k){lit(.8);roll(mix(-.6,.5,k));shine(k*1.5-.3,[[-.012,.915,.545]],.12,1.5);eye([-.62,1.24-.05*k,-.02+k*.18],[0,.89,.36+k*.05],25,.04);}}),
  // the velvet comes off
- reveal:{len:2,seq:1,set(){bike=bikeOf(DREAM,WHEELS);root.add(bike.g);cover('drop','dream');lamp.visible=true;lamp.scale.z=5.4;},at(t,k,dt){const go=.6;if(t>=go&&sheet.visible)pull(dt);if(t>go+1.25)sheet.visible=false;const s=ez((t-go)/1);shadow.scale.x=mix(1.5,1,s);const l=mix(.5,1,ez((t-go-.15)/.9));lampM.color.set('#fff3df').multiplyScalar(l);lit(l);const u=ez((t-.4)/4.8);root.rotation.y=mix(-.3,-.86,u);roll(mix(-1.1,.5,ez((t-1)/3.8)));shine((t-1.9)/1.5,SPOTS,.42,2.2);eye([mix(-5.8,-4.1,u),mix(.9,.55,u),.25],[0,mix(.6,.42,u),mix(0,-.04,u)],mix(23,22,u));}},
+ reveal:{len:3,seq:1,set(){bike=bikeOf(DREAM,WHEELS);root.add(bike.g);cover('drop','dream');lamp.visible=true;lamp.scale.z=5.4;},at(t,k,dt){const go=.05;if(t>=go&&sheet.visible)pull(dt);if(t>go+1.25)sheet.visible=false;const s=ez((t-go)/1);shadow.scale.x=mix(1.5,1,s);const l=mix(.5,1,ez((t-go-.15)/.9));lampM.color.set('#fff3df').multiplyScalar(l);lit(l);const u=ez((t-.4)/4.8);root.rotation.y=mix(-.3,-.86,u);roll(mix(-1.1,.5,ez((t-1)/3.8)));shine((t-1.5)/1.5,SPOTS,.42,2.2);eye([mix(-5.8,-4.1,u),mix(.9,.55,u),.25],[0,mix(.6,.42,u),mix(0,-.04,u)],mix(23,22,u));}},
   // a look at somebody else's bicycle, in the middle of the race. s swings the light, p and q are where the camera goes, t what it looks at
   fork:look('megasnore',{p:[-1.0,.62,1.5],q:[-.72,.74,1.36],t:[0,.55,.5],u:[0,.62,.46],f:24,at:[[-.09,.62,.5],[-.06,.36,.62]]}),
   red:look('portafoglio',{p:[-.62,1.0,1.42],q:[-.2,.96,1.5],t:[0,.72,.36],u:[0,.76,.38],f:22,at:[[0,.82,.44]]}),
@@ -76,7 +76,7 @@ const SHOTS={
   copper:look('superlight',{p:[-.85,.34,.05],q:[-.72,.4,-.3],t:[0,.3,-.06],u:[0,.33,-.24],f:27,at:[[-.07,.28,-.02],[-.07,.34,-.42]]}),
   tail:look('overdraft',{p:[-1.0,.6,-1.25],q:[-1.15,.78,-.95],t:[0,.42,-.4],u:[0,.52,-.24],f:25,at:[[-.05,.34,-.42],[0,.7,-.2]]}),
  // one more thing
- chair:{len:2,seq:1,set(){bike=bikeOf(CHAIR,'aged');root.add(bike.g);cover('drop','dream');lamp.visible=true;lamp.scale.z=5.4;},at(t,k,dt){const go=.55;if(t>=go&&sheet.visible)pull(dt);if(t>go+1.25)sheet.visible=false;const l=mix(.5,1,ez((t-go-.15)/.9));lampM.color.set('#fff3df').multiplyScalar(l);lit(l);shadow.scale.x=mix(1.5,1,ez(t-go));const u=ez((t-.3)/4.8);root.rotation.y=mix(-.3,-.7,u);roll(mix(-1.1,.5,ez((t-1)/3.8)));shine((t-1.9)/1.4,SPOTS,.42,2.2);eye([mix(-5.8,-4.6,u),mix(.9,.65,u),.25],[0,mix(.6,.5,u),mix(0,-.06,u)],mix(23,21,u));}}};
+ chair:{len:3,seq:1,set(){bike=bikeOf(CHAIR,'aged');root.add(bike.g);cover('drop','dream');lamp.visible=true;lamp.scale.z=5.4;},at(t,k,dt){const go=.55;if(t>=go&&sheet.visible)pull(dt);if(t>go+1.25)sheet.visible=false;const l=mix(.5,1,ez((t-go-.15)/.9));lampM.color.set('#fff3df').multiplyScalar(l);lit(l);shadow.scale.x=mix(1.5,1,ez(t-go));const u=ez((t-.3)/4.8);root.rotation.y=mix(-.3,-.7,u);roll(mix(-1.1,.5,ez((t-1)/3.8)));shine((t-1.9)/1.4,SPOTS,.42,2.2);eye([mix(-5.8,-4.6,u),mix(.9,.65,u),.25],[0,mix(.6,.5,u),mix(0,-.06,u)],mix(23,21,u));}}};
 return{scene,cam,SHOTS,open(n){clear();SHOTS[n].set();}};}
 // keep the picture as wide as it was framed when the window is narrow
 const fit=f=>{const a=innerWidth/innerHeight;return a>=1.6?f:Math.min(100,2*Math.atan(Math.tan(f*Math.PI/360)*Math.min(2.4,1.6/a))*180/Math.PI);};
@@ -95,33 +95,33 @@ function makeRide(A){const {M,Path,camera,me}=A,q={},F={};let path,dt=1/30;const
  const SHOTS={
   // off the line, leading the race. It will not last
   start:{len:1,route:'front-street-crit',s:34.5,v:11,at(t,k,s){gary(s,.1,11,96,{w:520});pack(s-3.4,14,11,t);look(s,mix(5.2,3.4,ez(k)),mix(1.9,1,k),mix(.42,.75,k),s,-1.2,-.1,1.02,mix(38,34,k));}},
-  side:{len:1,route:'front-street-crit',s:115,v:12,at(t,k,s){gary(s,.1,12,102,{w:560});pack(s-2.6,14,12,t);look(this.s+15,0,-4.6,.6,s,-.6-k*1.5,0,.95,34,-.03);}},
+  side:{len:2,route:'front-street-crit',s:115,v:12,at(t,k,s){gary(s,.1,12,102,{w:560});pack(s-2.6,14,12,t);look(this.s+15,0,-4.6,.6,s,-.6-k*1.5,0,.95,34,-.03);}},
   trio:{len:1,edge:['b0',1],f:.4,v:9,at(t,k,s){gary(s,.9,9,76,{w:300});A.soc.trio.forEach((b,i)=>ride(b.r,s-3.4+k*12-i*2.5,-.75,14,100+i*3,{w:300}));look(s,5.8,-2.5,.6,s,.2,-.15,1.05,42,.02);}},
   // she is eighty, and she has a baguette
   brenda:{len:2,edge:['m2',1],f:.35,v:4.2,at(t,k,s){gary(s,.55,4.2,58,{w:330});ride(A.soc.brenda.r,s-4.5+k*8,-1,8,60,{w:60});look(s,4.3,-.6,1.15,s,mix(-1,-.2,k),-.35,1.12,mix(36,40,k));}},
-  cows:{len:1,edge:['p2b',1],f:.3,v:7,at(t,k,s){gary(s,.7,7,80,{w:300});const g=egg('cows');g.children.forEach((m,i)=>{const h=Math.max(0,Math.sin(t*10+i*1.7));put(m,s-6.5+k*9+[3.6,3.2,.4,0,-3][i],[-1.2,-2.8,-1.25,-2.9,-2][i],h*.24);m.rotation.x-=h*.1;});look(s,6.4,-.1,1.25,s,-1,-.9,1.05,mix(41,37,k));}},
+  cows:{len:2,edge:['p2b',1],f:.3,v:7,at(t,k,s){gary(s,.7,7,80,{w:300});const g=egg('cows');g.children.forEach((m,i)=>{const h=Math.max(0,Math.sin(t*10+i*1.7));put(m,s-6.5+k*9+[3.6,3.2,.4,0,-3][i],[-1.2,-2.8,-1.25,-2.9,-2][i],h*.24);m.rotation.x-=h*.1;});look(s,6.4,-.1,1.25,s,-1,-.9,1.05,mix(41,37,k));}},
   pigeon:{len:1,edge:['fb',1],f:.4,v:1.6,at(t,k,s){gary(s,1.6,1.6,30,{w:120});const g=egg('pigeon');put(g,s+.2+k*1.9,3,.05+Math.abs(Math.sin(t*9))*.06);g.scale.setScalar(1.5);g.rotation.z=Math.sin(t*18)*.06;look(s,4.2,3.7,.5,s,0,2.3,.82,40);}},
   // off the hay, over Gary, no pedals
   maverick:{len:2,edge:['p2b',1],f:.7,v:3,at(t,k,s){gary(s,.75,3,40,{w:310,mood:1});const D=A.folk.dale.r;put(D.g,s+2.9+k*.5,-1.8);D.update(dt,3);const u=cl((k-.2)/.6),r=ez(u*1.05)*Math.PI*2,a=kid.userData.a,on=k<.2;put(kid,s-1.1+(on?k*1.2:.24+u*3.4),on?-1.8:mix(-1.8,2.3,u),on?2.1:mix(2.1,0,u)+1.5*4*u*(1-u));if(u<1)kid.rotation.y-=.45*Math.sin(Math.PI*u);a.rotation.set(-r,0,0);a.position.set(0,.6-.6*Math.cos(r),.6*Math.sin(r));if(k>.8)kid.position.addScaledVector(V(q.dx,0,q.dz),(k-.8)*8);look(s,6.6,.9,.75,s,0,.1,mix(1.75,1.5,ez(k*1.3-.3)),52);}},
   // something in the lake, with good safety habits
   serpent:{len:1,v:8,init(){const S=A.eggs().ser;this.p=S[1]||S[0];let b=1e9;for(const id of['l1','l2','l8','l3x','g2']){const e=M.EMAP[id];if(!e)continue;for(let i=10;i<e.n-14;i+=2){const d=Math.hypot(this.p.x-e.X[i],this.p.z-e.Z[i]);if(d<b){b=d;this.edge=[id,1];this.i=i/e.n;}}}path=new Path([this.edge],false);const s=this.i*path.total;at(s);this.l=(this.p.x-q.x)*-q.dz+(this.p.z-q.z)*q.dx;this.s=Math.max(2,s-8);},at(t,k,s){const g=egg('serpent'),sd=Math.sign(this.l),P=this.p,c=this.s+9;gary(s,-sd*.3,8,84,{w:260});at(c);g.position.set(P.x,mix(-13,.8,ez(k*2.2)),P.z);g.rotation.set(0,Math.atan2(q.x-P.x,q.z-P.z)+.3*(1-k),0);g.children.forEach((m,i)=>{if(i)m.position.y=-.9+Math.sin(k*4-i*1.1)*.7;});const dy=2-q.y;g.scale.setScalar(1.8);look(c,0,-sd*13,4.4,c,mix(-2.5,-1,k),this.l,dy-2,mix(16,13.5,k));}},
   // the line, at last. Everybody else is home. The snail is not
-  finish:{len:2,route:'front-street-crit',s:26.3,v:4.4,golden:1,at(t,k,s){gary(s,-.7,4.4,96,{w:900});const g=egg('snail').children[0],L=41.4;put(g,L+mix(-5.4,4.7,k),1.15,Math.abs(Math.sin(t*26))*.05);g.scale.set(.95,.95,1.06);g.rotation.x-=.1;look(L+mix(6.8,6.4,k),0,mix(-.4,.3,k),mix(.5,.62,k),L-3,0,.25,mix(1.9,1.35,ez(k)),50);}}};
+  finish:{len:4,route:'front-street-crit',s:26.3,v:4.4,golden:1,at(t,k,s){gary(s,-.7,4.4,96,{w:900});const g=egg('snail').children[0],L=41.4;put(g,L+mix(-5.4,4.7,k),1.15,Math.abs(Math.sin(t*26))*.05);g.scale.set(.95,.95,1.06);g.rotation.x-=.1;look(L+mix(6.8,6.4,k),0,mix(-.4,.3,k),mix(.5,.62,k),L-3,0,.25,mix(1.9,1.35,ez(k)),50);}}};
  F.SHOTS=SHOTS;
  F.open=n=>{const S=SHOTS[n];S.init?.();const r=S.route&&M.ROUTES.find(r=>r.id===S.route);path=r?new Path(r.legs,true):new Path([S.edge],false);if(S.f)S.s=path.total*S.f;A.light(S.golden?'golden':'day');for(const b of A.bots)b.r.g.visible=false;extra.children.forEach(o=>o.visible=false);A.eggs().g.children.forEach(o=>o.visible=false);A.cut(path,S.s,S.v);};
  F.at=(n,t,d)=>{dt=d;const S=SHOTS[n],s=S.s+S.v*t;S.at(t,t/(S.len*BAR),s);A.road(d,s,S.v);};
  F.free=()=>{extra.removeFromParent();for(const b of A.bots)b.r.g.visible=false;};
  return F;}
 /* ---- the running order and the words, in bars ---- */
-const CUT=[['i','ident',2],['h','past',7],['s','dark'],['s','chain'],['s','wheel'],['s','bolt'],['s','reveal'],['r','start'],['s','fork'],['r','side'],['s','half'],['r','brenda'],['r','cows'],['s','copper'],['r','trio'],['r','pigeon'],['s','red'],['r','maverick'],['r','serpent'],['s','tail'],['r','finish'],['','name',2],['s','chair']];
+const CUT=[['i','ident',2],['h','past',10],['s','dark'],['s','chain'],['s','wheel'],['s','bolt'],['s','reveal'],['r','start'],['s','fork'],['r','side'],['s','half'],['r','brenda'],['s','copper'],['r','trio'],['r','cows'],['s','red'],['r','pigeon'],['r','maverick'],['s','tail'],['r','serpent'],['r','finish'],['','name',4],['s','chair']];
 const now=(n,sub)=>`<div class="fc-now"><h2>${n}</h2><p>${sub}</p></div>`;
 const make=(k,big)=>{const f=G.FRAMES[k];return`<div class="fc-bike${big?' big':''}"><img src="${logoURL(f.b,'#f6f1e6')}" alt="${G.BRANDS[f.b].name}">${big?`<h2>${f.n}</h2>`:''}</div>`;};
 const line=t=>`<p class="fc-line">${t}</p>`;
 // what is on screen, by shot: from and to are bars into it
 const WORDS=()=>({dark:[[.3,.94,line('Two hundred years of progress.')]],chain:[[.08,.94,line('Every tooth measured.')]],wheel:[[.06,.94,line('Every spoke counted.')]],bolt:[[.06,.94,line('Every bolt spoken to.')]],
- reveal:[[.85,1.95,make(DREAM,1)]],brenda:[[.1,1.96,now('Brenda, 80','Fully electric. One baguette.')]],trio:[[.08,.96,now('The Three Stravatiers','One for all')]],cows:[[.08,.96,now('Chamois Butte herd','Two abreast, where legal')]],pigeon:[[.08,.96,now('The bridge commuter','On foot')]],
- maverick:[[.1,1.96,now('Maverick, 4','No pedals')]],serpent:[[.08,.96,now('Unidentified','Helmet: yes')]],finish:[[1.05,1.98,now('The snail','A new course record')]],
- name:[[.1,1.9,`<div class="fc-name">${LOGO}<p>The real pedaling simulator</p></div>`]],chair:[[.6,1.85,'<div class="fc-also">Also available</div>'+make(CHAIR,1)]]});
+ reveal:[[1.05,2.94,make(DREAM,1)]],brenda:[[.1,1.96,now('Brenda, 80','Fully electric. One baguette.')]],trio:[[.08,.96,now('The Three Stravatiers','One for all')]],cows:[[.1,1.96,now('Chamois Butte herd','Two abreast, where legal')]],pigeon:[[.08,.96,now('The bridge commuter','On foot')]],
+ maverick:[[.1,1.96,now('Maverick, 4','No pedals')]],serpent:[[.08,.96,now('Unidentified','Helmet: yes')]],finish:[[2.0,3.96,now('The snail','A new course record')]],
+ name:[[.08,3.85,`<div class="fc-name">${LOGO}<p>The real pedaling simulator</p></div>`]],chair:[[.8,2.8,'<div class="fc-also">Also available</div>'+make(CHAIR,1)]]});
 // the credits. Nobody in them is real, except one
 const CREDITS={start:['Executive producer','Stefan'],fork:['Suspension engineering','Bob Dampen'],side:['Race direction','Drew Peloton'],half:['Weight reduction','Stefan'],brenda:['Stunt coordinator','Brenda'],cows:['Livestock supervisor','Angus Butte'],copper:['Drivetrain supervisor','Crank Linkwood'],trio:['Wardrobe','Lycra Fields'],pigeon:['Bridge unit','Homer Coop'],red:['Paint and finish','Claire Cote'],maverick:['Safety officer','Position vacant'],serpent:['Underwater unit','Loch Smith'],tail:['Wheel truing','Truman Spokes'],finish:['Directed by','Stefan']};
 const CSS=`body.filming>*:not(#gl):not(#film):not(#load):not(#fade){display:none!important}#film{position:fixed;inset:0;z-index:40;color:#fff;font-family:var(--ui);user-select:none;-webkit-user-select:none}#film.gate,#film .fc-blk{background:#05080a}#film .fc-blk{position:absolute;inset:0;opacity:0}#film .fc-sh{position:absolute;inset:auto 0 0;height:46%;background:linear-gradient(transparent,rgba(5,8,10,.62));opacity:0}#film .fc-cr{position:absolute;right:max(5vw,24px);bottom:max(8vh,40px);text-align:right;text-shadow:0 1px 14px rgba(5,8,10,.7);line-height:1.2}#film .fc-cr small{display:block;font-weight:500;font-size:clamp(15px,1.3vw,20px)}#film .fc-cr b{font-weight:600;font-size:clamp(20px,2vw,32px)}#film .fc-w,#film .fc-x{position:absolute;inset:0}#film .fc-w{opacity:0}
@@ -152,7 +152,7 @@ export function makeIntro(A){
   end(){if(over)return;over=true;play?.stop();el.style.transition='opacity .5s';el.style.background='#05080a';A.done(()=>{document.body.classList.remove('filming');R.free();el.style.opacity=0;setTimeout(()=>{el.remove();st.remove();},550);});},
   tick(dt){if(!on||t<0||over)return;const n=play?.time();let d=dt;if(n!==undefined){d=cl(n-t,0,.5);}F.show(t+d,d);},
   show(T,d){t=T;const b=t/BAR;if(b>=END-.02){F.end();return;}const c=L.find(c=>b<c.b)||L.at(-1);if(c!==shot){if(shot?.cr)shot.cr.hidden=true;shot=c;if(c.cr)c.cr.hidden=false;hist.hidden=c.k!=='h';idn.hidden=c.k!=='i';skip.style.color=c.k==='i'?'#111416':'';skip.style.textShadow=c.k==='i'?'none':'';if(c.k==='s'||c.k==='r')(c.k==='s'?S:R).open(c.n);}
-   const u=b-c.a;if(c.k==='h')past(u);else if(c.k==='i')ident(u);else if(c.k)draw(c,t-c.a*BAR,d);blk.style.opacity=!c.k||/[hi]/.test(c.k)?1:c.n==='chair'?Math.max(1-ez(u/.12),ez((u-1.8)/.16)):0;if(c.cr)c.cr.style.opacity=ez((u-.1)/.08)*ez(((c.n==='finish'?1.02:c.b-c.a)-.04-u)/.06);shd.style.opacity=c.k==='r'||c.k==='s'&&c.n!=='reveal'&&c.n!=='chair'?1:0;
+   const u=b-c.a;if(c.k==='h')past(u);else if(c.k==='i')ident(u);else if(c.k)draw(c,t-c.a*BAR,d);blk.style.opacity=!c.k||/[hi]/.test(c.k)?1:c.n==='chair'?Math.max(1-ez(u/.12),ez((u-2.75)/.2)):0;if(c.cr)c.cr.style.opacity=ez((u-.1)/.08)*ez(((c.n==='finish'?1.95:c.b-c.a)-.04-u)/.06);shd.style.opacity=c.k==='r'||c.k==='s'&&c.n!=='reveal'&&c.n!=='chair'?1:0;
    const w=c.w.find(w=>u>=w[0]&&u<w[1]);if(w!==word){if(word)word[3].hidden=true;if(w)w[3].hidden=false;word=w;}if(w){const f=c.k==='r'?.05:.12;wd.style.opacity=cl(Math.min((u-w[0])/f,(w[1]-u)/f)).toFixed(3);}}};
  function draw(c,s,d){if(c.k==='s'){const o=S.SHOTS[c.n];o.at(s,s/(o.len*BAR),d);A.draw(S.scene,S.cam,d);}else{R.at(c.n,s,d);A.draw(null,null,d);}}
  return F;}

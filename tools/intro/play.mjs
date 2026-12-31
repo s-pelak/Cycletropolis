@@ -3,7 +3,7 @@
 //   RANGE=0-600 node tools/intro/play.mjs film       every frame, 30 a second, into $OUT/film
 // SIZE=1280x720 Q=high OUT=/tmp/film
 import {createRequire} from 'module';import fs from 'node:fs';const {chromium}=createRequire(import.meta.url)('playwright');
-const OUT=process.env.OUT||'/tmp/film',[,,mode,arg]=process.argv,[W,H]=(process.env.SIZE||'1280x720').split('x').map(Number),BAR=2.5,FPS=30,html=process.env.HTML||new URL('../../dist/Cycletropolis.html',import.meta.url).pathname;
+const OUT=process.env.OUT||'/tmp/film',[,,mode,arg]=process.argv,[W,H]=(process.env.SIZE||'1280x720').split('x').map(Number),BAR=240/126,FPS=30,html=process.env.HTML||new URL('../../dist/Cycletropolis.html',import.meta.url).pathname;
 const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const p=await b.newPage({viewport:{width:W,height:H},hasTouch:W<900,isMobile:W<900});p.on('pageerror',e=>console.log('ERR',e.stack.slice(0,900)));p.on('console',m=>m.type()==='error'&&console.log(m.text().slice(0,300)));
 const a=Date.now();await p.goto(`file://${html}?intro&q=${process.env.Q||'high'}`);await p.waitForFunction('window.RS?.film?.waiting&&!document.querySelector("#film .fc-go").hidden',null,{timeout:400000});await p.waitForFunction('!document.querySelector("#load")');console.log('ready',(Date.now()-a)/1000|0,'s');
 const D=`${OUT}/film`;fs.mkdirSync(`${OUT}/shots`,{recursive:true});fs.mkdirSync(D,{recursive:true});
