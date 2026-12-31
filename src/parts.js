@@ -13,7 +13,7 @@ export const PARTS={
   race:o('Incontinental GP5001',340,{kg:-.1,sm:.87,ro:.975},'The fastest one. Leaks a little when it gets excited.')}},
  hubs:{n:'Hubs',spin:1,cp:60,col:['black','silver','gold','red','orange','pink','purple','blue','oil'],cn:'Hub color',k:{
   stock:o('Whatever Came With It',0,{},'It goes around. It has always gone around.'),
-  loud:o('DT Swizzle',180,{kg:-.015,sm:.997,ro:.998,hub:'loud'},'A firm, confident click. People assume you know things.'),
+  loud:o('DT Ched Extra Sharp',180,{kg:-.015,sm:.997,ro:.998,hub:'loud'},'A firm, confident click. People assume you know things.'),
   hush:o('Phonyx Silent',280,{kg:.03,sm:.992,ro:.996,hub:'silent'},'Coasts without a sound. Sneak up on friends.'),
   bees:o('Crisp King Buzz',380,{kg:-.02,sm:.993,ro:.996,hub:'bees'},'Everyone will know when you stop pedaling. Everyone.'),
   ceramic:o('Ceramic Speeding',620,{kg:-.04,sm:.975,ro:.988},'Tiny plates, spinning. You will bring them up at dinner.')}},
@@ -88,7 +88,7 @@ export function dressParts(b,k,wid,fit,env){b.ms??=[];const F=G.FRAMES[k],tw=BKi
  if(carbon&&fit.bars?.k==='carbon')for(const h of['#e3e7e9','#dfe4e6'])fj.push([h,'#0f1012',[.35,.16],near]);
  const pal=F.paint[b.look.pt||0]||F.paint[0];
  if(on(fit.bars)){const tape=pal.t||(new THREE.Color(pal[0]).getHSL({}).l>.72&&F.t==='road'?'#f3f1ea':'#15171a');for(const h of[tape,'#141518'])fj.push([h,hex(fit.bars.c),null,(x,y,z)=>near(x,y,z)&&Math.abs(x)>.1]);}
- if(on(fit.chain))for(const h of['#565d62','#c98a3a'])fj.push([h,hex(fit.chain.c),[.95,.24],(x,y,z)=>x<0&&y<.5,(x,y,z)=>z*2.2+y]);
+ if(on(fit.chain))for(const h of['#565d62','#c98a3a','#8b9399','#e0a24e'])fj.push([h,hex(fit.chain.c),[.95,.24],(x,y,z)=>x<0&&y<.5,(x,y,z)=>z*2.2+y]);
  // drivetrain: cranks, rings, cassette and derailleur in the maker's own finish
  const gr=kinds('group',k,wid).L.includes(fit.group?.k)?fit.group.k:'stock',GR={ultimato:['#3a3f45','#5b6268','#aab1b5','#3a3f45'],durable:['#16181c','#1f2226','#c9ced1','#16181c'],rouge:['#101113','#d9dde0','#b9c0c4','#b01f2a'],champ:['#0e0f11','#d8dcde','#c9a86a','#c9ced1'],extra:['#4a4f55','#23262a','#aab1b5','#4a4f55'],seagull:['#101113','#c9a24a','#c9a24a','#101113']}[gr];
  if(GR){const c=['champ','rouge','seagull'].includes(gr)?[.3,.16]:[.9,.24],j=[['#121417',GR[0],c],['#15171a',GR[0],c],['#aeb5b9',GR[1],[.95,.22]],['#8c9498',GR[1],[.95,.26]]];if(b.ck)swap(b,b.ck,j);const back=(x,y,z)=>z<-.3&&y<.5;fj.push(['#c3c9cc',GR[2],null,back],['#202428',GR[3],[.7,.25],(x,y,z)=>back(x,y,z)&&x<-.03]);}

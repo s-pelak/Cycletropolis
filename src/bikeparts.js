@@ -1,0 +1,115 @@
+// The small hard parts that make a bike look real up close: brakes, rotors, chain links, pedals, hoses, and the lettering on forks, shocks and tires.
+// t is the kit from bikekit.js. Space is the same: +z forward, y up, -x is the drive side.
+import * as THREE from 'three';import {word,wordW} from './logos.js';import {FRAMES} from './garage.js';import {layout,forkOf} from './mtb.js';
+const V=(x,y,z)=>new THREE.Vector3(x,y,z),lerp=(a,b,t)=>a+(b-a)*t;
+const RX=.042; // the plane the brake rotors turn in
+// where a flat cut through some geometry lands: calls f with the crossing points. ax is 1 for a level cut, 2 for a cut across the bike
+function cut(gs,ax,c,f){for(const g of gs){const p=g.attributes.position.array,ix=g.index?.array,n=ix?ix.length:p.length/3,I=i=>(ix?ix[i]:i)*3;for(let i=0;i<n;i+=3)for(let j=0;j<3;j++){const a=I(i+j),b=I(i+(j+1)%3),u=p[a+ax]-c,v=p[b+ax]-c;if(u*v<0){const k=u/(u-v);f(lerp(p[a],p[b],k),lerp(p[a+1],p[b+1],k),lerp(p[a+2],p[b+2],k));}}}}
+// One brake caliper. C is the axle, T runs along the leg or stay it is bolted to, N points away from that leg. off is how far the mounting face is from the axle line
+function caliper(t,C,T,N,off,tw,mount){const {p,fin,plate,blobby,cyl,rod,pl,K,mats:{ALU,BLK,RUB}}=t,at=(a,b,x=RX)=>C.clone().addScaledVector(T,a).addScaledVector(N,off+b).setX(x),out=P=>blobby(P.map(([a,b])=>at(a,b,0)),4),W=.0068;
+ // two halves with the rotor running between them, and a bridge over its edge
+ const body=out([[.036,.002],[.034,.02],[.043,.0275],[.062,.029],[.082,.0265],[.09,.017],[.088,.002],[.062,.0005]]);
+ for(const s of[-1,1]){p.push(fin(K.paint(plate(body,.0088,.0022).translate(RX+s*.0105,0,0),'#1c1f22'),[.6,.3]));for(const a of[.05,.074]){const q=at(a,.0145);p.push(cyl(.0078,.0078,.0022,'#2b2f33',20,RX+s*.0175+(s>0?.0022:0),q.y,q.z,[.8,.25]),cyl(.0042,.0042,.0028,'#c9ced1',12,RX+s*.0175+(s>0?.0028:0),q.y,q.z,ALU));}}
+ p.push(fin(K.paint(plate(out([[.082,.004],[.081,.022],[.088,.023],[.0925,.016],[.0915,.004]]),.026,.0015).translate(RX,0,0),'#1c1f22'),[.6,.3]));
+ // brake pads with cooling fins, and the pin that holds them
+ for(const s of[-1,1]){p.push(fin(K.paint(plate(out([[.05,.012],[.05,.032],[.054,.0335],[.07,.0335],[.074,.032],[.074,.012]]),.0016,0).translate(RX+s*W*.55,0,0),'#b9c0c4'),[.9,.3]));}
+ {const q=at(.062,.0262);p.push(cyl(.0014,.0014,.034,'#dfe3e4',8,RX+.017,q.y,q.z,ALU));}
+ // feet and bolts that hold it to the frame
+ for(const a of[.039,.085]){const q=at(a,.0035),d=at(a,.0095);p.push(rod(at(a,-Math.min(.012,off*.6)),q,.0062,'#1c1f22',{seg:14},BLK),rod(q,d,.0044,'#c9ced1',{seg:12},ALU));}
+ // hose
+ if(mount){const P=[at(.09,.016,RX+.004),at(.104,.019,RX+.005),...mount(at)];p.push(rod(at(.086,.016,RX+.004),at(.096,.0175,RX+.0045),.0042,'#c9ced1',{seg:12},ALU),pl(P,{w:.0024,f:.0024,e:2,n:P.length*5,s:7},'#101113',RUB));}}
+// Finds the leg and the stay on this frame, whatever their shape, and sits a caliper right on each
+export function brakes(t,F,R,HB,mtb,lo,leaf){const {l,p,fin,K,mats:{BLK}}=t,all=[...l,...p];
+ const back=y=>{let z=1e9;cut(all,1,y,(X,Y,Z)=>{if(X>.03&&X<.1&&Math.abs(Z-F.z)<.13&&Z<z)z=Z;});return z<1e8?z:null;},top=z=>{const Q=[];cut(all,2,z,(X,Y,Z)=>{if(X>.026&&X<.08&&Y<R.y+.06&&Y>R.y-.13)Q.push(Y);});if(!Q.length)return null;Q.sort((a,b)=>a-b);let y=Q[0];for(const q of Q){if(q-y>.007)break;y=q;}return y;}; // the lowest tube there is the chainstay
+ // front: behind the left leg
+ {const y0=F.y+.035,y1=F.y+.092,a=back(y0)??F.z-.03,b=back(y1)??a-.02,T=V(0,y1-y0,b-a).normalize(),N=V(0,T.z,-T.y),off=leaf?-.006:Math.max(.008,V(0,y0-F.y,a-F.z).dot(N)+.001);if(leaf){T.set(0,.86,-.51);N.set(0,-.51,-.86);}
+  if(lo)p.push(fin(K.at(K.box(.032,.056,.03,'#1c1f22',{sharp:1}),RX,F.y+T.y*.034+N.y*(off+.014),F.z+T.z*.034+N.z*(off+.014),Math.atan2(T.z,T.y)),BLK));
+  else caliper(t,F,T,N,off,0,mtb?null:at=>[at(.125,.012,RX+.008),at(.15,-.004,RX+.01)]);
+  t.front={T,N,off};}
+ // back: on top of the left chainstay, in the corner under the seatstay
+ {const z0=R.z+.04,z1=R.z+.088,a=top(z0)??R.y+.012,b=top(z1)??a,T=V(0,Math.max(-.022,Math.min(.022,b-a)),z1-z0).normalize(),N=V(0,T.z,-T.y),off=Math.max(-.012,Math.min(.022,V(0,(a+b)/2-R.y,(z0+z1)/2-R.z).dot(N)+.001));
+  if(lo)p.push(fin(K.at(K.box(.032,.03,.056,'#1c1f22',{sharp:1}),RX,R.y+T.y*.062+N.y*off,R.z+T.z*.062+N.z*off,-Math.atan2(T.y,T.z)),BLK));
+  else caliper(t,R,T,N,off,0,at=>[at(.122,.012,RX+.004),at(.15,-.003,RX)]);}}
+// the hoses on a flat-bar bike: front brake down the leg, back brake and seat lever into the side of the head tube
+export function hoses(t,L,B,HB,F){const {p,pl,mats:{RUB}}=t,d=B.clone().sub(V(0,.903,.532)),q=(x,y,z)=>V(x,y,z).add(d),h=(P,r=.0025)=>p.push(pl(P,{w:r,f:r,e:2,n:28,s:7},'#101113',RUB)),a=L.ax,mid=L.HB.clone().lerp(L.HT,.5),port=(x,k)=>L.HB.clone().lerp(L.HT,k).add(V(x,0,-.012));
+ h([q(-.216,.902,.536),q(-.16,.885,.575),V(-.07,mid.y+.045,mid.z+.115),V(-.018,mid.y+.012,mid.z+.082),V(.026,mid.y-.004,mid.z+.036),port(.03,.42)]);h([q(-.2,.9,.51),q(-.13,.875,.56),V(-.035,mid.y+.03,mid.z+.098),V(.016,mid.y,mid.z+.066),V(.03,mid.y-.016,mid.z+.022),port(.03,.24)],.0021);
+ const f=t.front,k=L.dc?null:forkOf(L);if(!k||!f||L.lefty||L.rfork||L.truss){h([q(.216,.902,.536),q(.16,.88,.57),V(.075,mid.y+.03,mid.z+.1),V(.04,mid.y-.05,mid.z+.07)]);return;}
+ const g=k.legs[1],u=g.end.clone().sub(g.top).normalize(),n=V(0,-u.z,u.y).multiplyScalar(-1),on=(s,o,x=.004)=>g.top.clone().lerp(g.end,s).addScaledVector(n,o).add(V(x,0,0)),nb=n.z<0?1:-1,at=(m,b)=>F.clone().addScaledVector(f.T,m).addScaledVector(f.N,f.off+b).setX(RX+.004);
+ h([q(.216,.902,.536),q(.165,.88,.575),V(.112,k.cz.y+.05,k.cz.z+.085),on(.26,nb*.004,.032),on(.44,nb*.026,.012),on(.62,nb*.027,.004),at(.115,.017),at(.092,.016)]);
+ for(const s of[.43,.62])p.push(pl([on(s,nb*.018,.012),on(s,nb*.03,.008)],{w:.0045,f:.0045,e:3,n:1,s:8},'#1c1f22',RUB));}
+// a brake rotor: a steel ring with vents, riveted to a dark star
+export function rotor(t,dr,lo){const {l,fin,plate,blobby,cyl,K,n_,mats:{ALU}}=t;if(lo){l.push(fin(K.paint(new THREE.RingGeometry(dr-.0165,dr,18).rotateY(Math.PI/2).translate(RX,0,0),'#c4cbce'),[.95,.24]),fin(K.paint(new THREE.RingGeometry(dr-.0165,dr,18).rotateY(-Math.PI/2).translate(RX,0,0),'#c4cbce'),[.95,.24]));return;}
+ const s=new THREE.Shape(),h=new THREE.Path(),k=132,P=(o,r,i,d=1)=>{const a=i/k*6.2832*d;i?o.lineTo(Math.cos(a)*r,Math.sin(a)*r):o.moveTo(r,0);};for(let i=0;i<=k;i++)P(s,dr+Math.cos(i/k*6.2832*12)*.0005,i);for(let i=0;i<=k;i++)P(h,dr-.0155+Math.cos(i/k*6.2832*12)*.0012,i,-1);s.holes.push(h);
+ for(let i=0;i<36;i++){const a=i/36*6.2832,r=dr-.0036-(i%3)*.0042,q=new THREE.Path(),c=Math.cos(a+.05*(i%3)),d=Math.sin(a+.05*(i%3));q.absarc(c*r,d*r,.0015,0,6.2832,true);s.holes.push(q);}
+ const g=new THREE.ExtrudeGeometry(s,{depth:.0018,bevelEnabled:false,curveSegments:4});g.rotateY(Math.PI/2);g.translate(RX-.0009,0,0);l.push(fin(K.paint(g,'#c4cbce'),[.95,.24]));
+ // the star: five swept arms with daylight between them
+ const O=[],N=6;for(let i=0;i<N;i++){const a=i/N*6.2832,q=(r,b)=>V(0,Math.cos(a+b)*r,Math.sin(a+b)*r);O.push(q(.021,-.36),q(.0245,-.1),q(dr-.0135,.2),q(dr-.0125,.215),q(dr-.0125,.265),q(dr-.0135,.28),q(.0275,.12),q(.022,.3));}
+ l.push(fin(K.paint(plate(O,.0024,.0004,[[0,0,.0135]]).translate(RX,0,0),'#2b2f34'),[.75,.3]),cyl(.0175,.0175,.005,'#3b4146',24,RX+.0055,0,0,ALU));
+ for(let i=0;i<N;i++){const a=i/N*6.2832+.24,r=dr-.0138;l.push(cyl(.0026,.0026,.0042,'#e2e6e8',8,RX+.0021,Math.cos(a)*r,Math.sin(a)*r,ALU));}}
+// chain links along a run of points: wide and narrow plates in turn, each one pinched in the middle
+export function links(t,P,col='#565d62',mr=[.95,.32],out='#8b9399'){const {fin,K}=t,C=P.length>2?new THREE.CatmullRomCurve3(P,false,'centripetal'):null,L=C?C.getLength():P[0].distanceTo(P[1]),n=Math.max(1,Math.round(L/.0127)),pt=k=>C?C.getPointAt(k):P[0].clone().lerp(P[1],k),A=[],B=[],pins=[];let pos;const X=V(1,0,0),q=(a,b,c,d)=>{for(const v of[a,b,c,a,c,d])pos.push(v.x,v.y,v.z);};
+ for(let i=0;i<n;i++){const a=pt(i/n),b=pt((i+1)/n),d=b.clone().sub(a).normalize(),u=V(0,d.z,-d.y),w=i%2?.0021:.0032;pos=i%2?A:B;const E=[[-.0036,.0024],[0,.0041],[.5,.0027],[1,.0041],[1.0001,.0024]],S=E.map(([k,h],j)=>{const c=a.clone().lerp(b,Math.min(1,Math.max(0,k)));if(!j)c.addScaledVector(d,-.0034);if(j===4)c.addScaledVector(d,.0034);return[[1,1],[1,-1],[-1,-1],[-1,1]].map(([x,y])=>c.clone().addScaledVector(X,x*w).addScaledVector(u,y*h));});
+  for(let j=0;j<4;j++)for(let m=0;m<4;m++)q(S[j][m],S[j+1][m],S[j+1][(m+1)%4],S[j][(m+1)%4]);
+  // the pins, as small bright heads on both sides of the wide links
+  if(!(i%2))for(const c of[a,b])for(const x of[-1,1])for(let m=0;m<6;m++){const h=k=>c.clone().add(V(x*.0035,Math.cos(k*1.0472)*.0015,Math.sin(k*1.0472)*.0015)),o=c.clone().add(V(x*.0035,0,0)),e=h(m),f=h(m+1);for(const v of x>0?[o,e,f]:[o,f,e])pins.push(v.x,v.y,v.z);}}
+ const mk=(p,c)=>{if(!p.length)return null;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.computeVertexNormals();return fin(K.paint(g,c),mr);};return[mk(A,col),mk(B,out),mk(pins,'#dfe3e4')];}
+// pedals, level with the shoe. x is outward on either side, so both feet can share one
+export function pedal(t,type,lo){const {fin,plate,blobby,cyl,rod,K,mats:{BLK,CARB,ALU}}=t;if(lo)return fin(K.at(type==='mtb'?K.box(.1,.013,.096,'#202428',{sharp:1}):K.box(.05,.011,.066,'#1a1c1f',{sharp:1}),0,-.006,0),BLK);const l=[],flat=(P,h,c,mr,o=[])=>l.push(fin(K.paint(plate(P.map(([x,z])=>V(0,x,z)),h,.0018,o).rotateZ(Math.PI/2),c),mr));
+ if(type==='mtb'){const O=blobby([[-.05,-.034],[-.044,-.047],[0,-.049],[.044,-.047],[.05,-.034],[.052,0],[.05,.034],[.044,.047],[0,.049],[-.044,.047],[-.05,.034],[-.052,0]].map(([x,z])=>V(0,x,z)),2).map(v=>[v.y,v.z]);flat(O,.0095,'#202428',[.7,.32],[[-.026,.026,.0135],[.026,.026,.0135],[-.026,-.026,.0135],[.026,-.026,.0135]]);l.push(rod(V(-.052,0,0),V(.052,0,0),.0085,'#24282c',{seg:14},ALU));
+  for(const x of[-.042,0,.042])for(const z of[-.04,.04])for(const s of[-1,1])l.push(rod(V(x,s*.005,z),V(x,s*.0098,z),.0021,'#c9ced1',{seg:6},ALU));}
+ else{flat(blobby([[-.026,-.03],[-.03,-.006],[-.024,.016],[-.013,.04],[0,.045],[.013,.04],[.024,.016],[.03,-.006],[.026,-.03],[0,-.034]].map(([x,z])=>V(0,x,z)),3).map(v=>[v.y,v.z]),.0085,'#1a1c1f',CARB,[[0,.024,.0085]]);l.push(fin(K.at(K.box(.046,.004,.022,'#c9ced1',{b:.001}),0,.004,-.006),ALU),rod(V(-.034,0,0),V(.034,0,0),.0076,'#24282c',{seg:14},ALU),fin(K.at(K.box(.03,.008,.01,'#2c3136',{b:.002}),0,.001,-.034),[.6,.3]));}
+ return K.merge(l);}
+/* ---- lettering ---- */
+const mkTex=c=>{const x=new THREE.CanvasTexture(c);x.colorSpace=THREE.SRGBColorSpace;x.anisotropy=8;return x;},mkMat=c=>new THREE.MeshStandardMaterial({map:mkTex(c),roughness:.34,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3});
+// who made the fork: gold legs are Wolv, a plain steel bike gets a Suntan, everybody else wears RockSocks
+export function forkMaker(id){const F=FRAMES[id],s=F.sh,L=layout(s.lay);if(!L||L.lefty||L.truss||L.rfork||L.rigid||L.rd&&!L.sus||!L.fork)return null;const h=new THREE.Color(L.fork[0]).getHSL({}),big=s.trav||.1;
+ if(L.round&&L.hard)return{b:'tan',n:'Barely',s:'Moves if you do'};if(h.s>.3&&h.l<.62)return{b:'wolv',n:big>=.19?'40 Howler':big>=.16?'38 Howler':big>=.14?'36 Growl':'34 Pup',s:'Factory Reset'};return{b:'socks',n:big>=.19?'Boxers':big>=.16?'Zebra':big>=.13?'Spike':'Kid',s:'Ultimate-ish'};}
+// panels that wrap around the outside of each fork leg, and around the shock
+export function fits(id){const M=forkMaker(id);if(!M)return null;const F=FRAMES[id],L=layout(F.sh.lay),k=forkOf(L),c=document.createElement('canvas');c.width=1024;c.height=512;const x=c.getContext('2d'),dark=new THREE.Color(L.fork[1]).getHSL({}).l<.4,ink=dark?'#f4f1e6':'#17191c',hot=M.b==='wolv'?(dark?'#ff7f2a':'#17191c'):M.b==='socks'?(dark?'#ff4a3a':'#c4202c'):'#f0a23a',H=128,w=wordW(M.b,H),q=Math.min(1,680/w);
+ // top half: the leg. Bottom half: the shock
+ x.save();x.translate(24,128-H*q/2);x.scale(q,q);word(x,M.b,H,ink);x.restore();const X=24+w*q+34;x.fillStyle=hot;x.textBaseline='middle';x.font='italic 700 78px "Barlow Condensed"';x.fillText(M.n,X,104,1010-X);x.fillStyle=ink;x.font='600 38px Barlow';x.fillText(M.s,X,164,1010-X);
+ if(M.b==='socks'){x.fillStyle=hot;for(const i of[0,1])x.fillRect(24,214+i*18,1000-24,9);}else if(M.b==='wolv'){x.fillStyle=hot;x.beginPath();x.moveTo(24,214);x.lineTo(1000,214);x.lineTo(992,226);x.lineTo(16,226);x.fill();}
+ const lab=L.shc?new THREE.Color(L.shc).getHSL({}).l<.4:false;{const h=150,w=wordW(M.b,h),q=Math.min(1,960/w);x.save();x.translate(512-w*q/2,384-h*q/2);x.scale(q,q);word(x,M.b,h,lab?'#f4f1e6':'#17191c');x.restore();}
+ const P=[],U=[],I=[],strip=(at,ax,r,a0,sp,n0,s,v0,v1,flip)=>{const n=12,m=10,o=P.length/3,T=n0.clone().cross(ax).normalize();for(let i=0;i<=n;i++){const u=i/n,c=at(u),[rw,rd]=r(u);for(let j=0;j<=m;j++){const b=(j/m-.5)*sp+a0;P.push(c.x+n0.x*Math.cos(b)*rw+T.x*Math.sin(b)*rd,c.y+n0.y*Math.cos(b)*rw+T.y*Math.sin(b)*rd,c.z+n0.z*Math.cos(b)*rw+T.z*Math.sin(b)*rd);U.push(flip?1-u:u,lerp(v0,v1,flip?1-j/m:j/m));}}for(let i=0;i<n;i++)for(let j=0;j<m;j++){const a=o+i*(m+1)+j,b=a+m+1;I.push(a,a+1,b,b,a+1,b+1);}};
+ const sm=k=>k*k*(3-2*k),leg=(g,u)=>{const t=u<.62?(u-.36)/.78:1/3+(u-.62)/.84,R=g.R;return t<.6?[lerp(R*1.38,R*1.2,sm(t/.6)),lerp(R*1.38,R*1.24,sm(t/.6))]:[lerp(R*1.2,.0135,sm((t-.6)/.4)),lerp(R*1.24,.0175,sm((t-.6)/.4))];};
+ for(const s of[-1,1]){const g=k.legs[s<0?0:1],ax=g.end.clone().sub(g.top).normalize(),a=L.sus?.3:.41,b=L.sus?.72:.86,len=g.top.distanceTo(g.end)*(b-a),sp=len/4/(g.R*1.3);strip(u=>g.top.clone().lerp(g.end,lerp(a,b,u)),ax,u=>{const [w,d]=leg(g,Math.max(.36,lerp(a,b,u)));return[w+.0012,d+.0012];},0,sp,V(s,0,0),s,.5,1,0);}
+ if(L.sh&&!L.coil&&!L.slim){const A=L.T(...L.sh[0]),B=L.T(...L.sh[1]),ax=B.clone().sub(A).normalize(),D=A.distanceTo(B),R=.0205*1.012+.0009,ln=Math.min(D*.135,.03),fw=ax.z>0;for(const s of[-1,1]){const f=(s<0)===fw;strip(u=>A.clone().lerp(B,lerp(.302,.438,u)),ax,()=>[R,R],0,1.5,V(s,0,0),s,0,.5,f);}}
+ const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(P,3));G.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));G.setIndex(I);G.computeVertexNormals();const m=mkMat(c);m.side=THREE.DoubleSide;return[G,m];}
+const TN={stock:'House Rubber',thick:'Shwallow Marathon Minus',quick:'Victoria Coarse-a',race:'Incontinental GP5001'},SZ={road:'700 x 28',gravel:'700 x 40',mtb:'29 x 2.4'};
+// the maker's name molded into the side of the tire, twice around
+export function tireText(tw,type,kind='stock'){const R=.342-tw,c=document.createElement('canvas');c.width=2048;c.height=64;const x=c.getContext('2d'),a0=1.12,a1=1.72,r=R+Math.cos((a0+a1)/2)*tw,k=r*Math.PI/((a1-a0)*tw)/32;x.fillStyle=type==='gravel'?'#2a2018':kind==='stock'?'#a9afb3':'#f1efe6';x.textBaseline='middle';x.save();x.scale(1/k,1);x.font='700 46px "Barlow Condensed"';const n=(TN[kind]||TN.stock).toUpperCase();x.fillText(n,40,33);const w=x.measureText(n).width;x.font='600 28px Barlow';x.globalAlpha=.75;x.fillText(SZ[type]+(kind==='stock'?'  Keep round':'  Rotate this way'),70+w,34);x.restore();
+ const P=[],U=[],I=[],n_=96;for(const s of[-1,1]){const o=P.length/3;for(let i=0;i<=n_;i++){const a=i/n_*6.2832*(s<0?1:-1);for(let j=0;j<=3;j++){const b=lerp(a0,a1,j/3),q=R+Math.cos(b)*(tw+.0005);P.push(s*Math.sin(b)*(tw+.0005),Math.cos(a)*q,Math.sin(a)*q);U.push(i/n_*2,1-j/3);}}for(let i=0;i<n_;i++)for(let j=0;j<3;j++){const a=o+i*4+j,b=a+4;I.push(a,a+1,b,b,a+1,b+1);}}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setIndex(I);{const N=new Float32Array(P.length);for(let i=0;i<P.length;i+=3)N[i]=Math.sign(P[i]);g.setAttribute('normal',new THREE.BufferAttribute(N,3));}const m=mkMat(c);m.map.wrapS=THREE.RepeatWrapping;m.side=THREE.DoubleSide;m.roughness=.8;return[g,m];}
+
+/* ---- drivetrain ---- */
+// electronic rear derailleur. A knuckle on the hanger, two arms that swing as a parallelogram, a battery on the back, and a cage with two pulleys. H is the axle, a and b are the pulleys
+export function mech(t,H,a,b,lo,teeth){const {p,fin,plate,blobby,cyl,rod,pl,ball,K,mats:{ALU,BLK,GLO,CARB}}=t,X=a.x,C='#202428',cm=[.6,.3],bar=(P,w,f,c=C,mr=cm)=>p.push(pl(P,{w,f,e:3.6,n:3,s:14},c,mr));
+ if(lo){bar([V(-.066,.322,-.446),V(-.058,.272,-.45)],.01,.014);p.push(fin(K.at(K.box(.012,.09,.024,'#1c1f23',{sharp:1}),X,b.y-.01,(a.z+b.z)/2,.2),BLK));return;}
+ const P0=V(0,H.y-.022,H.z-.017),P1=V(0,a.y+.004,a.z-.008);
+ // hanger bolt and upper knuckle
+ bar([V(-.0615,H.y-.004,H.z-.002),V(-.0655,P0.y,P0.z)],.0048,[[0,.0125],[1,.0145]]);p.push(cyl(.0145,.0145,.021,C,28,-.0565,P0.y,P0.z,cm),cyl(.0098,.0098,.0022,'#c9ced1',22,-.0775,P0.y,P0.z,ALU),cyl(.0045,.0045,.0026,'#0c0d0e',6,-.0775,P0.y,P0.z,BLK),cyl(.0151,.0151,.0022,'#3b4146',28,-.061,P0.y,P0.z,ALU));
+ // the two arms, with daylight between them, and their four pins
+ const o0=V(-.0735,P0.y-.009,P0.z-.009),o1=V(-.0655,P1.y+.011,P1.z-.0075),i0=V(-.0605,P0.y-.012,P0.z+.004),i1=V(-.0525,P1.y+.009,P1.z+.006);bar([o0,o1],[[0,.0042],[1,.0038]],[[0,.0105],[.5,.0082],[1,.0098]]);bar([i0,i1],.0036,.0072,'#2c3136');
+ for(const [q,x] of[[o0,-.0785],[o1,-.0702]])p.push(cyl(.0034,.0034,.002,'#c9ced1',14,x+.0012,q.y,q.z,ALU));
+ // lower knuckle, with the spring inside it
+ p.push(cyl(.0138,.0138,.0205,C,28,X-.0085,P1.y,P1.z,cm),cyl(.0144,.0144,.0026,'#3b4146',28,X-.0145,P1.y,P1.z,ALU),cyl(.0092,.0092,.002,'#c9ced1',22,X-.029,P1.y,P1.z,ALU),cyl(.0036,.0036,.0024,'#0c0d0e',6,X-.029,P1.y,P1.z,BLK));
+ // battery, its latch and a small green light
+ p.push(fin(K.at(K.box(.0185,.031,.0205,'#111315',{b:.0035}),-.0665,(P0.y+P1.y)/2-.017,P0.z-.0295,.16),GLO),fin(K.at(K.box(.0192,.004,.0212,'#3b4146',{b:.001}),-.0665,(P0.y+P1.y)/2+.006,P0.z-.0265,.16),ALU),fin(K.at(K.box(.006,.006,.0035,'#c9ced1',{b:.001}),-.0665,(P0.y+P1.y)/2+.012,P0.z-.0372,.16),ALU),ball(.0013,'#7dff8a',V(-.0762,P0.y-.0145,P0.z-.021),[0,.2]));
+ // cage: two plates with windows, and toothed pulleys on polished bolts
+ const d=b.clone().sub(a),L=d.length(),D=d.clone().normalize(),W=V(0,D.z,-D.y),at=(k,w)=>a.clone().addScaledVector(D,k*L).addScaledVector(W,w).setX(0),R=.0125,O=[at(-.17,-.004),at(-.06,-.0125),at(.2,-.0085),at(.5,-.0062),at(.8,-.0092),at(1.04,-.0125),at(1.17,-.002),at(1.1,.0105),at(.82,.0092),at(.5,.0062),at(.2,.0098),at(-.05,.0128)],win=[[.33,.0033],[.46,.0033],[.59,.0033]].map(([k,r])=>{const q=at(k,0);return[q.y,q.z,r];});
+ for(const [x,c] of[[-.0062,'#1c1f23'],[.0062,'#2b2f34']])p.push(fin(K.paint(plate(blobby(O,3),.0017,.0004,win).translate(X+x,0,0),c),[.45,.28]));
+ for(const [q,n,r] of[[a,12,.0112],[b,14,.0132]]){p.push(fin(K.paint(plate(teeth(n,r-.0012,.0034),.0024,0,Array.from({length:5},(_,i)=>[Math.cos(i*1.2566)*r*.62,Math.sin(i*1.2566)*r*.62,.0017])).translate(q.x,q.y,q.z),'#30353a'),[.5,.35]),cyl(.0042,.0042,.0152,'#c9ced1',16,X+.0076,q.y,q.z,ALU),cyl(.0019,.0019,.0156,'#0c0d0e',6,X+.0078,q.y,q.z,BLK));}}
+// front derailleur for bikes with two chainrings: a cage over the big ring, its arm, and a battery
+export function frontMech(t,B,r,cx,seat){const {p,fin,plate,cyl,rod,pl,ball,K,mats:{ALU,BLK,GLO}}=t,arc=(R,a,b,n)=>Array.from({length:n+1},(_,i)=>{const q=a+(b-a)*i/n;return V(0,B.y+Math.cos(q)*R,B.z+Math.sin(q)*R);});
+ for(const [x,r0,r1,a0,a1] of[[-.0062,r-.004,r+.0125,-.5,.12],[.0072,r-.012,r+.0115,-.52,.02]])p.push(fin(K.paint(plate([...arc(r1,a0,a1,8),...arc(r0,a1-.06,a0+.05,8)],.0015,.0004).translate(cx+x,0,0),'#aab1b5'),[.95,.24]));
+ {const q=arc(r+.0085,-.51,-.51,1)[0];p.push(rod(q.clone().setX(cx-.007),q.clone().setX(cx+.008),.0022,'#aab1b5',{seg:8},ALU));}
+ const q=arc(r+.012,-.2,-.2,1)[0],m=seat(q.y+.016);p.push(fin(K.at(K.box(.021,.02,.034,'#202428',{b:.004}),cx+.012,q.y-.008,q.z-.006),[.6,.3]),pl([V(cx+.018,q.y+.012,q.z),V(-.012,q.y+.017,m)],{w:.009,f:.0055,e:3,n:3,s:12},'#202428',[.6,.3]),fin(K.at(K.box(.019,.021,.017,'#111315',{b:.003}),cx+.012,q.y-.012,q.z-.03),GLO),ball(.0012,'#7dff8a',V(cx+.0012,q.y+.004,q.z-.004),[0,.2]));}
+// the bits on a road or gravel lever: pivot, paddle, hood seam. x is the side
+export function hood(t,x,fl){const {p,fin,cyl,rod,pl,K,mats:{ALU,BLK,RUB,GLO}}=t;p.push(rod(V(x*.2005,.922,.678),V(x*.2185,.922,.678),.0036,'#c9ced1',{seg:14},ALU),pl([V(x*.216,.902,.672),V(x*(.2185+fl*.2),.868,.679),V(x*(.2205+fl*.35),.842,.668)],{ref:V(0,0,1),w:[[0,.006],[.5,.0115],[1,.0085]],f:.0021,e:2.6,n:8,s:12},'#24272b',[.4,.3]),pl([V(x*.1935,.915,.628),V(x*.1945,.93,.662),V(x*.198,.947,.69)],{ref:V(0,1,0),w:.0011,f:.0011,n:6,s:6},'#34383d',RUB));for(let i=0;i<5;i++)p.push(pl([V(x*.198,.9155+i*.0032,.604+i*.0105),V(x*.2075,.9195+i*.0032,.602+i*.0105),V(x*.217,.9155+i*.0032,.604+i*.0105)],{w:.0009,f:.0009,n:4,s:5},'#2c3035',RUB));}
+// flat-bar brake levers with a clamp, a fluid chamber and a dial, plus a shift pod on the right and a seat lever on the left
+export function levers(t){const {p,fin,cyl,rod,pl,ball,K,mats:{ALU,BLK,GLO,CARB}}=t;for(const x of[-1,1]){const c=V(x*.225,.9165,.5135);p.push(rod(c.clone().add(V(-x*.006,-.0005,.0007)),c.clone().add(V(x*.006,.0005,-.0007)),.0158,'#1c1f22',{seg:24},[.6,.3]),rod(V(x*.186,.8985,.5365),V(x*.236,.9025,.5315),.0083,'#1c1f22',{seg:18},[.6,.3]),rod(V(x*.183,.8983,.5368),V(x*.1865,.8985,.5365),.0072,'#c9ced1',{seg:16},ALU),rod(V(x*.231,.8945,.5405),V(x*.231,.9075,.5405),.0052,'#c9ced1',{seg:14},ALU),rod(V(x*.243,.899,.552),V(x*.2475,.899,.5555),.0058,'#3b4146',{seg:12},ALU),ball(.0072,'#2b2f33',V(x*.331,.905,.588),ALU),rod(V(x*.225,.932,.5115),V(x*.225,.9365,.5108),.0026,'#c9ced1',{seg:8},ALU));}
+ p.push(fin(K.at(K.box(.03,.013,.024,'#1c1f22',{b:.004}),-.247,.888,.497),[.4,.35]),pl([V(-.25,.889,.488),V(-.262,.885,.474),V(-.272,.885,.468)],{ref:V(0,0,1),w:.0065,f:.0032,e:3,n:6,s:10},'#2b2f33',CARB),pl([V(.243,.898,.502),V(.254,.888,.484),V(.268,.885,.47)],{ref:V(0,0,1),w:.0075,f:.0036,e:3,n:6,s:10},'#2b2f33',CARB));}
+// who made the cranks, printed on both arms
+export function crankText(name,col='#e9ecee'){const c=document.createElement('canvas');c.width=512;c.height=64;const x=c.getContext('2d'),b=/^SCRAM/.test(name)?'scram':/^Champ/.test(name)?'champ':0;x.fillStyle=col;let w;if(b){const h=b==='champ'?48:38;w=wordW(b,h);x.save();x.translate(8,b==='champ'?4:13);word(x,b,h,col);x.restore();}else{x.font='italic 700 50px "Barlow Condensed"';x.textBaseline='middle';const n=name.split(' ')[0].toUpperCase();w=x.measureText(n).width;x.fillText(n,8,34);}
+ const P=[],U=[],h=.0118,ln=Math.min(.092,h*(w+16)/64),r0=.052,q=(s,r,z)=>[s*(.0828+(r-.034)*.052+.0024),(s>0?-1:1)*r,z];for(const s of[-1,1]){const a=[[0,0],[1,0],[1,1],[0,0],[1,1],[0,1]];for(const [u,v] of a){P.push(...q(s,r0+u*ln,(v-.5)*h*-1));U.push(u*(w+16)/512,v);}}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.computeVertexNormals();const m=mkMat(c);m.side=THREE.DoubleSide;return[g,m];}

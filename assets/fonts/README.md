@@ -24,8 +24,11 @@ Logo lettering is cut from open fonts under the SIL Open Font License 1.1, a few
 - `jel`: righteous
 - `zip`: racing-sans-one
 - `ched`: titillium-web
+- `wolv`: russo-one
+- `socks`: titan-one
+- `tan`: fugaz-one
 - `ind`: chakra-petch
-- `karen`: bowlby-one
+- `crisp`: bowlby-one
 - `nerd`: varela-round
 - `scram`: titillium-web
 - `pw`: oxanium

@@ -15,7 +15,9 @@ export const BRANDS={
  exl:{name:'Ex Labs',ln:'We don\u2019t work there anymore.'},park:{name:'Parkingspace',ln:'It\u2019ll fit.'},lunch:{name:'Lunch',ln:'Back in an hour.'},
  oy:{name:'Oyvey',ln:'You couldn\u2019t call? You couldn\u2019t ride over?'},
  resv:{name:'Reservation',ln:'Do you have one?'},rink:{name:'Red Ink',ln:'We\u2019ll make it up in volume.'},champ:{name:'Champagnolo',ln:'Pop responsibly.'},havoc:{name:'Havoc',ln:'Let slip the spokes.'},gath:{name:'Gather',ln:'Hunting felt like a lot.'},heavy:{name:'Heavyweight',ln:'It\u2019s ironic.'},
- jel:{name:'Jel\u00e9e',ln:'It wobbles. It sets.'},zip:{name:'Zippy',ln:'Marginal gains. Major invoices.'},ched:{name:'DC Ched',ln:'Matured in Switzerland-adjacent caves.'},ind:{name:'Industry 4.5',ln:'Ahead of its time by half.'},karen:{name:'Karen Queen',ln:'She will be heard.'},nerd:{name:'Nerd',ln:'Actually, it is a polymer.'}};
+ jel:{name:'Jel\u00e9e',ln:'It wobbles. It sets.'},zip:{name:'Zippy',ln:'Marginal gains. Major invoices.'},ched:{name:'DT Ched',ln:'Matured in Switzerland-adjacent caves.'},ind:{name:'Industry 4.5',ln:'Ahead of its time by half.'},crisp:{name:'Crisp King',ln:'Stays crunchy in milk.'},nerd:{name:'Nerd',ln:'Actually, it is a polymer.'},
+ // forks and shocks
+ wolv:{name:'Wolv',ln:'Goes out at night. Comes back needing service.'},socks:{name:'RockSocks',ln:'Always sold in pairs.'},tan:{name:'Suntan',ln:'It has seen some movement. Mostly the sun\u2019s.'}};
 export const TYPES={road:'Road',gravel:'Gravel',mtb:'Mountain'};
 const RED={group:'SCRAM Rouge'},FORCE={group:'SCRAM Farce'};
 const BASE={
@@ -153,7 +155,7 @@ export const WHEELS={
  toast:{b:'jel',n:'Toast',t:'road',mat:'Alloy',kg:.42,a:.007,sm:1.01,ro:1,d:.022,rim:'#aeb6ba',sp:24,sc:'#d5dadd',hc:'#8d979c',hub:'quiet',bl:'Alloy. Came with the bike, will outlive the bike.'},
  aged:{b:'ched',n:'Aged 50',t:'road',mat:'Carbon, 50 mm',kg:.02,a:-.004,sm:1,ro:1,d:.05,rim:'#24282d',sp:20,sc:'#2c3136',hc:'#2c3136',hub:'loud',bl:'Carbon all-rounders that go well with everything, especially crackers.'},
  foursure:{b:'zip',n:'Four-Oh-Sure',t:'road',mat:'Carbon, 64 mm',kg:.2,a:-.0085,sm:1,ro:1.02,d:.064,wave:1,rim:'#1d2024',sp:18,sc:'#23272b',hc:'#1d2024',hub:'loud',bl:'Deep, wavy and extremely fast in a straight line. Feels its own weight on climbs.'},
- manager:{b:'karen',n:'The Manager 35',t:'road',mat:'Carbon, 35 mm',kg:-.12,a:-.0005,sm:1,ro:1,d:.035,rim:'#24282d',sp:24,sc:'#2c3136',hc:'#c0268a',hub:'bees',bl:'Light carbon rims around the loudest hub ever made. People will turn around.'},
+ manager:{b:'crisp',n:'Extra Crunch 35',t:'road',mat:'Carbon, 35 mm',kg:-.12,a:-.0005,sm:1,ro:1,d:.035,rim:'#24282d',sp:24,sc:'#2c3136',hc:'#c0268a',hub:'bees',bl:'Light carbon rims around the loudest hub ever made. People will turn around.'},
  homework:{b:'nerd',n:'Homework 28',t:'road',mat:'Carbon, string spokes',kg:-.38,a:.004,sm:1.01,ro:.95,d:.028,rim:'#24282d',sp:24,sc:'#fbfaf4',hc:'#3b6fc4',hub:'quiet',str:1,bl:'The spokes are woven string. Feather light and lovely over rough roads, a bit draggy in the wind.'},
  basket:{b:'gath',n:'Basket 48',t:'road',mat:'Carbon, 48 mm',kg:0.04,a:-0.0038,sm:1,ro:1,d:0.048,rim:'#1d2024',sp:20,sc:'#2c3136',hc:'#2c3136',hub:'loud',dc:'#f0a23a',bl:'Good carbon at a fair price, ordered at midnight, at the door by Thursday.'},
  prosecco:{b:'champ',n:'Prosecco',t:'road',mat:'Alloy, 27 mm',kg:0.12,a:0.002,sm:1,ro:1,d:0.027,rim:'#aeb6ba',sp:21,sc:'#2b3036',hc:'#1d2024',hub:'loud',g3:1,bl:'Spokes in bunches of three. Cheaper than the good stuff, and nobody at the party can tell.'},
@@ -177,7 +179,7 @@ export const WHEELS={
  jamjar:{b:'jel',n:'Jam Jar',t:'mtb',mat:'Alloy',kg:.5,a:.002,sm:1.01,ro:.99,d:.02,rim:'#3a3f44',sp:32,sc:'#c5cbce',hc:'#8d979c',hub:'quiet',bl:'Alloy. Heavy, cheerful, unbreakable in most tests.'},
  mild:{b:'ched',n:'Mild 30',t:'mtb',mat:'Carbon',kg:-.05,a:0,sm:1,ro:1,d:.026,rim:'#24282d',sp:28,sc:'#2c3136',hc:'#2c3136',hub:'loud',bl:'Carbon that agrees with everybody.'},
  openoffice:{b:'ind',n:'Open Office',t:'mtb',mat:'Carbon, stiff',kg:.12,a:0,sm:.98,ro:1.01,d:.024,rim:'#24282d',sp:28,sc:'#7b4fd0',hc:'#7b4fd0',hub:'bees',bl:'Purple, stiff and instant. Nobody within a mile can concentrate.'},
- speakto:{b:'karen',n:'Speak To',t:'mtb',mat:'Carbon, tough',kg:.28,a:.001,sm:1,ro:.965,d:.026,rim:'#24282d',sp:32,sc:'#2c3136',hc:'#d8a12a',hub:'bees',bl:'Gold hubs that announce you to the whole hillside. Tough as a returns policy.'},
+ speakto:{b:'crisp',n:'Family Size',t:'mtb',mat:'Carbon, tough',kg:.28,a:.001,sm:1,ro:.965,d:.026,rim:'#24282d',sp:32,sc:'#2c3136',hc:'#d8a12a',hub:'bees',bl:'Gold hubs that announce you to the whole hillside. Tough as the last chip in the bag.'},
  rummage:{b:'gath',n:'Rummage 30',t:'mtb',mat:'Alloy, 30 mm wide',kg:0.24,a:0.001,sm:1,ro:0.985,d:0.021,rim:'#1d2024',sp:32,sc:'#2c3136',hc:'#2c3136',hub:'loud',dc:'#f0a23a',bl:'Tough alloy found near the bottom of the box. Surprisingly good.'},
  crossed:{b:'havoc',n:'Crossed Wires',t:'mtb',mat:'Alloy, bladed spokes',kg:0.1,a:0.001,sm:0.99,ro:0.99,d:0.022,rim:'#1d2024',sp:24,sc:'#2b3036',hc:'#1d2024',hub:'loud',cs:.003,odd:'#ffd21f',dc:'#ffd21f',bl:'Fat blades, one yellow. Arrives already arguing with your tire.'},
  noshow:{b:'resv',n:'No-Show 30',t:'mtb',mat:'Carbon, 30 mm wide',kg:0.02,a:0,sm:1,ro:0.968,d:0.025,rim:'#1d2024',sp:28,sc:'#2c3136',hc:'#2c3136',hub:'bees',df:.022,bl:'Softer in front, tougher behind. We replace them for life. The table we give away after ten minutes.'},
