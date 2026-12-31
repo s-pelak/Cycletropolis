@@ -1,10 +1,10 @@
 // The opening film. Two hundred years of the bicycle, then one bicycle, very seriously. Then somebody rides it.
-// Nothing here is a video: it is the game's own bikes, riders and roads, moved by the clock of the music (assets/sound/intro.ogg, from tools/sound/intro-score.py).
+// Nothing here is a video: it is the game's own bikes, riders and roads, moved by the clock of the music (assets/sound/intro.ogg).
 // A is the game: see film() in main.js for what it hands over.
 import * as THREE from 'three';import {Reflector} from 'three/examples/jsm/objects/Reflector.js';
 import * as G from './garage.js';import {Rider,DEF} from './rider.js';import {partsMat} from './paint.js';import {logoURL} from './logos.js';import {Cloth} from './cloth.js';import {COVER} from './covers.js';import {mat} from './env.js';import {maverick} from './traileggs.js';
 import LOGO from '../assets/logo/logo-stacked-on-dark.svg'; // the title card
-import steam from '../assets/history/steam.webp';import wheel from '../assets/history/wheel.webp';import abreast from '../assets/history/abreast.webp';import eight from '../assets/history/eight.webp';
+import drais from '../assets/history/drais.webp';import steam from '../assets/history/steam.webp';import wheel from '../assets/history/wheel.webp';import abreast from '../assets/history/abreast.webp';import rover from '../assets/history/rover.webp';import tour from '../assets/history/tour.webp';import eight from '../assets/history/eight.webp';
 const V=(x,y,z)=>new THREE.Vector3(x,y,z),cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),mix=(a,b,k)=>a+(b-a)*k,ez=k=>{k=cl(k);return k*k*(3-2*k);};
 export const BAR=240/126,END=47; // seconds in a bar of the score, and how many bars there are
 const DREAM='ytho',WHEELS='foursure',CHAIR='lawnchair';
@@ -12,7 +12,7 @@ const GARY={...DEF,fc:1,skin:'#e6b08a',hair:'#c9c4bd',style:'short',jersey:'#8db
 /* ---- the people who made it, apparently ---- */
 const IDENT='<g class="arm"><path fill-rule="evenodd" d="M-13-54A13 13 0 0 1 13-54L10 24A10 10 0 0 1-10 24ZM-5 24A5 5 0 1 0 5 24A5 5 0 1 0-5 24ZM-4.5-32L-3.6 6H3.6L4.5-32Z"/><g class="ped" transform="translate(0 -54)"><path d="M10-4H22V4H10Z"/><path fill-rule="evenodd" d="M24-20H58L64-14V14L58 20H24L19 14V-14ZM27-13V-5H56V-13ZM27 5V13H56V5Z"/><path d="M24-24h5v4h-5ZM39-24h5v4h-5ZM54-24h5v4h-5ZM24 20h5v4h-5ZM39 20h5v4h-5ZM54 20h5v4h-5Z"/></g></g>'; // a crank arm and a flat pedal, and also a P
 /* ---- the history: real bicycles and real dates (assets/history/SOURCES.md) ---- */
-const HOLD=10/4,PAST=[[steam,'1869','Somebody adds a boiler.'],[wheel,'1870s','The front wheel gets out of hand.'],[abreast,'1886','Couples ride two abreast. The coach behind has to wait.'],[eight,'1907','Eight cylinders. 136 miles an hour. This is cheating.']];
+const HOLD=10/7,PAST=[[drais,'1817','The bicycle is invented. Pedals are not.'],[steam,'1869','Somebody adds a boiler.'],[wheel,'1870s','The front wheel gets out of hand.'],[rover,'1885','Both wheels are the same size. It took 68 years.'],[abreast,'1886','Couples ride two abreast. The coach behind has to wait.'],[tour,'1903','The first Tour de France. Nineteen days, one gear.'],[eight,'1907','Eight cylinders. 136 miles an hour. This is cheating.']];
 /* ---- the studio ---- */
 function makeStudio(R){
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(26,1.78,.03,60);scene.background=new THREE.Color('#05080a');
@@ -44,7 +44,7 @@ const shine=(k,at=[],a=.3,w=1.6)=>{const on=k>0&&k<1;GL.x.value=mix(-1.1,1.55,k)
 // the lamps slide across the paint
 const roll=a=>{for(const [m] of bike?.ms||[])m.envMapRotation?.set(0,0,a);};
 class Bike extends Rider{body(){this.W={};this.pose();}
- pose(){const f=this.phase;this.wr.rotation.x=this.w;this.wf.rotation.x=this.w;this.ck.rotation.x=f;for(const s of[1,-1]){const a=f+(s>0?0:Math.PI),o=this.pd[s>0?1:0];o.position.set(s*.108,.285-Math.cos(a)*.17,-.02-Math.sin(a)*.17);o.rotation.x=0;}}
+ pose(){const f=this.phase;this.wr.rotation.x=this.w;this.wf.rotation.x=this.w;this.ck.rotation.x=f;this.dv?.turn(f);for(const s of[1,-1]){const a=f+(s>0?0:Math.PI),o=this.pd[s>0?1:0];o.position.set(s*.108,.285-Math.cos(a)*.17,-.02-Math.sin(a)*.17);o.rotation.x=0;}}
  dress(){const old=this.fp.material,P=partsMat(),seen=new Map();this.ms=[];this.g.traverse(o=>{if(!o.isMesh)return;const m=o.material;if(!seen.has(m)){const c=m===old?P:copy(m);if('envMap'in c&&!m.isMeshBasicMaterial){c.envMap=ENV;if(!m.map)gleam(c);}seen.set(m,c);this.ms.push([c,m===old?1.15:Math.min(1.5,m.envMapIntensity??1)]);}o.material=seen.get(m);});return this;}
  light(l){for(const [m,k] of this.ms)if('envMapIntensity'in m)m.envMapIntensity=k*l;}}
 const root=new THREE.Group();scene.add(root);let bike,gary,sheet,sheetM;const cloth={},kept={};
