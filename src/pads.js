@@ -27,7 +27,10 @@ export class Pads{
  go(s,k,p){const h=s+k,t=performance.now(),L=this.lastGo??={},l=L[h];if(l&&l.p!==p&&t-l.t<400){this.onSkip?.(s,k,'other half');return;}L[h]={p,t};this.onPress(s,k);this.fn(s,k);}
  get n(){return this.pads.filter(p=>p.on).length;}
  get sides(){return this.pads.filter(p=>p.on).map(p=>p.side||'press a button on it');}
- async connect(){const d=await navigator.bluetooth.requestDevice({filters:[{namePrefix:'Zwift Play'},{namePrefix:'Zwift'},{services:[ID(1)]},{services:[0xfc82]}],optionalServices:[ID(1),0xfc82,0x180f]});let p=this.pads.find(q=>q.d===d);if(!p){p={d,held:{}};this.pads.push(p);d.addEventListener('gattserverdisconnected',()=>{p.on=false;this.onState();if(!p.bye)setTimeout(()=>this.open(p).catch(()=>{}),2500);});}await this.open(p);}
+ using(d){return this.pads.some(p=>p.d===d&&p.on);}
+ drop(i){const p=this.pads[i];if(!p)return;p.bye=true;p.on=false;try{p.d.gatt.disconnect();}catch{}this.pads.splice(i,1);this.onState();}
+ async connect(q){const d=q||await navigator.bluetooth.requestDevice({filters:[{namePrefix:'Zwift Play'},{namePrefix:'Zwift'},{services:[ID(1)]},{services:[0xfc82]}],optionalServices:[ID(1),0xfc82,0x180f]});let p=this.pads.find(q=>q.d===d);if(!p){p={d,held:{}};this.pads.push(p);d.addEventListener('gattserverdisconnected',()=>{if(!this.pads.includes(p))return;p.on=false;this.onState();if(!p.bye)this.back(p);});}try{await this.open(p);}catch(e){this.drop(this.pads.indexOf(p));throw e;}}
+ async back(p,n=0){await new Promise(r=>setTimeout(r,Math.min(15000,2500*1.3**n)));if(p.bye||p.on||n>40)return;try{await this.open(p);}catch{this.back(p,n+1);}}
  async open(p){const g=await p.d.gatt.connect(),s=await g.getPrimaryService(0xfc82).catch(()=>g.getPrimaryService(ID(1))),[a,rx,tx]=await Promise.all([2,3,4].map(n=>s.getCharacteristic(ID(n))));p.sec=null;p.own=null;p.seen=false;const got=e=>this.data(p,new Uint8Array(e.target.value.buffer,e.target.value.byteOffset,e.target.value.byteLength).slice());a.addEventListener('characteristicvaluechanged',got);tx.addEventListener('characteristicvaluechanged',got);await a.startNotifications();await tx.startNotifications();
   const send=async b=>{try{await(rx.writeValueWithoutResponse?rx.writeValueWithoutResponse(b):rx.writeValue(b));}catch{await rx.writeValue(b);}};await send(new Uint8Array(HELLO));p.on=true;this.onState();
   setTimeout(async()=>{if(p.seen||!p.on||!subtle())return;try{p.own=await makeKeys();await send(cat(HELLO,[1,2],p.own.pub));}catch{}},1800);}
@@ -35,7 +38,7 @@ export class Pads{
   if(p.sec&&b.length>8){try{b=await openPacket(p.sec,b);}catch{return;}}if(b[0]===0x15){p.seen=true;return;}if(b[0]===0x37){p.seen=true;this.click(p,readClick(b.slice(1)));return;}if(b[0]===0x23){p.seen=true;this.ride(p,readRide(b.slice(1)));return;}if(b[0]!==7)return;p.seen=true;this.press(p,readPad(b.slice(1)));}
  edges(p,sd,now){for(const k in now){const h=sd+k;if(now[k]&&!p.held[h]){p.held[h]=1;const u=p.up?.[h];if(u!==undefined&&performance.now()-u<18){this.onSkip?.(sd,k,'flicker');continue;}this.go(sd,k,p);}else if(!now[k]&&p.held[h]){p.held[h]=0;(p.up??={})[h]=performance.now();}}}
  click(p,m){if(!m)return;if(p.side!=='Click'){p.side='Click';this.onState();}this.edges(p,'click',m);}
- ride(p,m){if(!m)return;const click=/click/i.test(p.d?.name||'');for(const sd of['left','right']){const q=m[sd],now={up:q.up,left:q.left,rt:q.rt,down:q.down,shift:q.shift||q.shift2,power:q.power,boost:q.boost,paddle:Math.abs(q.tilt)>=25};
+ ride(p,m){if(!m)return;const click=/click/i.test(p.d?.name||p.d?.was||'');for(const sd of['left','right']){const q=m[sd],now={up:q.up,left:q.left,rt:q.rt,down:q.down,shift:q.shift||q.shift2,power:q.power,boost:q.boost,paddle:Math.abs(q.tilt)>=25};
    if(Object.values(now).some(Boolean)){const n=click?'Click':p.side&&p.side!==sd?'left and right':sd;if(p.side!==n&&p.side!=='left and right'){p.side=n;this.onState();}}
    if(click&&sd==='right'){now.minus=now.left;now.left=false;}this.edges(p,sd,now);}}
  press(p,m){const sd=m.right?'right':'left';if(p.side!==sd){p.side=sd;this.onState();}this.edges(p,sd,{shift:m.shift,up:m.up,left:m.left,rt:m.rt,down:m.down,power:m.power,paddle:Math.abs(m.tilt)>=60});}

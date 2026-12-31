@@ -27,7 +27,9 @@ The browser checks in `test/` (`ride1.mjs`, `ble.mjs`, `opts.mjs` and others) dr
 ## Where things are
 
 - `src/main.js`, `src/ui.css`: game loop, menus, ride screen
-- `src/trainer.js`, `src/pads.js`: Bluetooth trainer, heart rate and controllers
+- `src/trainer.js`, `src/pads.js`: Bluetooth trainer, power meter, heart rate and controllers
+- `src/devices.js`: the one Connect button, works out what a device is and remembers it
+- `src/keep.js`: makes sure the saved game is there when the game is opened as a file
 - `src/bikes.js`, `src/sim.js`: gears, shift feel, ride physics
 - `src/garage.js`, `src/bikekit.js`, `src/logos.js`: bikes, wheels and their logos
 - `src/showroom.js`, `src/cloth.js`, `src/covers.js`: the Bike Shop and the Garage, and the sheets the bikes hide under

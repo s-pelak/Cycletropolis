@@ -30,10 +30,11 @@ export class Trainer extends Emitter{
  constructor(){super();this.state='off';this.power=0;this.cadence=0;this.last=0;this.canControl=false;this.name='';this.mode=null;this.sent=null;this.queue=Promise.resolve();}
  static available(){return typeof navigator!=='undefined'&&!!navigator.bluetooth;}
  set(s,m){this.state=s;this.emit('state',{state:s,msg:m});}
- async connect(){if(!Trainer.available())throw new Error('This browser has no Bluetooth. Open the game in Google Chrome or Microsoft Edge.');
-  const dev=await navigator.bluetooth.requestDevice({filters:[{services:[S.ftms]},{services:[S.cps]},{namePrefix:'KICKR'},{namePrefix:'Wahoo'}],optionalServices:[S.ftms,S.cps,S.csc,S.bat,S.info,S.zw,S.zw2]});
+ using(d){return this.dev===d&&this.state==='on';}
+ async connect(d){if(!Trainer.available())throw new Error('This browser has no Bluetooth. Open the game in Google Chrome or Microsoft Edge.');
+  const dev=d||await navigator.bluetooth.requestDevice({filters:[{services:[S.ftms]},{services:[S.cps]},{namePrefix:'KICKR'},{namePrefix:'Wahoo'}],optionalServices:[S.ftms,S.cps,S.csc,S.bat,S.info,S.zw,S.zw2]});
   if(this.dev&&this.dev!==dev){this.bye=true;try{this.dev.gatt.disconnect();}catch{}}
-  this.dev=dev;this.name=dev.name||'Smart trainer';if(!dev._rs){dev._rs=true;dev.addEventListener('gattserverdisconnected',()=>{if(this.dev===dev)this.lost();});}this.bye=false;await this.open();}
+  this.dev=dev;this.name=dev.name||dev.was||'Smart trainer';if(!dev._rs){dev._rs=true;dev.addEventListener('gattserverdisconnected',()=>{if(this.dev===dev)this.lost();});}this.bye=false;await this.open();}
  async open(){this.set('connecting');this.canControl=false;this.cp=null;this.nat=null;log.add('link','connecting to '+this.name);const g=await this.dev.gatt.connect();let got=false;
   try{const v=await(await(await g.getPrimaryService(S.info)).getCharacteristic(0x2a26)).readValue();log.add('link','firmware '+new TextDecoder().decode(v).replace(/\0/g,''));}catch{}
   try{const s=await g.getPrimaryService(S.ftms);const d=await s.getCharacteristic(C.bike);d.addEventListener('characteristicvaluechanged',e=>this.data(parseBike(e.target.value),'ftms'));await d.startNotifications();got=true;
@@ -43,7 +44,7 @@ export class Trainer extends Emitter{
   }catch(e){this.svcErr=e.message;}
   if(!got||this.needPower){try{const s=await g.getPrimaryService(S.cps),c=await s.getCharacteristic(C.cpm),st={};c.addEventListener('characteristicvaluechanged',e=>this.data(parseCPM(e.target.value,st),'cps'));await c.startNotifications();got=true;}catch(e){}}
   if(this.canControl)await this.ownGears(g);
-  if(!got){this.bye=true;this.dev.gatt.disconnect();this.set('off');throw new Error('Connected, but it did not offer trainer data. Update the KICKR CORE firmware in the Wahoo app, then try again.');}
+  if(!got){this.bye=true;this.dev.gatt.disconnect();this.set('off');throw new Error('Connected, but it did not offer bike trainer data. Update its firmware in its own app, then try again.');}
   this.sent=null;this.deaf=false;this.miss=0;this.tries=0;log.add('link',`connected, control ${this.canControl?'yes':'no'}`);this.set('on');}
  // Does this trainer shift by itself? Say hello and see. Anything but a clear yes, and the game sends slopes instead.
  async ownGears(g){if(this.noNat){log.add('link','own gears: not used');return;}let s=null;for(const u of[S.zw,S.zw2])try{s=await g.getPrimaryService(u);log.add('link',`own gears: found service ${typeof u==='string'?u.slice(0,8):u.toString(16)}`);break;}catch{}if(!s){log.add('link','own gears: not offered, using slope');return;}
@@ -70,7 +71,8 @@ export class Trainer extends Emitter{
 }
 // Power meter pedals or crank: the standard cycling power service. They only measure, the trainer still makes the resistance.
 export class Pedals extends Emitter{constructor(){super();this.state='off';this.power=0;this.cadence=0;this.last=0;this.name='';}
- async connect(){const d=await navigator.bluetooth.requestDevice({filters:[{services:[S.cps]},{namePrefix:'ASSIOMA'},{namePrefix:'Assioma'}],optionalServices:[S.cps,S.bat]});if(this.dev&&this.dev!==d)this.off();this.dev=d;this.name=d.name||'Power pedals';this.bye=false;if(!d._rp){d._rp=true;d.addEventListener('gattserverdisconnected',()=>{if(this.dev!==d)return;this.power=this.cadence=0;this.state='off';log.add('pedals','dropped out, using the trainer\u2019s power');this.emit('state');if(!this.bye)this.back();});}await this.open();}
+ using(d){return this.dev===d&&this.state==='on';}
+ async connect(q){const d=q||await navigator.bluetooth.requestDevice({filters:[{services:[S.cps]},{namePrefix:'ASSIOMA'},{namePrefix:'Assioma'}],optionalServices:[S.cps,S.bat]});if(this.dev&&this.dev!==d)this.off();this.dev=d;this.name=d.name||d.was||'Power pedals';this.bye=false;if(!d._rp){d._rp=true;d.addEventListener('gattserverdisconnected',()=>{if(this.dev!==d)return;this.power=this.cadence=0;this.state='off';log.add('pedals','dropped out, using the trainer\u2019s power');this.emit('state');if(!this.bye)this.back();});}await this.open();}
  async back(n=0){await wait(Math.min(15000,2000*1.4**n));if(this.bye||this.state==='on'||n>20)return;try{await this.open();}catch{this.back(n+1);}}
  async open(){const g=await this.dev.gatt.connect(),s=await g.getPrimaryService(S.cps),c=await s.getCharacteristic(C.cpm),st={};c.addEventListener('characteristicvaluechanged',e=>{const r=parseCPM(e.target.value,st);this.power=Math.max(0,r.power);if(r.cadence!==undefined){this.cadence=r.cadence;this.hasCad=true;}this.last=performance.now();if(this.last-(this.lgT||0)>2000){this.lgT=this.last;log.add('pedals',this.say());}});await c.startNotifications();
   this.cp=null;try{const q=await s.getCharacteristic(C.cpcp);q.addEventListener('characteristicvaluechanged',e=>this.zr?.(e.target.value));await q.startNotifications();this.cp=q;}catch{}this.state='on';log.add('pedals',`connected to ${this.name}, zero offset ${this.cp?'offered':'not offered'}`);this.emit('state');}
@@ -80,8 +82,11 @@ export class Pedals extends Emitter{constructor(){super();this.state='off';this.
  async zero(){if(!this.cp)throw new Error('These pedals do not take a zero offset from here. Use their own app.');const p=new Promise(r=>this.zr=r);await(this.cp.writeValueWithResponse?this.cp.writeValueWithResponse(new Uint8Array([0x0c])):this.cp.writeValue(new Uint8Array([0x0c])));const v=await Promise.race([p,wait(12000).then(()=>null)]);this.zr=null;const ok=v&&v.getUint8(0)===0x20&&v.getUint8(2)===1,n=ok&&v.byteLength>=5?v.getInt16(3,true):null;log.add('pedals',`zero offset ${ok?'done'+(n===null?'':', '+n):v?'refused':'no answer'}`);if(!ok)throw new Error(v?'The pedals refused. Unclip, keep the cranks still and try again.':'The pedals did not answer. Turn the cranks once, then try again.');return n;}
  off(){this.bye=true;try{this.dev?.gatt.disconnect();}catch{}this.state='off';}
 }
-export class HeartRate extends Emitter{constructor(){super();this.bpm=0;this.state='off';}
- async connect(){const d=await navigator.bluetooth.requestDevice({filters:[{services:[S.hr]}]});this.dev=d;d.addEventListener('gattserverdisconnected',()=>{this.bpm=0;this.state='off';this.emit('state');if(!this.bye)setTimeout(()=>this.open().catch(()=>{}),2500);});await this.open();}
+export class HeartRate extends Emitter{constructor(){super();this.bpm=0;this.state='off';this.name='';}
+ using(d){return this.dev===d&&this.state==='on';}
+ off(){this.bye=true;this.bpm=0;try{this.dev?.gatt.disconnect();}catch{}this.state='off';}
+ async connect(q){const d=q||await navigator.bluetooth.requestDevice({filters:[{services:[S.hr]}]});if(this.dev&&this.dev!==d)this.off();this.dev=d;this.name=d.name||d.was||'Heart rate strap';this.bye=false;if(!d._rh){d._rh=true;d.addEventListener('gattserverdisconnected',()=>{if(this.dev!==d)return;this.bpm=0;this.state='off';this.emit('state');if(!this.bye)this.back();});}await this.open();}
+ async back(n=0){await wait(Math.min(15000,2000*1.4**n));if(this.bye||this.state==='on'||n>20)return;try{await this.open();}catch{this.back(n+1);}}
  async open(){const g=await this.dev.gatt.connect(),s=await g.getPrimaryService(S.hr),c=await s.getCharacteristic(C.hrm);c.addEventListener('characteristicvaluechanged',e=>{this.bpm=parseHR(e.target.value);this.last=performance.now();});await c.startNotifications();this.state='on';this.emit('state');}
 }
 // Keyboard rider, for trying the game without a trainer
