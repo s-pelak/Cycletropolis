@@ -17,12 +17,14 @@ export function parseBike(v){let o=2;const f=v.getUint16(0,true),r={},need=n=>o+
  if(!(f&1)&&need(2))r.speed=u16()/100;if(f&2&&need(2))u16();if(f&4&&need(2))r.cadence=u16()/2;if(f&8&&need(2))u16();if(f&16&&need(3))o+=3;if(f&32&&need(2))o+=2;if(f&64&&need(2)){r.power=v.getInt16(o,true);o+=2;}if(f&128&&need(2))o+=2;if(f&256&&need(5))o+=5;if(f&512&&need(1)){const h=v.getUint8(o);if(h)r.hr=h;}return r;}
 export function parseCPM(v,st){const f=v.getUint16(0,true);const r={power:v.getInt16(2,true)};let o=4;if(f&1)o+=1;if(f&4)o+=2;if(f&16)o+=6;if(f&32&&o+4<=v.byteLength){const n=v.getUint16(o,true),t=v.getUint16(o+2,true);if(st.n!==undefined){const dn=(n-st.n)&0xffff,dt=(t-st.t)&0xffff;if(dn&&dt&&dn<8){r.cadence=dn*60*1024/dt;st.at=performance.now();}else if(performance.now()-(st.at||0)>2600)r.cadence=0;}st.n=n;st.t=t;}return r;}
 export const parseHR=v=>v.getUint8(0)&1?v.getUint16(1,true):v.getUint8(1);
+// Safari has no Web Bluetooth, and neither do the big browsers on iPhone and iPad. An iPad calls itself a Mac
+export const NOBT=typeof navigator!=='undefined'&&(/iPhone|iPad|iPod/.test(navigator.userAgent)||/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1)?'Safari and Chrome on iPhone and iPad cannot connect to trainers. To ride with yours, open the game in Chrome on a computer or an Android phone. You can still shop, tune and look around here.':'This browser has no Bluetooth. Open the game in Google Chrome or Microsoft Edge.';
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 // what was sent and what came back, for working out problems on a real trainer. It stays on this computer.
 const RES={1:'ok',2:'not supported',3:'bad value',4:'failed',5:'control not permitted'},hex=b=>[...b].map(x=>x.toString(16).padStart(2,'0')).join(' ');
 export class Log{constructor(){this.a=[];this.t0=performance.now();this.d0=new Date();}
  add(k,m){const t=(performance.now()-this.t0)/1000;this.a.push(`${t.toFixed(1).padStart(7)}  ${k.padEnd(7)} ${m}`);if(this.a.length>2600)this.a.splice(0,400);}
- text(){return[`Cycletropolis trainer log, started ${this.d0.toISOString().slice(0,16).replace('T',' ')} UTC`,'seconds  kind    what',...this.a].join('\n');}}
+ text(){return[`Grand Cyclissimo trainer log, started ${this.d0.toISOString().slice(0,16).replace('T',' ')} UTC`,'seconds  kind    what',...this.a].join('\n');}}
 export const log=new Log();
 const said=b=>b[0]===0x11?`slope ${((b[3]|b[4]<<24>>16)/100).toFixed(2)}%, rolling ${(b[5]/1e4).toFixed(4)}, air ${(b[6]/100).toFixed(2)}`:b[0]===5?`hold ${b[1]|b[2]<<24>>16} W`:({0:'ask for control',1:'reset',7:'start'}[b[0]]||'command '+b[0]);
 class Emitter extends EventTarget{emit(t,d){this.dispatchEvent(new CustomEvent(t,{detail:d}));}on(t,f){this.addEventListener(t,e=>f(e.detail));return this;}}
@@ -31,7 +33,7 @@ export class Trainer extends Emitter{
  static available(){return typeof navigator!=='undefined'&&!!navigator.bluetooth;}
  set(s,m){this.state=s;this.emit('state',{state:s,msg:m});}
  using(d){return this.dev===d&&this.state==='on';}
- async connect(d){if(!Trainer.available())throw new Error('This browser has no Bluetooth. Open the game in Google Chrome or Microsoft Edge.');
+ async connect(d){if(!Trainer.available())throw new Error(NOBT);
   const dev=d||await navigator.bluetooth.requestDevice({filters:[{services:[S.ftms]},{services:[S.cps]},{namePrefix:'KICKR'},{namePrefix:'Wahoo'}],optionalServices:[S.ftms,S.cps,S.csc,S.bat,S.info,S.zw,S.zw2]});
   if(this.dev&&this.dev!==dev){this.bye=true;try{this.dev.gatt.disconnect();}catch{}}
   this.dev=dev;this.name=dev.name||dev.was||'Smart trainer';if(!dev._rs){dev._rs=true;dev.addEventListener('gattserverdisconnected',()=>{if(this.dev===dev)this.lost();});}this.bye=false;await this.open();}

@@ -1,6 +1,6 @@
-<p align="center"><img src="assets/logo/logo-on-light.svg" alt="Cycletropolis" width="420"></p>
+<p align="center"><img src="assets/logo/logo-on-light.svg" alt="Grand Cyclissimo" width="420"></p>
 
-# Cycletropolis
+# Grand Cyclissimo
 
 A 3D riding game for smart trainers. It runs in one HTML file in Google Chrome or Microsoft Edge, with nothing to install.
 
@@ -29,6 +29,8 @@ The browser checks in `test/` (`ride1.mjs`, `ble.mjs`, `opts.mjs` and others) dr
 - `src/main.js`, `src/ui.css`: game loop, menus, ride screen
 - `src/trainer.js`, `src/pads.js`: Bluetooth trainer, power meter, heart rate and controllers
 - `src/devices.js`: the one Connect button, works out what a device is and remembers it
+- `src/clean.css`: the clean look on every screen, loaded last; `test/clean.mjs` pictures each screen and `test/contrast.py` measures how readable the words are
+- `src/museum.js`: the history of the bike makers
 - `src/keep.js`: makes sure the saved game is there when the game is opened as a file
 - `src/bikes.js`, `src/sim.js`: gears, shift feel, ride physics
 - `src/garage.js`, `src/bikekit.js`, `src/logos.js`: bikes, wheels and their logos
