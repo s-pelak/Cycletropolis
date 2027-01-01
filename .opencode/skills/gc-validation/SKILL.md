@@ -1,5 +1,5 @@
 ---
-name: Grand Cyclissimo validation
+name: Grand Cyclismo validation
 description: Choose and run repository checks for infrastructure, gameplay, saves, rendering, physics, and simulated or real hardware.
 ---
 

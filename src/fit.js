@@ -9,8 +9,8 @@ export function fit(r,{name='Ride',serial=20270101,max=0}={}){const out=[],defs=
  const t0=Math.floor(r.start.getTime()/1000)-EPOCH,R=r.rows,last=R.length?R.at(-1)[0]:0,end=t0+Math.max(last,Math.round(r.t)),av=(i,f=()=>1)=>{const q=R.filter(a=>f(a[i]));return q.length?q.reduce((s,a)=>s+a[i],0)/q.length:null;},mx=i=>R.reduce((m,a)=>Math.max(m,a[i]),0),alt=a=>(a+500)*5;
  let dn=0,up=0;for(let i=1;i<R.length;i++){const d=R[i][5]-R[i-1][5];if(d<0)dn-=d;else up+=d;}
  const P=av(1),H=av(3,v=>v>0),C=av(2,v=>v>0),el=Math.max(1,r.t),kc=r.e/4184/.24,Hm=mx(3)||null,V=r.dist/el;
- msg(0,0,[[0,EN,4],[1,U16,255],[2,U16,1],[3,U32Z,serial],[4,U32,t0],[8,STR,'Grand Cyclissimo',20]]);
- msg(1,23,[[253,U32,t0],[0,U8,0],[2,U16,255],[3,U32Z,serial],[4,U16,1],[5,U16,100],[27,STR,'Grand Cyclissimo',20]]);
+ msg(0,0,[[0,EN,4],[1,U16,255],[2,U16,1],[3,U32Z,serial],[4,U32,t0],[8,STR,'Grand Cyclismo',20]]);
+ msg(1,23,[[253,U32,t0],[0,U8,0],[2,U16,255],[3,U32Z,serial],[4,U16,1],[5,U16,100],[27,STR,'Grand Cyclismo',20]]);
  msg(2,21,[[253,U32,t0],[0,EN,0],[1,EN,0],[4,U8,0]]);
  for(const a of R)msg(3,20,[[253,U32,t0+a[0]],[2,U16,alt(a[5])],[3,U8,a[3]||null],[4,U8,Math.min(254,a[2])],[5,U32,a[4]*100],[6,U16,a[6]*1000],[7,U16,Math.min(65534,a[1])]]);
  msg(2,21,[[253,U32,end],[0,EN,0],[1,EN,4],[4,U8,0]]);

@@ -1,5 +1,5 @@
 ---
-description: Plan a Grand Cyclissimo task without changing files
+description: Plan a Grand Cyclismo task without changing files
 subagent: false
 ---
 

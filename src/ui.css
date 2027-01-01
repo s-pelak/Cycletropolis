@@ -79,6 +79,18 @@ h1,h2,h3,.dis{font-family:var(--dis);font-weight:700;letter-spacing:0;line-heigh
 .hint{font-size:15.5px;line-height:1.45}
 #menu.over{pointer-events:none;z-index:20}#menu.over .side{pointer-events:auto}
 #menu :focus-visible,.modal :focus-visible{outline:3px solid #ff6f59;outline-offset:2px}
+.menu-heading{display:flex;flex-direction:column;gap:8px}
+.menu-controls{display:flex;flex-wrap:wrap;gap:2px 8px;margin:0;color:#dcd9d0;font:500 14px/1.35 var(--ui);pointer-events:none}
+.menu-controls span{white-space:nowrap}
+.menu-controls span+span::before{content:"·";margin-right:8px}
+#home>.menu-controls{position:absolute;top:78px;left:34px}
+#home.open>.menu-controls{display:none}
+.dialog-controls{display:none;position:fixed;top:26px;left:34px;z-index:31;padding:6px 10px;border-radius:6px;background:#15191d;pointer-events:none}
+body:has(>.modal)>.dialog-controls{display:block}
+@media(max-width:720px){
+ #home>.menu-controls{top:120px;left:16px}.dialog-controls{width:max-content;max-width:calc(100vw - 32px);top:14px;left:16px}
+ .shr .s-ui header{grid-template-rows:48px auto auto}
+}
 @media(max-width:1180px){#ctl{display:grid;grid-template-columns:repeat(3,44px)}#key{bottom:136px!important}}
 
 

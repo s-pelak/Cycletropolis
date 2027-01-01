@@ -29,8 +29,8 @@ const CLEAN={
  races:v=>map(v,q=>isO(q)?deep(q):undefined),training:v=>isO(v)?deep(v):undefined,
  trio:pos,serial:pos,trickn:pos,...Object.fromEntries(SETS.map(k=>[k,ids]))};
 export function clean(data){const o={};if(isO(data))for(const k of KEYS)if(data[k]!==undefined&&data[k]!==null){const v=CLEAN[k](data[k]);if(v!==undefined)o[k]=v;}return o;}
-export function parse(text){let s;try{s=JSON.parse(text);}catch{throw Error('That file is not a Grand Cyclissimo save.');}
- if(!isO(s)||s.app!==APP&&s.app!==OLD_APP||!isO(s.data))throw Error('That file is not a Grand Cyclissimo save.');if(!(s.v>=1))throw Error('That save is damaged.');if(s.v>VERSION)throw Error('That save is from a newer version of the game. Update the game first.');
+export function parse(text){let s;try{s=JSON.parse(text);}catch{throw Error('That file is not a Grand Cyclismo save.');}
+ if(!isO(s)||s.app!==APP&&s.app!==OLD_APP||!isO(s.data))throw Error('That file is not a Grand Cyclismo save.');if(!(s.v>=1))throw Error('That save is damaged.');if(s.v>VERSION)throw Error('That save is from a newer version of the game. Update the game first.');
  return{app:APP,v:VERSION,at:isNaN(Date.parse(s.at))?new Date(0).toISOString():new Date(s.at).toISOString(),data:clean(modernize(s.data))};}
 
 // a few numbers to recognize a save by

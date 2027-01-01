@@ -1,6 +1,6 @@
-<p align="center"><img src="assets/logo/logo-on-light.svg" alt="Grand Cyclissimo" width="420"></p>
+<p align="center"><img src="assets/logo/logo-on-light.svg" alt="Grand Cyclismo" width="420"></p>
 
-# Grand Cyclissimo
+# Grand Cyclismo
 
 A 3D riding game for smart trainers. It runs in one HTML file in Google Chrome or Microsoft Edge, with nothing to install.
 
@@ -16,6 +16,8 @@ A 3D riding game for smart trainers. It runs in one HTML file in Google Chrome o
 - Switch between virtual gears, ERG and heart rate ERG while you ride; the shift buttons move the target
 - Earn levels and Spare Change from real rides. Spend Spare Change on bikes in the Bike Shop, and on wheels, parts and servicing in the Garage
 - Export completed rides as `.fit` or `.tcx` files
+
+In **Races**, each world shows the categories it has events for: **Crits**, **Short Course**, **Mid Course**, **Long Course**, **Endurance**, and **Climbs**. The course brackets are based on typical ride time; the preview shows your estimated time. Move over a category to expand it, or over a race to preview it. Press A (✕ on PlayStation) or click a race to move into its options. Back returns to the same race in the list. Controller hints are shown on the map and in menus.
 
 ## Saves and privacy
 

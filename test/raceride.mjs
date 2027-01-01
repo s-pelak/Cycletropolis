@@ -2,7 +2,11 @@
 import {own} from './own.mjs';
 import {chromium} from 'playwright-core';const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});let bad=0;const ok=(n,v,x='')=>{console.log(v?'ok  ':'FAIL',n,x);if(!v)bad=1;};
 const p=await b.newPage({viewport:{width:1280,height:760}});await own(p);p.on('pageerror',e=>{console.log(e.stack.slice(0,600));bad=1;});await p.goto(`file://${process.cwd()}/dist/GrandCyclissimo.html?q=low&still`);await p.waitForFunction('window.GC',null,{timeout:90000});const ev=(f,a)=>p.evaluate(f,a),shot=async n=>{await ev(()=>GC.frame(performance.now()));await p.screenshot({path:`shots/${n}.png`});};
-const only=process.argv[2]||'front-crit';await ev(()=>{GC.hold(true);GC.go('races');});await ev(id=>document.querySelector(`[data-race=${id}]`).click(),only);ok('race list',await ev(()=>document.querySelectorAll('[data-race]').length)===8);await shot('race-menu');
+const only=process.argv[2]||'front-crit';await ev(()=>{GC.hold(true);GC.go('races');});
+const group=await ev(id=>GC.race.list().find(r=>r.id===id).group,only);
+await p.click(`[data-race-group="${group}"]`);
+ok('race list',await p.locator(`[data-race="${only}"]`).isVisible());
+await p.click(`[data-race="${only}"]`);await shot('race-menu');
 await ev(()=>document.querySelector('[data-do=demo]').click());ok('waits on the line',await ev(()=>GC.race.held&&GC.PH.v===0));ok('nobody else about',await ev(()=>GC.bots.filter(b=>!b.off&&b.sp!=='race').length===0&&GC.bots.filter(b=>b.sp==='race').length===GC.race.r.n-1));
 // keep to the bunch the way a person would, then sprint. A tenth of a second at a time
 await ev(()=>{window.go=(sec,k=1)=>{for(let i=0;i<sec*10&&GC.race.on;i++){const q=GC.race.q,M=q.main,me=q.me,l=q.D-me.x;let w=170;if(GC.race.st==='go'&&M){const e=M.x-4-me.x;w=Math.max(60,Math.min(340,(M.f||.8)*200+e*22));if(l<230)w=420;}GC.demo.on=true;GC.demo.target=w*k;GC.tickOnly(.1);}};go(2);});await shot('race-line');

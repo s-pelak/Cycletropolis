@@ -24,7 +24,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const RES={1:'ok',2:'not supported',3:'bad value',4:'failed',5:'control not permitted'},hex=b=>[...b].map(x=>x.toString(16).padStart(2,'0')).join(' ');
 export class Log{constructor(){this.a=[];this.t0=performance.now();this.d0=new Date();}
  add(k,m){const t=(performance.now()-this.t0)/1000;this.a.push(`${t.toFixed(1).padStart(7)}  ${k.padEnd(7)} ${m}`);if(this.a.length>2600)this.a.splice(0,400);}
- text(){return[`Grand Cyclissimo trainer log, started ${this.d0.toISOString().slice(0,16).replace('T',' ')} UTC`,'seconds  kind    what',...this.a].join('\n');}}
+ text(){return[`Grand Cyclismo trainer log, started ${this.d0.toISOString().slice(0,16).replace('T',' ')} UTC`,'seconds  kind    what',...this.a].join('\n');}}
 export const log=new Log();
 const said=b=>b[0]===0x11?`slope ${((b[3]|b[4]<<24>>16)/100).toFixed(2)}%, rolling ${(b[5]/1e4).toFixed(4)}, air ${(b[6]/100).toFixed(2)}`:b[0]===5?`hold ${b[1]|b[2]<<24>>16} W`:({0:'ask for control',1:'reset',7:'start'}[b[0]]||'command '+b[0]);
 class Emitter extends EventTarget{emit(t,d){this.dispatchEvent(new CustomEvent(t,{detail:d}));}on(t,f){this.addEventListener(t,e=>f(e.detail));return this;}}

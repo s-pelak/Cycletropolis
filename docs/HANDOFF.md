@@ -10,7 +10,7 @@
 | Hubs | Zoom to the rear wheel, not the front. Hub decals where a hub would have them. Quick releases or thru axles as suits each bike. |
 | Showcase view | A button in the Bike Shop and Garage, and after 30 seconds idle: UI fades out, slow close-up montage of the bike with moving, rim and key lights. Fades out and back quickly on activity. |
 | Map menu | Widen every world so no edge shows (start with Trailville, fade into haze). Less crowded markers that grow when selected. New icons: a head unit for routes, one podium for races, a house labelled Home, the espresso cup for cafés, a flat lightning bolt for the Pain Cave. |
-| Menus | Group races by type and tidy the bike layout. |
+| Menus | Tidy the bike layout. |
 | Races | Make them free rides against AI riders close to your FTP and power, with no intervals. |
 | Bike Shop | Remove the thin glowing bar across the top of the showroom. |
 | Loading screens | Picture loading screens. |

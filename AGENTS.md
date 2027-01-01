@@ -1,4 +1,4 @@
-# Grand Cyclissimo: notes for coding agents
+# Grand Cyclismo: notes for coding agents
 
 A 3D smart-trainer riding game that ships as one HTML file. Work from the repository root. Read `README.md` for the feature list and where things live, `docs/HANDOFF.md` for what is parked or unfinished, and `HANDOFF.md` for the current development handoff. Check source and recent history when documentation appears stale.
 

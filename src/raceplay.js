@@ -8,21 +8,43 @@ const ord=n=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th'),clock
 const names=a=>a.length<2?a[0]:a.slice(0,-1).join(', ')+' and '+a.at(-1);
 export const medalSVG=m=>m?`<svg class="rmed" viewBox="0 0 24 24" role="img" aria-label="${MEDALS[m].n}"><path d="M7 2h4l1 5 1-5h4l-3 9h-4z" fill="#d8dde2"/><circle cx="12" cy="15.500" r="6.500" fill="${MEDALS[m].c}"/><text x="12" y="18.600" text-anchor="middle" font-size="8.500" font-weight="700" fill="#1a1a1a">${m}</text></svg>`:'';
 const ZC=f=>f<=.55?'#9fb6b1':f<=.75?'#7cd3e0':f<=.9?'#8db548':f<=1.05?'#f4b740':f<=1.2?'#ff8f4d':'#ff5a4a';
+const RACE_GROUPS=[
+ ['crit','Crits'],
+ ['short','Short Course'],
+ ['mid','Mid Course'],
+ ['long','Long Course'],
+ ['endurance','Endurance'],
+ ['climb','Climbs']
+];
 export class RacePlay{
  // c: {S,bots,me(),PH,path(),ride(),pay(spareChange),store,banner,toast,audio(),demo(),fD,uD,fE,uE,start(route),again(id),end(),crowd(),wet(),slope(),bot(i),normP}
- constructor(c){this.c=c;this.sel={};this.q=null;this.st='';this.rec=c.store.get('races',{});this.med=c.medals;this.shape={};}
+ constructor(c){this.c=c;this.sel={};this.q=null;this.st='';this.rec=c.store.get('races',{});this.med=c.medals;this.shape={};this.resetMenu();}
  /* ---- the list ---- */
  list(w=M.W){return RACES.filter(r=>r.w===w);}
  // the two numbers under the name on the map
  nums(){const L=this.list(),m=L.filter(r=>medalOf(this.med,'race',r.id)).length;return[[L.length,'races'],[m,m===1?'with a medal':'with medals']];}
  get pick(){const L=this.list();return L.find(r=>r.id===this.sel[M.W])||L[0];}
  set pick(id){this.sel[M.W]=id;}
+ resetMenu(){this.menuGroup=null;}
  setup(r){const rt=M.ROUTES.find(q=>q.id===r.route),p=new Path(rt.legs,true),b=refBike(r.bike),kg=this.c.S.kg,q={},at=s=>{p.at(s,q);const f=q.edge.surf;return{grade:q.grade,surf:f,loose:loose(f)||f==='cobble',narrow:(q.edge.hw||9)<1.5};};return{path:p,course:courseOf(p.total,at,s=>B.crrOf(b,s)),ref:{m:B.massOf(b,kg),cda:B.cdaOf(b,kg)}};}
  // everything a race card shows
  card(r){const S=this.c.S,k=[r.id,S.ftp,S.kg].join();let q=this.shape[k];if(!q){const s=this.setup(r),h=shapeOf({race:r,course:s.course,ref:s.ref,ftp:S.ftp}),D=r.km?r.km*1000:r.laps*s.path.total;let up=0;const y=s.path.profile(400,0,Math.min(D,s.path.total));for(let i=1;i<y.length;i++)up+=Math.max(0,y[i]-y[i-1]);q=this.shape[k]={D,up:up*(r.laps||1),min:h.t/60,f:h.f,y};}
   const z=this.rec[r.id]||{};return{...q,kind:KINDS[r.kind],medal:medalOf(this.med,'race',r.id),best:z.p,time:z.t,starts:z.n||0,pay:[1,2,3,10].map(p=>prize(p,medalOf(this.med,'race',r.id)))};}
  graph(f,ftp){const n=f.length,H=70;return`<svg class="rgraph" viewBox="0 0 300 ${H}" preserveAspectRatio="none" role="img" aria-label="How hard the race is, from start to finish">${f.map((v,i)=>{const h=clamp(v/1.6,0,1)*H;return`<rect x="${(i*300/n).toFixed(1)}" y="${(H-h).toFixed(1)}" width="${(300/n+.3).toFixed(1)}" height="${h.toFixed(1)}" fill="${ZC(v)}"/>`;}).join('')}<path d="M0 ${H-H/1.6}H300" stroke="#fff" stroke-opacity=".75" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/></svg><small>Dashed line: your FTP, ${ftp} W</small>`;}
- html(){const sel=this.pick;return`<div class="routes">${this.list().map(r=>{const q=this.card(r);return`<button class="rt" data-race="${r.id}" aria-pressed="${r===sel}"><b>${medalSVG(q.medal)}${r.name}</b><em>${Math.round(q.min)} min</em><span>${q.kind.n}. ${r.train}</span></button>`;}).join('')}</div>`;}
+ html(){
+   const races=this.list(),selected=this.pick;
+  const groups=RACE_GROUPS.map(([id,name])=>{
+   const events=races.filter(r=>r.group===id);
+   if(!events.length)return '';
+   const open=this.menuGroup===id;
+    const rows=events.map(r=>{
+    const q=this.card(r);
+     return `<button class="rt" data-race="${r.id}" ${r===selected?'aria-current="true"':''}><b>${medalSVG(q.medal)}${r.name}</b><em>${Math.round(q.min)} min</em><span>${q.kind.n} · ${r.train}</span></button>`;
+    }).join('');
+   return `<section class="race-group"><h2><button data-race-group="${id}" aria-expanded="${open}" aria-controls="race-events-${id}"><span>${name}</span><small>${events.length} ${events.length===1?'event':'events'}</small></button></h2><div id="race-events-${id}" ${open?'':'hidden'}>${rows}</div></section>`;
+  }).join('');
+   return `<div class="race-groups">${groups||'<p>No races in this world yet.</p>'}</div>`;
+ }
  detail(){const r=this.pick,q=this.card(r),c=this.c,own=c.type()===r.bike,T={road:'road',gravel:'gravel',mtb:'mountain'};return`<h2>${r.name}</h2><p>${r.blurb}</p>${this.graph(q.f,c.S.ftp)}<div class="nums">${[[Math.round(q.min),'minutes'],[`${c.fD(q.D)} ${c.uD()}`,r.laps?`${r.laps} ${r.laps>1?'laps':'lap'}`:'to the top'],[`${c.fE(q.up)} ${c.uE()}`,'climbed'],[r.n,'riders']].map(a=>`<div><b>${a[0]}</b><span>${a[1]}</span></div>`).join('')}</div>
   <p><b>${r.train}.</b> ${r.why}</p><p>${q.kind.rule}</p><p class="rpay">${[1,2,3].map((m,i)=>`<span>${medalSVG(m)}${q.pay[i]}</span>`).join('')}<span>Finish ${q.pay[3]}</span></p>${q.starts?`<p>Your best is ${ord(q.best)} of ${r.n}, from ${q.starts} ${q.starts>1?'starts':'start'}.</p>`:''}${own?'':`<p class="rwarn">The field is on ${T[r.bike]} bikes, and you have a ${T[c.type()]} bike out.</p>`}`;}
  /* ---- race day ---- */
