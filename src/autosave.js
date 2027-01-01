@@ -47,7 +47,7 @@ export class Autosave{
   this._onHide=()=>{if(document.visibilityState==='hidden')this.flush();};
   this._onPageHide=()=>{this.flush();};
   this._onDrag=e=>{if(!document.querySelector('[data-sv=open]'))return;if(e.dataTransfer?.types?.includes('Files'))e.preventDefault();};
-  this._onDrop=async e=>{if(!document.querySelector('[data-sv=open]'))return;const f=e.dataTransfer?.files?.[0];if(!f)return;e.preventDefault();try{if(f.size>8e6)throw Error('That file is not a Grand Cyclissimo save.');await this.importText(await f.text());}catch(err){this.err=err.message;this.o.changed();}};
+  this._onDrop=async e=>{if(!document.querySelector('[data-sv=open]'))return;const f=e.dataTransfer?.files?.[0];if(!f)return;e.preventDefault();try{if(f.size>8e6)throw Error('That file is not a Grand Cyclismo save.');await this.importText(await f.text());}catch(err){this.err=err.message;this.o.changed();}};
   document.addEventListener('visibilitychange',this._onHide);
   addEventListener('pagehide',this._onPageHide);
   addEventListener('dragover',this._onDrag);
@@ -128,7 +128,7 @@ export class Autosave{
   try{const t=await this.read();if(t){let s=null;try{s=parse(t);}catch{}if(s&&ahead(s,collect(localStorage),this.o.isDur)&&await this.load(s,'There is already a save in this folder','Keep what I have here'))return;}await this.write(true);}catch(e){this.err=`The save file could not be written (${e.message}).`;}this.o.changed();}
  async again(){if(await this.allowed(true))try{await this.write();this.err='';this.notice='';}catch(e){this.err=e.message;}this.o.changed();}
  // read a save from any file, show what is in it, and merge or replace this browser's progress with it
- open(){const i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.onchange=async()=>{const f=i.files[0];if(!f)return;try{if(f.size>8e6)throw Error('That file is not a Grand Cyclissimo save.');await this.importText(await f.text());}catch(e){this.err=e.message;this.o.changed();}};i.click();}
+ open(){const i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.onchange=async()=>{const f=i.files[0];if(!f)return;try{if(f.size>8e6)throw Error('That file is not a Grand Cyclismo save.');await this.importText(await f.text());}catch(e){this.err=e.message;this.o.changed();}};i.click();}
  async importText(text){const s=parse(text);await this.load(s,'Load this save?');}
  async load(s,title,no='Cancel'){
   const now=collect(localStorage);
@@ -169,7 +169,7 @@ export class Autosave{
   ${!this.lost&&fA?`<div class="err ok">Your save folder has newer progress (level ${fA.level}, ${fA.rides} ${fA.rides===1?'ride':'rides'}, ${fA.bikes} ${fA.bikes===1?'bike':'bikes'}). <button class="lnk" data-sv="sync">Load or merge it</button></div>`:''}
   ${!this.lost&&!fA&&bA?`<div class="err">A browser backup has more progress (level ${bA.level}, ${bA.rides} ${bA.rides===1?'ride':'rides'}, ${bA.bikes} ${bA.bikes===1?'bike':'bikes'}). <button class="lnk" data-sv="recover">Recover it</button></div>`:''}
   <div class="svf"><small>Protection</small><b>${D?`Last synced ${D.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}`:this.dir?'Not yet synced this visit':'Saved in this browser'}</b><span>${tiers}. Saves after rides and bike shop or garage changes.</span></div>
-  <p class="hint">One file holds your level, Spare Change, bikes, wheels, PRs, medals, stamps, kits, custom workouts, settings and last 60 rides. To carry progress into a new build of Grand Cyclissimo, link the same save folder or click Download backup, then load it in the new build — if both have progress, you can merge them.</p>`;
+  <p class="hint">One file holds your level, Spare Change, bikes, wheels, PRs, medals, stamps, kits, custom workouts, settings and last 60 rides. To carry progress into a new build of Grand Cyclismo, link the same save folder or click Download backup, then load it in the new build — if both have progress, you can merge them.</p>`;
  }
  click(k){this[{choose:'choose',again:'again',open:'open',undo:'undo',back:'back',copy:'copy',now:'saveNow',sync:'sync',recover:'recover'}[k]]?.();}
 }

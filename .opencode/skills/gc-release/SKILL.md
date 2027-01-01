@@ -1,5 +1,5 @@
 ---
-name: Grand Cyclissimo release and recovery
+name: Grand Cyclismo release and recovery
 description: Prepare, verify, promote, or recover a single-file playable candidate with explicit owner approvals.
 ---
 

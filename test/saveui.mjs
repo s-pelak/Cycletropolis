@@ -30,7 +30,7 @@ await p.evaluate(()=>{localStorage.clear();indexedDB.deleteDatabase('cyclissimo'
  const kept=Object.values(f).find(s=>s.data.rides?.length===4);
  const beforeLoad=await p.evaluate(()=>localStorage['cyclissimo.rides']||'[]');
  await openFile(p,'{');
- await p.locator('.sb .err').filter({hasText:'That file is not a Grand Cyclissimo save.'}).waitFor();
+ await p.locator('.sb .err').filter({hasText:'That file is not a Grand Cyclismo save.'}).waitFor();
  ok('a malformed file leaves browser progress alone',await p.evaluate(()=>localStorage['cyclissimo.rides']||'[]')===beforeLoad);
  await openFile(p,JSON.stringify(kept));await p.waitForSelector('.modal [data-y]');await Promise.all([p.waitForNavigation(),p.click('.modal [data-y]')]);await p.waitForFunction('window.GC');await p.evaluate(()=>GC.hold(true));ok('loading a file brings it all back',await p.evaluate(()=>JSON.parse(localStorage['cyclissimo.rides']).length)===4);
 await opts(p,'save');await Promise.all([p.waitForNavigation(),p.click('[data-sv=undo]')]);await p.waitForFunction('window.GC');await p.evaluate(()=>GC.hold(true));ok('and undo takes it away again',await p.evaluate(()=>localStorage['cyclissimo.rides']||'[]')==='[]');

@@ -1,5 +1,14 @@
 # Current handoff
 
+## Race menu and name correction
+
+- Task worktree: `race-menu-cyclismo`, branch `task/race-menu-cyclismo`, integrated with PR #16 (`a58be56`).
+- **Races** keeps the event list and live preview visible. Hover or move focus into a category to expand just that group. Confirm on a race to enter the right-hand options, and Back to restore the race in the list. Categories remain Crits, Short Course, Mid Course, Long Course, Endurance, and Climbs, with no changes to race rules or IDs. The bike layout remains parked in [the earlier handoff](docs/HANDOFF.md).
+- The map, standard menus, workout builder, Bike Shop/Garage, and dialogs share controller hints. Menu Back buttons are in the upper left; the workout builder now puts its Save actions in the lower-right footer.
+- The display name, docs, and wordmarks use **Grand Cyclismo**. Existing filenames, package and save identifiers are retained for compatibility.
+- After integration: clean install, build, syntax, lint, type checks, Chrome menu smoke (simulated console and Zwift Play), race ride, mixed-device/first-bike browser tests, and synthetic save UI checks passed. On macOS with Node 26, `npm test` fails the Tipping Point Classic adaptation assertion; the identical failure reproduces on unmodified `a58be56`. Physical controllers/trainers were not tested.
+- Preview: `dist/GrandCyclissimo.html`, SHA-256 `b43e0e4303299d0744e11d06ea73387c77105a7523a9e2d0dfba8329147bc71d`. The tracked download is unchanged.
+
 ## Phase 7: release and recovery rehearsal
 
 - Worktree: `GCycle_Development/phase-7`, branch `setup/phase-7`, based on
