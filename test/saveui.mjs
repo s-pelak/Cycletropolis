@@ -1,12 +1,12 @@
-// autosave after a ride, the spinner, picking a folder, loading a save, then two riders in a group ride. node test/saveui.mjs, or add save or online for one half
+// autosave after a ride, the spinner, picking a folder, portable download backup, merge vs replace, cross-build restore, loading a save, then two riders in a group ride. node test/saveui.mjs, or add save or online for one half
 import {own} from './own.mjs';
 import {chromium} from 'playwright-core';import http from 'node:http';import fs from 'node:fs';
 const srv=http.createServer((q,r)=>{r.setHeader('content-type','text/html');fs.createReadStream('dist/GrandCyclissimo.html').pipe(r);}).listen(0);await new Promise(r=>srv.once('listening',r));const url=`http://localhost:${srv.address().port}/?q=low&still&online=local`;
-const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']}),c=await b.newContext({viewport:{width:1280,height:720}});let bad=0;const ok=(n,v)=>{console.log(v?'ok  ':'FAIL',n);if(!v)bad=1;};fs.mkdirSync('shots',{recursive:true});
+const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']}),c=await b.newContext({viewport:{width:1280,height:720},acceptDownloads:true});let bad=0;const ok=(n,v)=>{console.log(v?'ok  ':'FAIL',n);if(!v)bad=1;};fs.mkdirSync('shots',{recursive:true});
 // a private folder of the test page stands in for the one a rider picks: Chrome's own picker can not be driven from here
 await c.addInitScript(()=>{window.showDirectoryPicker=async()=>(await navigator.storage.getDirectory()).getDirectoryHandle('saves',{create:true});for(const k of['queryPermission','requestPermission'])FileSystemHandle.prototype[k]=async()=>window.DENY?'denied':'granted';});
-const open=async(u=url)=>{const p=await c.newPage();await own(p);p.on('pageerror',e=>{console.log(e.stack.slice(0,600));bad=1;});await p.goto(u);await p.waitForFunction('window.GC',null,{timeout:120000});await p.evaluate(()=>GC.hold(true));return p;};
- const opts=async(p,t)=>{await p.evaluate(()=>GC.go('set'));await p.click(`[data-o=${t}]`);},ride=(p,n=300)=>p.evaluate(n=>{GC.pick('front-street-crit','day');GC.setDemo(true);GC.startRide();for(let i=0;i<n;i++)GC.tickOnly(.1);GC.endRide();},n),files=p=>p.evaluate(async()=>{const d=await(await navigator.storage.getDirectory()).getDirectoryHandle('saves',{create:true}),o={};for await(const [k,h] of d)o[k]=JSON.parse(await(await h.getFile()).text());return o;}),F='Grand Cyclissimo save.json';
+const open=async(u=url,ctx=c)=>{const p=await ctx.newPage();await own(p);p.on('pageerror',e=>{console.log(e.stack.slice(0,600));bad=1;});await p.goto(u);await p.waitForFunction('window.GC',null,{timeout:120000});await p.evaluate(()=>GC.hold(true));return p;};
+const opts=async(p,t)=>{await p.evaluate(()=>GC.go('set'));await p.click(`[data-o=${t}]`);},ride=(p,n=300)=>p.evaluate(n=>{GC.pick('front-street-crit','day');GC.setDemo(true);GC.startRide();for(let i=0;i<n;i++)GC.tickOnly(.1);GC.endRide();},n),files=p=>p.evaluate(async()=>{const d=await(await navigator.storage.getDirectory()).getDirectoryHandle('saves',{create:true}),o={};for await(const [k,h] of d)o[k]=JSON.parse(await(await h.getFile()).text());return o;}),F='Grand Cyclissimo save.json';
 const openFile=async(p,text)=>{
  const chooser=p.waitForEvent('filechooser');
  await p.click('[data-sv=open]');
@@ -14,7 +14,12 @@ const openFile=async(p,text)=>{
 };
 const part=process.argv[2];
 if(part!=='online'){const p=await open();await ride(p);ok('spinner shows as the ride ends',await p.evaluate(()=>document.querySelector('#saving.on')?.textContent)==='Saving');await p.evaluate(()=>GC.frame(performance.now()));await p.screenshot({path:'shots/save-spin.png'});await p.waitForSelector('#saving.done');ok('says so when there is no folder yet',await p.textContent('#saving')==='Saved in this browser');await p.click('.modal [data-x]');
-await opts(p,'save');await p.click('[data-sv=choose]');await p.waitForSelector('[data-sv=choose].q');ok('picking a folder saves at once',(await files(p))[F]?.data.rides.length===1);await p.evaluate(()=>GC.frame(performance.now()));await p.screenshot({path:'shots/save-opt.png'});
+await opts(p,'save');
+// Download backup must be available even in Chrome (when showDirectoryPicker is present)
+{const dl=p.waitForEvent('download',{timeout:10000});await p.click('[data-sv=copy]');const d=await dl;const out='/tmp/cyc-dl.json';await d.saveAs(out);const parsed=JSON.parse(fs.readFileSync(out,'utf8'));ok('Chrome can download a portable backup anytime',parsed.app==='grand-cyclissimo'&&parsed.data.rides.length===1&&!!parsed.meta?.hash);}
+await p.click('[data-sv=choose]');await p.waitForSelector('[data-sv=choose].q');ok('picking a folder saves at once',(await files(p))[F]?.data.rides.length===1);await p.evaluate(()=>GC.frame(performance.now()));await p.screenshot({path:'shots/save-opt.png'});
+// Manual Save now flushes immediately
+await p.click('[data-sv=now]');await p.waitForSelector('#saving.done');ok('Save now flushes to folder',(await files(p))[F]?.data.rides.length===1);
 await ride(p);await p.waitForFunction(()=>document.querySelector('#saving.done')?.textContent==='Saved');ok('the next ride is in the file',(await files(p))[F].data.rides.length===2);await p.click('.modal [data-x]');
 await p.evaluate(()=>{window.DENY=1;});await ride(p);await p.waitForFunction(()=>/only/.test(document.querySelector('#saving.done')?.textContent||''));await p.click('.modal [data-x]');await opts(p,'save');ok('a refused folder is explained',/needs your OK/.test(await p.textContent('.sb .err')));await p.evaluate(()=>{window.DENY=0;});await p.click('[data-sv=again]');await p.waitForFunction(()=>!document.querySelector('.sb .err'));ok('and catches up once allowed',(await files(p))[F].data.rides.length===3);
 // Chrome drops localStorage for one visit but keeps the folder: the good file must survive the next ride
@@ -29,7 +34,20 @@ await p.evaluate(()=>{localStorage.clear();indexedDB.deleteDatabase('cyclissimo'
  ok('a malformed file leaves browser progress alone',await p.evaluate(()=>localStorage['cyclissimo.rides']||'[]')===beforeLoad);
  await openFile(p,JSON.stringify(kept));await p.waitForSelector('.modal [data-y]');await Promise.all([p.waitForNavigation(),p.click('.modal [data-y]')]);await p.waitForFunction('window.GC');await p.evaluate(()=>GC.hold(true));ok('loading a file brings it all back',await p.evaluate(()=>JSON.parse(localStorage['cyclissimo.rides']).length)===4);
 await opts(p,'save');await Promise.all([p.waitForNavigation(),p.click('[data-sv=undo]')]);await p.waitForFunction('window.GC');await p.evaluate(()=>GC.hold(true));ok('and undo takes it away again',await p.evaluate(()=>localStorage['cyclissimo.rides']||'[]')==='[]');
-await p.close();}
+await p.close();
+// Cross-build simulation: a brand-new isolated browser context (new build / new origin) with its own ride merges an exported backup from the old build
+const c2=await b.newContext({viewport:{width:1280,height:720}});
+const p2=await open(url,c2);
+await ride(p2);await p2.waitForSelector('#saving.done');await p2.click('.modal [data-x]');
+await p2.evaluate(()=>{const q=JSON.parse(localStorage['cyclissimo.purse']);q.bikes=[...(q.bikes||[]),'cumference'];localStorage['cyclissimo.purse']=JSON.stringify(q);});
+await opts(p2,'save');
+await openFile(p2,JSON.stringify(kept));
+await p2.waitForSelector('.modal [data-m]');
+await Promise.all([p2.waitForNavigation(),p2.click('.modal [data-m]')]);
+await p2.waitForFunction('window.GC');await p2.evaluate(()=>GC.hold(true));
+const merged=await p2.evaluate(()=>({rides:JSON.parse(localStorage['cyclissimo.rides']||'[]').length,bikes:JSON.parse(localStorage['cyclissimo.purse']||'{}').bikes||[]}));
+ok('cross-build merge keeps rides and bikes from both builds',merged.rides===5&&merged.bikes.includes('cumference'));
+await p2.close();await c2.close();}
 /* two riders */
 if(part!=='save'){const p=await open();await p.evaluate(()=>{localStorage['cyclissimo.prs']=JSON.stringify({bigblue:{t:39.5,w:430,n:2,d:1},park:{t:431,w:220,n:1,d:1}});localStorage['cyclissimo.pbs']=JSON.stringify({5:820,60:430});});await p.reload();await p.waitForFunction('window.GC');await p.evaluate(()=>GC.hold(true));
 const settle=p=>p.waitForFunction(()=>GC.online.A.step==='in'&&!!document.querySelector('[data-on=make]')),sign=async(p,e)=>{await opts(p,'online');await p.fill('[data-of=email]',e);await p.click('[data-on=ask]');await p.waitForSelector('[data-of=code]');await p.fill('[data-of=code]',(await p.textContent('.sb')).match(/code is (\d{6})/)[1]);await p.click('[data-on=enter]');await settle(p);};

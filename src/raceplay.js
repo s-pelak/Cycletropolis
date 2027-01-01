@@ -30,17 +30,23 @@ export class RacePlay{
  // everything a race card shows
  card(r){const S=this.c.S,k=[r.id,S.ftp,S.kg].join();let q=this.shape[k];if(!q){const s=this.setup(r),h=shapeOf({race:r,course:s.course,ref:s.ref,ftp:S.ftp}),D=r.km?r.km*1000:r.laps*s.path.total;let up=0;const y=s.path.profile(400,0,Math.min(D,s.path.total));for(let i=1;i<y.length;i++)up+=Math.max(0,y[i]-y[i-1]);q=this.shape[k]={D,up:up*(r.laps||1),min:h.t/60,f:h.f,y};}
   const z=this.rec[r.id]||{};return{...q,kind:KINDS[r.kind],medal:medalOf(this.med,'race',r.id),best:z.p,time:z.t,starts:z.n||0,pay:[1,2,3,10].map(p=>prize(p,medalOf(this.med,'race',r.id)))};}
+ // fast duration estimate for unselected race buttons so opening the Races tab does not run 8 physics sims synchronously
+ _estMin(r){const S=this.c.S,k=[r.id,S.ftp,S.kg].join();if(this.shape[k])return this.shape[k].min;const rt=M.ROUTES.find(q=>q.id===r.route),D=r.km?r.km*1000:(r.laps||1)*(rt?.km||10)*1000,b=refBike(r.bike),solo=r.kind==='tt'||r.kind==='handicap',v=B.steadyV(S.ftp*(r.plan?.base||.85),0,B.massOf(b,S.kg),B.cdaOf(b,S.kg)*(solo?1:.8),b.crr.road);return D/Math.max(3,v)/60;}
+ _warmShapes(L){if(this._wt)clearTimeout(this._wt);const S=this.c.S,w=M.W,todo=L.filter(r=>!this.shape[[r.id,S.ftp,S.kg].join()]);if(!todo.length)return;
+  const run=()=>{this._wt=0;const r=todo.shift();if(!r||M.W!==w)return;const q=this.card(r);const em=typeof document!=='undefined'&&document.querySelector(`button.rt[data-race="${r.id}"] em`);if(em)em.textContent=`${Math.round(q.min)} min`;if(todo.length)this._wt=setTimeout(run,16);};
+  this._wt=setTimeout(run,16);}
  graph(f,ftp){const n=f.length,H=70;return`<svg class="rgraph" viewBox="0 0 300 ${H}" preserveAspectRatio="none" role="img" aria-label="How hard the race is, from start to finish">${f.map((v,i)=>{const h=clamp(v/1.6,0,1)*H;return`<rect x="${(i*300/n).toFixed(1)}" y="${(H-h).toFixed(1)}" width="${(300/n+.3).toFixed(1)}" height="${h.toFixed(1)}" fill="${ZC(v)}"/>`;}).join('')}<path d="M0 ${H-H/1.6}H300" stroke="#fff" stroke-opacity=".75" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/></svg><small>Dashed line: your FTP, ${ftp} W</small>`;}
  html(){
-   const races=this.list(),selected=this.pick;
+  const races=this.list(),selected=this.pick;
+  this._warmShapes(races);
   const groups=RACE_GROUPS.map(([id,name])=>{
    const events=races.filter(r=>r.group===id);
    if(!events.length)return '';
    const open=this.menuGroup===id;
-    const rows=events.map(r=>{
-    const q=this.card(r);
-     return `<button class="rt" data-race="${r.id}" ${r===selected?'aria-current="true"':''}><b>${medalSVG(q.medal)}${r.name}</b><em>${Math.round(q.min)} min</em><span>${q.kind.n} · ${r.train}</span></button>`;
-    }).join('');
+   const rows=events.map(r=>{
+    const min=r===selected?this.card(r).min:this._estMin(r),medal=medalOf(this.med,'race',r.id);
+    return `<button class="rt" data-race="${r.id}" ${r===selected?'aria-current="true"':''}><b>${medalSVG(medal)}${r.name}</b><em>${Math.round(min)} min</em><span>${KINDS[r.kind].n} · ${r.train}</span></button>`;
+   }).join('');
    return `<section class="race-group"><h2><button data-race-group="${id}" aria-expanded="${open}" aria-controls="race-events-${id}"><span>${name}</span><small>${events.length} ${events.length===1?'event':'events'}</small></button></h2><div id="race-events-${id}" ${open?'':'hidden'}>${rows}</div></section>`;
   }).join('');
    return `<div class="race-groups">${groups||'<p>No races in this world yet.</p>'}</div>`;

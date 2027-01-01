@@ -35,11 +35,12 @@ const SC={
  meadow:[6,()=>mix(flowers(70,11,['#8a6ac2','#f4b740','#ff9ac2','#fff6e5','#ff6f59'],4),K.at(K.rock(4),3.5,.2,-.6,0,0,0,.8))],buoys:[4.2,buoys],scope:[4,scope],boat:[4.2,()=>mix(boat(),K.at(K.driftlog(),4.2,0,1.6,0,.8,0,.7))],canoes:[4,()=>mix(...[-1.3,0,1.3].map((x,i)=>K.at(canoe(['#c8402f','#2f8a8a','#f4b740'][i]),x,.35,0,0,0,.35)),K.rod([-2.2,.42,-1.2],[2.2,.42,-1.2],.07,W),K.rod([-2.2,.42,1.2],[2.2,.42,1.2],.07,W))],
  drift:[4.6,()=>mix(K.driftlog(),K.at(K.driftlog(),.6,.1,1.5,0,.5,0,.8),K.at(K.rock(6),-3.2,.1,.6,0,0,0,.6))]};
 const BY={petal:'bales wagon pump stand herd orchard hives meadow picnic flock',rim:'vines wall barrels orchard meadow picnic cairn flock van',lake:'canoes camp picnic van deer meadow boat logs herd',moss:'logs stone snags deer board camp',kettle:'stone snags cairn board deer camp logs meadow',maybe:'cairn snags stone board camp deer',tide:'buoys drift scope boat meadow van picnic flock',isle:'buoys drift boat scope meadow flock',port:'picnic meadow board orchard van',basin:'bales wagon pump hives flock bales',wash:'bales wagon stone board pump',steam:'camp logs picnic meadow stand canoes',otter:'vines wall picnic van stand',thin:'stone snags cairn logs board',grit:'wagon board picnic van'};
+const CAST=new Set(['orchard','camp','van','wagon','pump','stand','snags','boat','herd','deer']);
 export function buildFiller(w){const R=rng(2718),L={},near=[];let n=0,last=[];
  for(const e of M.EDGES){if(e.city||e.portal)continue;let g=35+R()*40;for(let s=30;s<e.len-30;s+=13){g+=13;if(g<88)continue;const q=M.edgePoint(e,s,{}),[dx,dz]=M.edgeDir(e,s);if(M.city(q.x,q.z)||M.townAt(q.x,q.z)){g=0;continue;}if(e.br&&e.br[Math.round(s/e.st)])continue;
    // something already here?
    if(near.some(o=>Math.hypot(o[0]-q.x,o[1]-q.z)<64)){g=30;continue;}
    const list=(BY[M.regionAt(q.x,q.z)]||BY.port).split(' ').filter(k=>!last.includes(k));let ok=0;for(let t=0;t<9&&!ok;t++){const k=list[R()*list.length|0],[r]=SC[k],sd=R()<.5?1:-1,o=8.5+r*.8+R()*9,x=q.x-dz*sd*o,z=q.z+dx*sd*o;if(M.shore(x,z)<r+3||w.dRoad(x,z)<5+r*.75||!w.clear(x,z,r*.9)||w.slope(x,z)>.2)continue;const y=w.h(x,z),a=Math.atan2(q.x-x,q.z-z)+(R()-.5)*.5;let bad=0;for(let i=0;i<6;i++)if(Math.abs(w.h(x+Math.cos(i)*r*.8,z+Math.sin(i)*r*.8)-y)>.18*r+.35)bad=1;if(bad)continue;w.take(x,z,r);(L[k]=L[k]||[]).push([x,y-.06,z,a,.94+R()*.18]);near.push([x,z]);last=[k,...last].slice(0,3);n++;ok=1;g=0;}
    if(!ok)g=66;}}
- for(const k in L)w.inst(SC[k][1](),L[k]);
+ for(const k in L)w.inst(SC[k][1](),L[k],CAST.has(k)?{}:{cast:false});
  w.filler={n,by:Object.fromEntries(Object.entries(L).map(([k,v])=>[k,v.length])),near};}

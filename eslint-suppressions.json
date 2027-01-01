@@ -1,0 +1,450 @@
+{
+  "src/audio.js": {
+    "no-unused-vars": {
+      "count": 2
+    }
+  },
+  "src/bikekit.js": {
+    "no-unused-vars": {
+      "count": 4
+    }
+  },
+  "src/bikeparts.js": {
+    "no-unused-vars": {
+      "count": 26
+    }
+  },
+  "src/body.js": {
+    "no-unused-vars": {
+      "count": 5
+    }
+  },
+  "src/cafes.js": {
+    "no-unused-vars": {
+      "count": 2
+    }
+  },
+  "src/cave.js": {
+    "no-unused-vars": {
+      "count": 3
+    },
+    "no-useless-assignment": {
+      "count": 1
+    }
+  },
+  "src/city.js": {
+    "no-unused-vars": {
+      "count": 5
+    }
+  },
+  "src/cloth.js": {
+    "no-unused-vars": {
+      "count": 1
+    }
+  },
+  "src/cloud.js": {
+    "no-unused-vars": {
+      "count": 4
+    }
+  },
+  "src/cloudeggs.js": {
+    "no-unused-vars": {
+      "count": 3
+    }
+  },
+  "src/cloudfolk.js": {
+    "no-unused-vars": {
+      "count": 3
+    }
+  },
+  "src/cloudkit.js": {
+    "no-unused-vars": {
+      "count": 1
+    }
+  },
+  "src/cloudworld.js": {
+    "no-unused-vars": {
+      "count": 14
+    }
+  },
+  "src/cockpit.js": {
+    "no-unused-vars": {
+      "count": 8
+    }
+  },
+  "src/devices.js": {
+    "no-useless-assignment": {
+      "count": 1
+    }
+  },
+  "src/drills.js": {
+    "no-unused-vars": {
+      "count": 1
+    }
+  },
+  "src/drivetrain.js": {
+    "no-unused-vars": {
+      "count": 4
+    }
+  },
+  "src/eggs.js": {
+    "no-unused-vars": {
+      "count": 2
+    }
+  },
+  "src/env.js": {
+    "no-unused-vars": {
+      "count": 1
+    }
+  },
+  "src/filler.js": {
+    "no-unused-vars": {
+      "count": 1
+    }
+  },
+  "src/fit.js": {
+    "no-unused-vars": {
+      "count": 3
+    }
+  },
+  "src/folder.js": {
+    "no-unused-vars": {
+      "count": 1
+    }
+  },
+  "src/geopool.js": {
+    "no-unused-vars": {
+      "count": 1
+    }
+  },
+  "src/head.js": {
+    "no-unused-vars": {
+      "count": 6
+    }
+  },
+  "src/house.js": {
+    "no-unused-vars": {
+      "count": 3
+    }
+  },
+  "src/hubmap.js": {
+    "no-unused-vars": {
+      "count": 1
+    }
+  },
+  "src/intro.js": {
+    "no-unused-vars": {
+      "count": 1
+    }
+  },
+  "src/kit.js": {
+    "no-unused-vars": {
+      "count": 4
+    }
+  },
+  "src/local.js": {
+    "no-unused-vars": {
+      "count": 1
+    }
+  },
+  "src/logos.js": {
+    "no-unused-vars": {
+      "count": 1
+    }
+  },
+  "src/main.js": {
+    "no-unused-vars": {
+      "count": 12
+    },
+    "no-useless-assignment": {
+      "count": 1
+    }
+  },
+  "src/mapmenu.js": {
+    "no-unused-vars": {
+      "count": 5
+    }
+  },
+  "src/mtb.js": {
+    "no-unused-vars": {
+      "count": 6
+    },
+    "no-useless-assignment": {
+      "count": 2
+    }
+  },
+  "src/online/screen.js": {
+    "no-unused-vars": {
+      "count": 1
+    }
+  },
+  "src/parts.js": {
+    "no-unused-vars": {
+      "count": 3
+    }
+  },
+  "src/people.js": {
+    "no-unused-vars": {
+      "count": 3
+    }
+  },
+  "src/raceplay.js": {
+    "no-unused-vars": {
+      "count": 1
+    }
+  },
+  "src/rider.js": {
+    "no-unused-vars": {
+      "count": 2
+    }
+  },
+  "src/road.js": {
+    "no-unused-vars": {
+      "count": 1
+    }
+  },
+  "src/segs.js": {
+    "no-unused-vars": {
+      "count": 2
+    }
+  },
+  "src/shops.js": {
+    "no-unused-vars": {
+      "count": 6
+    }
+  },
+  "src/showroom.js": {
+    "no-unused-vars": {
+      "count": 4
+    },
+    "no-useless-assignment": {
+      "count": 5
+    }
+  },
+  "src/social.js": {
+    "no-unused-vars": {
+      "count": 2
+    }
+  },
+  "src/studio.js": {
+    "no-unused-vars": {
+      "count": 5
+    }
+  },
+  "src/traildress.js": {
+    "no-unused-vars": {
+      "count": 11
+    }
+  },
+  "src/traileggs.js": {
+    "no-unused-vars": {
+      "count": 3
+    }
+  },
+  "src/trailkit.js": {
+    "no-unused-vars": {
+      "count": 2
+    }
+  },
+  "src/trailworld.js": {
+    "no-unused-vars": {
+      "count": 5
+    }
+  },
+  "src/tricks.js": {
+    "no-unused-vars": {
+      "count": 1
+    }
+  },
+  "src/trickui.js": {
+    "no-unused-vars": {
+      "count": 2
+    }
+  },
+  "src/weather.js": {
+    "no-unused-vars": {
+      "count": 1
+    }
+  },
+  "src/wrap.js": {
+    "no-unused-vars": {
+      "count": 1
+    }
+  },
+  "test/allbikes.mjs": {
+    "no-unused-vars": {
+      "count": 1
+    }
+  },
+  "test/bikelook.mjs": {
+    "no-unused-vars": {
+      "count": 1
+    }
+  },
+  "test/bikes.mjs": {
+    "no-unused-vars": {
+      "count": 2
+    }
+  },
+  "test/camturn.mjs": {
+    "no-unused-vars": {
+      "count": 2
+    }
+  },
+  "test/cave.mjs": {
+    "no-unused-vars": {
+      "count": 1
+    },
+    "no-useless-assignment": {
+      "count": 1
+    }
+  },
+  "test/caveui.mjs": {
+    "no-unused-vars": {
+      "count": 1
+    }
+  },
+  "test/clean.mjs": {
+    "no-unused-vars": {
+      "count": 4
+    }
+  },
+  "test/double.mjs": {
+    "no-unused-vars": {
+      "count": 1
+    }
+  },
+  "test/eggview.mjs": {
+    "no-unused-vars": {
+      "count": 1
+    }
+  },
+  "test/grow.mjs": {
+    "no-unused-vars": {
+      "count": 3
+    }
+  },
+  "test/junc.mjs": {
+    "no-unused-vars": {
+      "count": 1
+    }
+  },
+  "test/logic.mjs": {
+    "no-unused-vars": {
+      "count": 2
+    }
+  },
+  "test/opts.mjs": {
+    "no-unused-vars": {
+      "count": 1
+    }
+  },
+  "test/perf.mjs": {
+    "no-unused-vars": {
+      "count": 2
+    }
+  },
+  "test/quiet.mjs": {
+    "no-unused-vars": {
+      "count": 3
+    }
+  },
+  "test/race.mjs": {
+    "no-unused-vars": {
+      "count": 3
+    }
+  },
+  "test/showroom.mjs": {
+    "no-unused-vars": {
+      "count": 1
+    }
+  },
+  "test/tricks.mjs": {
+    "no-unused-vars": {
+      "count": 2
+    }
+  },
+  "test/tune.mjs": {
+    "no-unused-vars": {
+      "count": 1
+    }
+  },
+  "test/ui.mjs": {
+    "no-unused-vars": {
+      "count": 1
+    }
+  },
+  "test/view.mjs": {
+    "no-unused-vars": {
+      "count": 1
+    }
+  },
+  "test/wind.mjs": {
+    "no-unused-vars": {
+      "count": 1
+    }
+  },
+  "tools/atlas.mjs": {
+    "no-unused-vars": {
+      "count": 7
+    }
+  },
+  "tools/bikes/page.js": {
+    "no-unused-vars": {
+      "count": 3
+    }
+  },
+  "tools/bikes/race.mjs": {
+    "no-useless-assignment": {
+      "count": 1
+    }
+  },
+  "tools/cloudnet.mjs": {
+    "no-unused-vars": {
+      "count": 3
+    }
+  },
+  "tools/cloudroutes.mjs": {
+    "no-unused-vars": {
+      "count": 4
+    }
+  },
+  "tools/junc.mjs": {
+    "no-unused-vars": {
+      "count": 2
+    }
+  },
+  "tools/lay.mjs": {
+    "no-unused-vars": {
+      "count": 3
+    }
+  },
+  "tools/net.mjs": {
+    "no-unused-vars": {
+      "count": 3
+    }
+  },
+  "tools/routes.mjs": {
+    "no-unused-vars": {
+      "count": 6
+    },
+    "no-useless-assignment": {
+      "count": 1
+    }
+  },
+  "tools/trailnet.mjs": {
+    "no-unused-vars": {
+      "count": 3
+    }
+  },
+  "tools/trailroutes.mjs": {
+    "no-unused-vars": {
+      "count": 1
+    }
+  },
+  "tools/trim.mjs": {
+    "no-unused-vars": {
+      "count": 2
+    }
+  }
+}

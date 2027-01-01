@@ -59,7 +59,7 @@ export function head(L,mood=0,lo=0,bare=!!L.bare){const l=[],f=faceOf(L),S=C(L.s
  l.push(wrap(lo?48:96,lo?40:76,q=>reach(q,f),skin,.7));
  // the mouth: one clean line that turns up at the ends, with a soft lip above and below. Out of breath, it opens
  {const mw=.0235*f.mw*(o?.86:1),g=(mood===0?.0058:mood===1?.0035:.0005)*f.sm,Y=u=>my+g*(abs(u)**1.9)-g*.35,at=(u,dy,out)=>{const x=u*mw,y=Y(u)+dy;return[x,y,front(x,y,f)+out];},U=[-1,-.7,-.35,0,.35,.7,1],m=lo?8:18,h=o*.62,ta=t=>max(.12,sin(PI*t))**.6;
-  if(!L.beard||L.lips||1){l.push(tubeOn(U.map(u=>at(u*.94,.0018+h*(1-u*u),-.0005)),t=>[.0022*f.lip*ta(t),.0021*f.lip*ta(t)],lip.getStyle(),7,m),tubeOn(U.map(u=>at(u*.86,-.0026-h*(1-u*u),-.0006)),t=>[.0027*f.lip*ta(t),.0027*f.lip*ta(t)],lip.getStyle(),7,m));}
+  {l.push(tubeOn(U.map(u=>at(u*.94,.0018+h*(1-u*u),-.0005)),t=>[.0022*f.lip*ta(t),.0021*f.lip*ta(t)],lip.getStyle(),7,m),tubeOn(U.map(u=>at(u*.86,-.0026-h*(1-u*u),-.0006)),t=>[.0027*f.lip*ta(t),.0027*f.lip*ta(t)],lip.getStyle(),7,m));}
   if(o){const z=front(0,Y(0),f);l.push(K.at(K.ball(1,mouth.getStyle(),{w:lo?10:20,h:lo?8:14}).scale(mw*.84,h*1.02,.0045),0,Y(0)+g*.12,z-.002),K.at(K.box(mw*1.05,h*.42,.004,'#fbf7ee',{b:.001}),0,Y(0)+h*.52,z-.0002));}
   else l.push(tubeOn(U.map(u=>at(u,0,.0007)),t=>[.0011*ta(t),.00095*ta(t)],line.getStyle(),5,m));
   if(f.age)for(const s of[-1,1])l.push(tubeOn([[.0165,-.026],[.0245,-.036],[.0285,-.047]].map(([x,y])=>[s*x*f.w,y-f.long*.4,front(x*f.w,y-f.long*.4,f)]),t=>[.0008*ta(t),.0008*ta(t)],mix(S,deep,.55).getStyle(),4,lo?4:8));}

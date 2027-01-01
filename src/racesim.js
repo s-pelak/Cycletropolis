@@ -9,9 +9,10 @@ const need=(v,a,g,crr,b,dr)=>((b.m+1.2)*a+b.m*G*(Math.sin(Math.atan(g))+crr)+.5*
 // the same shelter the ride screen gives: strongest just behind a wheel, gone at 9 m
 export const shelter=gap=>gap>1.2&&gap<9?.28*(1-(gap-1.2)/8):0;
 // The shape of the workout for the race card: how long it should take and the plan's share of your FTP through it
-export function shapeOf({race,course,ftp,ref},n=60){const q=new Race({race:{...race,n:4},course,ftp,ref,rnd:()=>.5}),p=race.plan,b={v:0,...ref,crr:.004},L=course.total,f=[];let x=0,t=0,sg=0,sf=0,k=-1;const D=q.D;
- while(x<D&&t<2e4){const i=course.i(x),lap=x/L|0,u=x/L-lap;let w=q.plan(i);if(p.roll&&t<p.roll)w=Math.min(w,lerp(.6,w,t/p.roll));if(x/D>.8)w+=(p.end||0)*(x/D-.8)/.2;for(const [j,s] of (p.surges||[]).entries())if(u>s.at&&lap*10+j>k&&t>(p.roll||0)){k=lap*10+j;sg=s.s;sf=s.f;}if((sg-=.5)>0)w=Math.max(w,sf);
-  if((race.kind==='devil'&&lap>=2||race.kind==='points'&&lap%2)&&L-x%L<T.lapSprint)w=1.4;if(!q.solo&&D-x<T.sprint)w=1.8;b.crr=course.c[i];step(b,ftp*w,course.g[i],.5,{draft:q.solo?0:T.shelter});x+=b.v*.5;t+=.5;f.push(w);}
+export function shapeOf({race,course,ftp,ref},n=60){const D=lengthOf(race,course.total),solo=race.kind==='tt'||race.kind==='handicap',p=race.plan,b={v:0,...ref,crr:.004},L=course.total,f=[];let x=0,t=0,sg=0,sf=0,k=-1;
+ const planAt=i=>{const g=course.g[i];return g>.03?p.climb:g<-.025?p.desc:g<-.01?(p.desc+p.base)/2:course.l[i]&&p.loose||p.base;};
+ while(x<D&&t<2e4){const i=course.i(x),lap=x/L|0,u=x/L-lap;let w=planAt(i);if(p.roll&&t<p.roll)w=Math.min(w,lerp(.6,w,t/p.roll));if(x/D>.8)w+=(p.end||0)*(x/D-.8)/.2;for(const [j,s] of (p.surges||[]).entries())if(u>s.at&&lap*10+j>k&&t>(p.roll||0)){k=lap*10+j;sg=s.s;sf=s.f;}if((sg-=.5)>0)w=Math.max(w,sf);
+  if((race.kind==='devil'&&lap>=2||race.kind==='points'&&lap%2)&&L-x%L<T.lapSprint)w=1.4;if(!solo&&D-x<T.sprint)w=1.8;b.crr=course.c[i];step(b,ftp*w,course.g[i],.5,{draft:solo?0:T.shelter});x+=b.v*.5;t+=.5;f.push(w);}
  const o=[];for(let i=0;i<n;i++){const g=f.slice(Math.floor(i*f.length/n),Math.max(Math.floor(i*f.length/n)+1,Math.floor((i+1)*f.length/n)));o.push(Math.max(...g)>1.2?Math.max(...g):g.reduce((a,c)=>a+c,0)/g.length);}return{t,f:o};}
 // A course is a table along the loop, so the race never has to ask the map. at(s) gives {grade,surf,narrow}
 export function courseOf(total,at,crrOf,st=5){const n=Math.ceil(total/st),g=[],c=[],l=[],w=[];for(let i=0;i<n;i++){const q=at(i*st);g.push(q.grade);c.push(crrOf(q.surf));l.push(q.loose?1:0);w.push(q.narrow?1:0);}
@@ -38,8 +39,8 @@ export class Race{
  plan(i){const p=this.race.plan,g=this.c.g[i];return g>.03?p.climb:g<-.025?p.desc:g<-.01?(p.desc+p.base)/2:this.c.l[i]&&p.loose||p.base;}
  say(k,o={}){this.ev.push({k,t:this.t,...o});}
  // one step. m: {x,v,P} for you. Returns what happened since the last call
- tick(dt,m){Object.assign(this.me,m);const h=dt/Math.ceil(dt/.13);for(let t=0;t<dt-1e-6;t+=h)this.move(h);const e=this.ev;this.ev=[];return e;}
- move(dt,early){this.t+=dt;const M=this.main;if(M){this.pace(M,dt);if(this.brk)this.pace(this.brk,dt);this.tactics(dt);}
+ tick(dt,m){Object.assign(this.me,m);this._tblT=-1e9;const h=dt/Math.ceil(dt/.13);for(let t=0;t<dt-1e-6;t+=h)this.move(h);const e=this.ev;this.ev=[];return e;}
+ move(dt,early){this.t+=dt;this._tblT=-1e9;const M=this.main;if(M){this.pace(M,dt);if(this.brk)this.pace(this.brk,dt);this.tactics(dt);}
   for(const r of this.ai)if(r.mode!=='out')this.ride(r,dt);
   const L=this.c.total;for(const r of this.riders){if(r.me&&early||r.mode==='out')continue;const t=this.t-r.t0;while(r.log.length*T.log<=r.x)r.log.push(t);
    if(!r.fin&&r.x>=this.D){r.fin=t-(r.x-this.D)/Math.max(1,r.v);r.n++;this.arrive(r);}else if(!r.fin&&r.x>=(r.n+1)*L){r.n++;this.line(r);}}}
@@ -48,8 +49,8 @@ export class Race{
   if(k==='points'&&r.n%2===0){const p=[6,5,4,3,2,1][o.length-1]||0;if(p){r.pts+=p;if(r.me)this.say('points',{p,at:o.length});}}
   if(k==='devil'){const on=this.riders.filter(q=>q.mode!=='out');if(r.n>=3&&o.length>=on.length-1&&on.length>2){const z=on.find(q=>q.n<r.n);if(z)this.out(z);}}
   if(r.mode==='sprint'&&!this.solo){r.mode='bunch';r.g=this.main;this.regroup??=this.t+3;}}
- out(z){z.rank=this.riders.filter(q=>q.mode!=='out').length;z.mode='out';z.end=this.t;this.outs++;for(const g of[this.main,this.brk])if(g)g.o=g.o.filter(q=>q!==z);this.say('out',{who:z.name,me:!!z.me,left:z.rank-1});if(z.me)this.over=true;}
- arrive(r){if(this.race.kind==='points'){const o=(this.cross??={}).end??=[];o.push(r);r.pts+=[12,10,8,6,4,2][o.length-1]||0;}if(!r.me){r.mode='done';for(const g of[this.main,this.brk])if(g)g.o=g.o.filter(q=>q!==r);}if(r.me)this.over=true;}
+ out(z){this._tblT=-1e9;z.rank=this.riders.filter(q=>q.mode!=='out').length;z.mode='out';z.end=this.t;this.outs++;for(const g of[this.main,this.brk])if(g)g.o=g.o.filter(q=>q!==z);this.say('out',{who:z.name,me:!!z.me,left:z.rank-1});if(z.me)this.over=true;}
+ arrive(r){this._tblT=-1e9;if(this.race.kind==='points'){const o=(this.cross??={}).end??=[];o.push(r);r.pts+=[12,10,8,6,4,2][o.length-1]||0;}if(!r.me){r.mode='done';for(const g of[this.main,this.brk])if(g)g.o=g.o.filter(q=>q!==r);}if(r.me)this.over=true;}
  // the pacemaker of a group
  pace(g,dt){const p=this.race.plan,i=this.c.i(g.x),left=this.D-g.x,u=g.x/this.D;let f=this.plan(i);
   if(p.roll&&this.t<p.roll)f=Math.min(f,lerp(.6,f,this.t/p.roll));
@@ -94,12 +95,12 @@ export class Race{
  at(r,x){const q=x/T.log,i=Math.floor(q),a=r.log[i];if(a===undefined)return r.fin??this.t-r.t0;const b=r.log[i+1];if(b!==undefined)return lerp(a,b,q-i);const now=r.fin??this.t-r.t0,o=r.x-i*T.log;return o>0?lerp(a,now,Math.min(1,(x-i*T.log)/o)):a;}
  // seconds behind you, negative when ahead: by the clock over the same piece of road
  gap(r){if(r.me)return 0;const m=this.me,h=this.race.kind==='tt'?0:r.t0-m.t0;if(r.fin!==undefined&&m.fin!==undefined)return r.fin-m.fin+h;const x=Math.max(0,Math.min(r.x,m.x,this.D));return this.at(r,x)-this.at(m,x)+h;}
- table(){const k=this.race.kind,on=this.riders.filter(r=>r.mode!=='out'),off=this.riders.filter(r=>r.mode==='out').sort((a,b)=>a.rank-b.rank);const far=(a,b)=>(a.fin!==undefined?a.fin+a.t0:1e9)-(b.fin!==undefined?b.fin+b.t0:1e9)||b.x-a.x;
-  on.sort(k==='tt'?(a,b)=>this.gap(a)-this.gap(b)||b.x-a.x:k==='points'?(a,b)=>b.pts-a.pts||far(a,b):far);return[...on,...off];}
+ table(){if(this._tblT===this.t)return this._tbl;const k=this.race.kind,on=this.riders.filter(r=>r.mode!=='out'),off=this.riders.filter(r=>r.mode==='out').sort((a,b)=>a.rank-b.rank);const far=(a,b)=>(a.fin!==undefined?a.fin+a.t0:1e9)-(b.fin!==undefined?b.fin+b.t0:1e9)||b.x-a.x;
+  on.sort(k==='tt'?(a,b)=>this.gap(a)-this.gap(b)||b.x-a.x:k==='points'?(a,b)=>b.pts-a.pts||far(a,b):far);this._tblT=this.t;return this._tbl=[...on,...off];}
  get rank(){return this.table().indexOf(this.me)+1;}
  // the riders you can see an advantage in: yours, and the groups on the road
  groups(){const o=[];for(const r of this.riders.filter(r=>r.mode!=='out'&&this.t>=r.t0).sort((a,b)=>b.x-a.x)){const l=o.at(-1);if(l&&l.at(-1).x-r.x<12)l.push(r);else o.push([r]);}return o;}
  // you are done: ride the others home and give the full result
  result(){const m=this.me;if(m.mode!=='out'&&m.fin===undefined)return null;let q=0;while(this.ai.some(r=>r.mode!=='out'&&r.fin===undefined)&&q<900&&!(m.mode==='out')){this.move(.25,true);q+=.25;}
-  if(m.mode==='out'){m.fin=undefined;}const L=this.table(),tm=r=>r.fin===undefined?null:this.race.kind==='tt'?r.fin:r.fin+r.t0;const w=tm(L[0]);return L.map((r,i)=>({place:i+1,name:r.name,me:!!r.me,t:tm(r),gap:tm(r)!==null&&w!==null?tm(r)-w:null,pts:r.pts,out:r.mode==='out'}));}
+  if(m.mode==='out'){m.fin=undefined;this._tblT=-1e9;}const L=this.table(),tm=r=>r.fin===undefined?null:this.race.kind==='tt'?r.fin:r.fin+r.t0;const w=tm(L[0]);return L.map((r,i)=>({place:i+1,name:r.name,me:!!r.me,t:tm(r),gap:tm(r)!==null&&w!==null?tm(r)-w:null,pts:r.pts,out:r.mode==='out'}));}
 }

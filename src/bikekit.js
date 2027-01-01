@@ -140,7 +140,6 @@ export function frame(id,tape=dk,lo=0,gs='shim'){Q=lo?.42:1;const F=FRAMES[id],s
  // bottle and cage. The coffee bike carries a cup, and the bolts that slide its axle back to pull the chain tight
  if(s.rawti&&!lo){for(const x of[-1,1])for(const [y,z] of[[.004,.032],[-.0035,.052]])p.push(cyl(.0046,.0046,.0032,'#c9ced1',14,x*.0665+.0016,REAR.y+y-.004,REAR.z+z,ALU),cyl(.0024,.0024,.0036,'#0c0d0e',6,x*.0667+.0018,REAR.y+y-.004,REAR.z+z,BLK));}
  if(!s.bags&&!s.fend&&(!m||L?.bottle)){let up=UP,RL=null;if(L?.rd){const [a,b,,h]=line(L,'dt'),lo_=a.y<b.y?a:b;up=(a.y<b.y?b:a).clone().sub(lo_).normalize();RL=lo_.clone().addScaledVector(up,dA.clone().sub(lo_).dot(up)+.135).addScaledVector(V(0,up.z,-up.y),h+.041);}const u=V(0,up.z,-up.y),o0=RL?RL:lp(dA,dB,m?.28:.27).addScaledVector(u,s.dn[1]*(aero?.74:.95)+(aero?.033:.039)).add(V(0,m?-.01:0,m?.008:0)),t=k=>o0.clone().addScaledVector(up,k);BOTTLE[id]=[o0.clone(),up.clone()];if(s.rawti)p.push(rod(t(0),t(.108),.0262,'#f2f3f1',{r1:.0365,seg:28},[0,.55]),rod(t(.03),t(.078),.0297,'#ff6f59',{r1:.0342,seg:28},[0,.7]),rod(t(.106),t(.1115),.0385,'#25282c',{seg:28},[0,.4]),rod(t(.1115),t(.1185),.0355,'#25282c',{r1:.0325,seg:28},[0,.4]),rod(t(.1185).addScaledVector(u,.018),t(.1195).addScaledVector(u,.018),.0045,'#0c0d0e',{seg:12},BLK));else p.push(rod(t(0),t(.12),.0355,'#f2f3f1',{seg:24},[0,.35]),rod(t(.12),t(.142),.0355,'#f2f3f1',{r1:.029,seg:24},[0,.35]),rod(t(.142),t(.16),.029,'#25282c',{seg:24},[0,.5]),rod(t(.16),t(.182),.0115,'#25282c',{r1:.009,seg:14},[0,.5]),rod(t(.03),t(.075),.0361,'#ff6f59',{seg:24},[0,.4]));for(const x of[-1,1])p.push(pl([t(-.004).addScaledVector(u,-.03),t(.02).add(V(x*.036,0,0)),t(.075).add(V(x*.039,0,0)).addScaledVector(u,.012),t(.1).add(V(x*.02,0,0)).addScaledVector(u,.036)],{w:.0032,f:.0055,n:14,s:8},'#141619',CARB));}
- else if(!s.bags){}
  if(!lo){p.push(...DT.axle((m?.0635:.0645)+dx,REAR,rs));if(!L?.lefty)p.push(...DT.axle(L?.fat?.077:L?.wide?.069:L?.sus||L&&!L.rfork&&!L.rd?.0705:.0565,FRONT,rs));}
  // Up close the chain, cassette and derailleur are live pieces that turn and shift: see drivetrain.js. Far away one still copy of them is part of the frame
  {const G=DT.gearing(id),rr=DT.rOf(G.rings.at(-1)),seat=y=>L?L.T(...L.st.at(-1)).z+(L.T(...L.st[0]).z-L.T(...L.st.at(-1)).z)*(y-L.T(...L.st.at(-1)).y)/(L.T(...L.st[0]).y-L.T(...L.st.at(-1)).y):lp(BB,ST,(y-BB.y)/(ST.y-BB.y)).z;
@@ -176,13 +175,25 @@ export function decals(id,pal,skin){const F=FRAMES[id],s=F.sh,cv=document.create
  const st=fo?fo.seat[0]:L?(lt[0].z<lt[1].z?lt[0]:lt[1]):V(0,(F.t==='mtb'?.7:.8)-(s.slope||0),-.15),tt=fo?fo.seat[1]:L?(lt[0].z<lt[1].z?lt[1]:lt[0]):V(0,.835-(F.t==='mtb'?.02:0),.413),td=tt.clone().sub(st).normalize(),tu=V(0,td.z,-td.y),th=tf*1.25*big,tl=th*mw/110;
  // Italian houses wear a flag round the seat tube, and Bianchovy its sea green, whatever color the rest is
  const FL={col:['#1f8a4c','#f6f4ee','#c8202c'],bat:['#1f8a4c','#f6f4ee','#c8202c'],pin:['#1f8a4c','#f6f4ee','#c8202c'],bia:['#17191c','#7fd6c4','#17191c']}[F.b],ls=L&&line(L,'st');if(FL)FL.forEach((h,i)=>{x.fillStyle=h;x.fillRect(8+i*40,470,40,40);});
- skin??=frame(id)[0];const X=V(1,0,0),J=[],put=o=>J.push(wrap(skin,o));
- for(const sd of[-1,1]){const g=sd<0?1:-1,N=V(sd,0,0);put({c,A:dir.clone().multiplyScalar(g),N,W:up,la:ln,lb:h2,rn:dw,rw:df,uv:[0,1-(20+H*k+22)/512,(w*k+16)/1024,(H*k+30)/512]});
-  put({c:lpv(st,tt,L?.5:.68),A:td.clone().multiplyScalar(g),N,W:tu,la:tl,lb:th,rn:tw,rw:tf,uv:[8/1024,1-455/512,mw/1024,110/512]});
-  if(ls&&(FL||['willy','rib','prov','old'].includes(F.b))){const a=ls[0].y<ls[1].y?ls[0]:ls[1],b=a===ls[0]?ls[1]:ls[0],D=b.clone().sub(a).normalize(),u=V(0,D.z,-D.y),fw=u.z>0?u:u.clone().negate(),e=Math.min(.03,ls[3]*1.7);if(FL)put({c:lpv(a,b,.5),A:D,N,W:fw,la:.03,lb:Math.PI*(ls[2]+ls[3])/2*1.02,rn:ls[2],rw:ls[3],n:4,m:20,uv:[9/1024,2/512,118/1024,39/512]});
-   if(FL&&F.b==='bia')continue;put({c:lpv(a,b,FL?.72:.6),A:D,N,W:fw.clone().multiplyScalar(-sd*-1).multiplyScalar(-1),la:e,lb:e,rn:ls[2],rw:ls[3],turn:1,uv:F.b==='old'?[830/1024,1-200/512,180/1024,180/512]:[830/1024,1-480/512,180/1024,180/512]});}}
+ skin??=frame(id)[0];const sp=skin.attributes.position.array,six=skin.index?.array,sT=(six?six.length:sp.length/3)/3;
+ const subSkin=(c_,A_,N_,W_,la_,rn_,rw_)=>{const ha=la_*.5+.02,rad=Math.max(rn_,rw_)*2.6,rx=Math.abs(A_.x)*ha+(Math.abs(N_.x)+Math.abs(W_.x))*rad,ry=Math.abs(A_.y)*ha+(Math.abs(N_.y)+Math.abs(W_.y))*rad,rz=Math.abs(A_.z)*ha+(Math.abs(N_.z)+Math.abs(W_.z))*rad;
+  const x0=c_.x-rx,x1=c_.x+rx,y0=c_.y-ry,y1=c_.y+ry,z0=c_.z-rz,z1=c_.z+rz,out=[];
+  for(let t=0;t<sT;t++){const i0=(six?six[t*3]:t*3)*3,i1=(six?six[t*3+1]:t*3+1)*3,i2=(six?six[t*3+2]:t*3+2)*3;
+   const ax=sp[i0],bx=sp[i1],cx=sp[i2];if((ax<x0&&bx<x0&&cx<x0)||(ax>x1&&bx>x1&&cx>x1))continue;
+   const ay=sp[i0+1],by=sp[i1+1],cy=sp[i2+1];if((ay<y0&&by<y0&&cy<y0)||(ay>y1&&by>y1&&cy>y1))continue;
+   const az=sp[i0+2],bz=sp[i1+2],cz=sp[i2+2];if((az<z0&&bz<z0&&cz<z0)||(az>z1&&bz>z1&&cz>z1))continue;
+   out.push(ax,ay,az,bx,by,bz,cx,cy,cz);}
+  return{attributes:{position:{array:new Float32Array(out)}}};};
+ const X=V(1,0,0),J=[],put=(sk,o)=>J.push(wrap(sk,o));
+ const dtSk=subSkin(c,dir,X,up,ln,dw,df),tc=lpv(st,tt,L?.5:.68),ttSk=subSkin(tc,td,X,tu,tl,tw,tf);
+ let stFlSk=null,stBgSk=null,stA,stB,stD,stFw,stE;
+ if(ls&&(FL||['willy','rib','prov','old'].includes(F.b))){stA=ls[0].y<ls[1].y?ls[0]:ls[1];stB=stA===ls[0]?ls[1]:ls[0];stD=stB.clone().sub(stA).normalize();const u=V(0,stD.z,-stD.y);stFw=u.z>0?u:u.clone().negate();stE=Math.min(.03,ls[3]*1.7);if(FL)stFlSk=subSkin(lpv(stA,stB,.5),stD,X,stFw,.03,ls[2],ls[3]);if(!(FL&&F.b==='bia'))stBgSk=subSkin(lpv(stA,stB,FL?.72:.6),stD,X,stFw,stE,ls[2],ls[3]);}
+ for(const sd of[-1,1]){const g=sd<0?1:-1,N=V(sd,0,0);put(dtSk,{c,A:dir.clone().multiplyScalar(g),N,W:up,la:ln,lb:h2,rn:dw,rw:df,uv:[0,1-(20+H*k+22)/512,(w*k+16)/1024,(H*k+30)/512]});
+  put(ttSk,{c:tc,A:td.clone().multiplyScalar(g),N,W:tu,la:tl,lb:th,rn:tw,rw:tf,uv:[8/1024,1-455/512,mw/1024,110/512]});
+  if(stFlSk)put(stFlSk,{c:lpv(stA,stB,.5),A:stD,N,W:stFw,la:.03,lb:Math.PI*(ls[2]+ls[3])/2*1.02,rn:ls[2],rw:ls[3],n:4,m:20,uv:[9/1024,2/512,118/1024,39/512]});
+  if(stBgSk)put(stBgSk,{c:lpv(stA,stB,FL?.72:.6),A:stD,N,W:stFw.clone().multiplyScalar(-sd*-1).multiplyScalar(-1),la:stE,lb:stE,rn:ls[2],rw:ls[3],turn:1,uv:F.b==='old'?[830/1024,1-200/512,180/1024,180/512]:[830/1024,1-480/512,180/1024,180/512]});}
  // head badge, bent round the front of the head tube
- if(!fo){const a=L?L.HB:HB0,b=L?L.HT:HT0,D=b.clone().sub(a).normalize(),h=L?(L.hd||.03):(s.ht||.027);const B0={c:lpv(a,b,.52),A:D,N:V(0,-D.z,D.y),W:X,rn:h,rw:.0245,turn:1,m:14,n:10};if(metal)for(let i=0;i<4;i++)put({...B0,la:.0418,lb:.0418,lift:.0005+i*.0004,uv:[600/1024,1-341/512,165/1024,165/512]});put({...B0,lift:metal?.0021:.0005,la:.038,lb:.038,rn:h,rw:.0245,turn:1,uv:[830/1024,1-480/512,180/1024,180/512],m:14,n:10});}
+ if(!fo){const a=L?L.HB:HB0,b=L?L.HT:HT0,D=b.clone().sub(a).normalize(),h=L?(L.hd||.03):(s.ht||.027),B0={c:lpv(a,b,.52),A:D,N:V(0,-D.z,D.y),W:X,rn:h,rw:.0245,turn:1,m:14,n:10},hbSk=subSkin(B0.c,B0.A,B0.N,B0.W,.042,B0.rn,B0.rw);if(metal)for(let i=0;i<4;i++)put(hbSk,{...B0,la:.0418,lb:.0418,lift:.0005+i*.0004,uv:[600/1024,1-341/512,165/1024,165/512]});put(hbSk,{...B0,lift:metal?.0021:.0005,la:.038,lb:.038,rn:h,rw:.0245,turn:1,uv:[830/1024,1-480/512,180/1024,180/512],m:14,n:10});}
  const G=join(J);const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;const DM=new THREE.MeshStandardMaterial({map:t,roughness:.24,envMapIntensity:1.3,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4});
  // rainbow foil lettering: the colors slide along the logo as you move past it
  if(F.foil){const DL=K.C(pal[0]).getHSL({}).l>.45;DM.userData.dl=DL;DM.roughness=.22;DM.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>

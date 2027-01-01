@@ -1,7 +1,7 @@
 // What a bike hides under depends on what it costs.
 import * as THREE from 'three';
 const cv=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t;};
-const grain=(x,w,h,a)=>{for(let i=0;i<w*h/9;i++){x.fillStyle=`rgba(${Math.random()<.5?'255,255,255':'0,0,0'},${Math.random()*a})`;x.fillRect(Math.random()*w,Math.random()*h,1.5,1.5);}};
+const grain=(x,w,h,a)=>{const im=x.getImageData(0,0,w,h),d=im.data,n=(w*h/9)|0;let s=1337;for(let i=0;i<n;i++){s=(s*1664525+1013904223)|0;const px=(s>>>0)%w;s=(s*1664525+1013904223)|0;const py=(s>>>0)%h,o=(py*w+px)*4;if(!d[o+3])continue;s=(s*1664525+1013904223)|0;const al=((s>>>8)&255)/255*a,v=s&1?255:0,ia=1-al;d[o]=d[o]*ia+v*al;d[o+1]=d[o+1]*ia+v*al;d[o+2]=d[o+2]*ia+v*al;if(px+1<w&&d[o+7]){d[o+4]=d[o+4]*ia+v*al;d[o+5]=d[o+5]*ia+v*al;d[o+6]=d[o+6]*ia+v*al;}}x.putImageData(im,0,0);};
 const M=(map,o)=>new THREE.MeshPhysicalMaterial({map,side:THREE.DoubleSide,roughness:.9,metalness:0,...o});
 export const COVER={
  junk:['a blue tarp',()=>M(cv(1024,1228,(x,w,h)=>{x.fillStyle='#1c63b8';x.fillRect(0,0,w,h);x.globalAlpha=.16;for(let i=0;i<w;i+=8){x.fillStyle=i%16?'#0c3d7c':'#5fa0e6';x.fillRect(i,0,4,h);}for(let j=0;j<h;j+=8){x.fillStyle=j%16?'#0c3d7c':'#5fa0e6';x.fillRect(0,j,w,4);}x.globalAlpha=1;x.strokeStyle='#124a90';x.lineWidth=30;x.strokeRect(15,15,w-30,h-30);const g=(a,b)=>{x.beginPath();x.arc(a,b,11,0,7);x.fillStyle='#c9d0d4';x.fill();x.beginPath();x.arc(a,b,5,0,7);x.fillStyle='#14202b';x.fill();};for(let i=0;i<=8;i++){g(20+i*(w-40)/8,20);g(20+i*(w-40)/8,h-20);g(20,20+i*(h-40)/8);g(w-20,20+i*(h-40)/8);}}),{roughness:.42,clearcoat:.25,clearcoatRoughness:.4})],
