@@ -33,7 +33,8 @@ let bad=0;const fail=m=>{bad=1;console.log('FAIL',m);};
 if(!only){
  const todo=[...RACES].sort((a,b)=>(b.km||b.laps*3)-(a.km||a.laps*3)).map(r=>r.id),out={};
  await Promise.all(Array.from({length:Math.min(8,os.cpus().length)},async()=>{
-  for(let id;id=todo.shift();){
+  while(todo.length){
+   const id=todo.shift();
    out[id]='';
    const c=spawn(process.execPath,[process.argv[1],N,id,'q']);
    for(const s of[c.stdout,c.stderr])s.on('data',d=>out[id]+=d);

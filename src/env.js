@@ -48,7 +48,7 @@ export class Env{
   scene.add(this.sun,this.sun.target);this.hemi=new THREE.HemisphereLight('#dff1ff','#cfc8ac',.7);scene.add(this.hemi);
   scene.fog=new THREE.FogExp2('#c5e4ee',.0002);
   this.skyU={top:{value:new THREE.Color()},mid:{value:new THREE.Color()},hor:{value:new THREE.Color()},fogc:{value:new THREE.Color()},fogk:{value:0},sunc:{value:new THREE.Color()},cl:{value:new THREE.Color()},sh:{value:new THREE.Color()},sd:{value:new THREE.Vector3()},t:U.time,night:{value:0},wet:{value:0},aur:{value:0}};this.wx={rain:0,fog:0};this.chop={value:0};
-  this.sky=new THREE.Mesh(new THREE.SphereGeometry(6500,40,24),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:this.skyU,vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position.z=gl_Position.w*.99999;}',
+  this.sky=new THREE.Mesh(new THREE.SphereGeometry(6500,40,24),new THREE.ShaderMaterial({side:THREE.BackSide,depthTest:true,depthWrite:false,depthFunc:THREE.LessEqualDepth,transparent:false,fog:false,uniforms:this.skyU,vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position.z=gl_Position.w*.99999;}',
    fragmentShader:NOISE+`varying vec3 d;uniform vec3 top,mid,hor,sunc,cl,sh,sd,fogc;uniform float t,night,fogk,wet,aur;void main(){vec3 v=normalize(d);float y=max(v.y,0.);vec3 c=mix(hor,mid,smoothstep(0.,.2,y));c=mix(c,top,smoothstep(.12,.75,y));
    float s=max(dot(v,sd),0.);c+=sunc*(pow(s,900.)*4.+pow(s,60.)*.35+pow(s,6.)*.14);
    if(v.y>.015){vec2 p=v.xz/(v.y+.16);float n=fb(p*1.25+vec2(t*.004,0.));float n2=fb(p*1.25+sd.xz*.09+vec2(t*.004,0.));float m=smoothstep(.5,.62,n)*smoothstep(.015,.16,v.y);float lit=smoothstep(-.1,.16,n-n2+.05);c=mix(c,mix(sh,cl,lit)*(1.+pow(s,8.)*.35),m*.9);
@@ -59,11 +59,11 @@ export class Env{
    c=mix(c,fogc,fogk*(1.-smoothstep(.0,.65,y)));c=mix(fogc,c,smoothstep(-.02,.07,v.y));gl_FragColor=vec4(c,1.);
    #include <tonemapping_fragment>
    #include <colorspace_fragment>
-   }`}));this.sky.frustumCulled=false;this.sky.renderOrder=-10;scene.add(this.sky);
+   }`}));this.sky.frustumCulled=false;this.sky.renderOrder=10;scene.add(this.sky);
   // water, shaded from the height grid
   const tx=this.htTex(H);
   this.wU={...THREE.UniformsUtils.clone(THREE.UniformsLib.fog),ht:{value:tx},hf:{value:HALF+CELL/2},sz:{value:N*CELL},lv:{value:0},chop:{value:0},hole:{value:new THREE.Vector4(0,0,-1,0)},t:U.time,sd:this.skyU.sd,sunc:this.skyU.sunc,sky:this.skyU.mid,hor:this.skyU.hor,lum:{value:1},nt:U.night,lp:{value:LAMPS.p},lc:{value:LAMPS.c}};
-  const w=new THREE.Mesh(new THREE.PlaneGeometry(20000,20000,1,1).rotateX(-Math.PI/2),new THREE.ShaderMaterial({fog:true,uniforms:this.wU,vertexShader:`varying vec3 w;
+  const w=new THREE.Mesh(new THREE.PlaneGeometry(20000,20000,1,1).rotateX(-Math.PI/2),new THREE.ShaderMaterial({fog:true,depthWrite:true,uniforms:this.wU,vertexShader:`varying vec3 w;
    #include <fog_pars_vertex>
    void main(){vec4 q=modelMatrix*vec4(position,1.);w=q.xyz;vec4 mvPosition=viewMatrix*q;gl_Position=projectionMatrix*mvPosition;
    #include <fog_vertex>
@@ -81,25 +81,25 @@ export class Env{
    #include <tonemapping_fragment>
    #include <colorspace_fragment>
    #include <fog_fragment>
-   }`}));w.position.y=0;scene.add(w);this.water=w;this.sheets=[];
+   }`}));w.position.y=0;w.renderOrder=5;scene.add(w);this.water=w;this.sheets=[];
   // rain
   const rg=new THREE.BufferGeometry(),n=1400,rp=new Float32Array(n*6);for(let i=0;i<n;i++){const x=Math.random()*50-25,y=Math.random()*24,z=Math.random()*50-25;rp.set([x,y,z,x+.02,y+.55,z],i*6);}rg.setAttribute('position',new THREE.BufferAttribute(rp,3));
   this.rainM=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{t:U.time,a:{value:0},c:{value:new THREE.Vector3()}},vertexShader:'uniform float t;uniform vec3 c;void main(){vec3 p=position;p.y=mod(p.y-t*13.-c.y,24.)-6.;p.x=mod(p.x-c.x+25.,50.)-25.;p.z=mod(p.z-c.z+25.,50.)-25.;gl_Position=projectionMatrix*viewMatrix*vec4(p+c,1.);}',fragmentShader:'uniform float a;void main(){gl_FragColor=vec4(.86,.95,1.,a);}'});
   // each streak wraps as a unit: store the base y so both ends move together
   this.rain=new THREE.LineSegments(rg,this.rainM);this.rain.frustumCulled=false;this.rain.visible=false;scene.add(this.rain);
-  this.fogC=new THREE.Color();this.fogD=.0002;this.tgtC=new THREE.Color();this.weather=true;this.set('day');}
+  this.fogC=new THREE.Color();this.fogD=.0002;this.tgtC=new THREE.Color();this._base=new THREE.Color();this._tmp=new THREE.Color();this.weather=true;this.set('day');}
  htTex(H){const half=new Uint16Array(N*N);for(let i=0;i<N*N;i++)half[i]=THREE.DataUtils.toHalfFloat(H[i]);const tx=new THREE.DataTexture(half,N,N,THREE.RedFormat,THREE.HalfFloatType);tx.minFilter=tx.magFilter=THREE.LinearFilter;tx.needsUpdate=true;return tx;}
  // new land under the same sky: swap the depth map, and add a sheet of water for every lake that sits above the sea
- setWorld(w){this.chop.value=0;const u=this.wU;u.ht.value.dispose();u.ht.value=this.htTex(w.H);u.hf.value=HALF+CELL/2;u.sz.value=N*CELL;for(const s of this.sheets){s.geometry.dispose();s.material.dispose();this.scene.remove(s);}this.sheets=(w.sheets?.()||[]).map(q=>{const m=new THREE.ShaderMaterial({fog:true,vertexShader:this.water.material.vertexShader,fragmentShader:this.water.material.fragmentShader});m.uniforms={...u,lv:{value:q.y},hole:{value:new THREE.Vector4(...(q.hole||[0,0,-1,0]))},chop:q.chop?this.chop:{value:0}};const s=new THREE.Mesh(q.g,m);s.position.y=q.y;s.frustumCulled=false;this.scene.add(s);return s;});this.snap=true;}
+ setWorld(w){this.chop.value=0;const u=this.wU;u.ht.value.dispose();u.ht.value=this.htTex(w.H);u.hf.value=HALF+CELL/2;u.sz.value=N*CELL;for(const s of this.sheets){s.geometry.dispose();s.material.dispose();this.scene.remove(s);}this.sheets=(w.sheets?.()||[]).map(q=>{const m=new THREE.ShaderMaterial({fog:true,depthWrite:true,vertexShader:this.water.material.vertexShader,fragmentShader:this.water.material.fragmentShader});m.uniforms={...u,lv:{value:q.y},hole:{value:new THREE.Vector4(...(q.hole||[0,0,-1,0]))},chop:q.chop?this.chop:{value:0}};const s=new THREE.Mesh(q.g,m);s.position.y=q.y;s.renderOrder=5;s.frustumCulled=false;this.scene.add(s);return s;});this.snap=true;}
  set(k){this.key=k;const T=this.T=TIMES[k],u=this.skyU;u.top.value.set(T.top);u.mid.value.set(T.mid);u.hor.value.set(T.hor);u.cl.value.set(T.cloud);u.sh.value.set(T.shade);u.sunc.value.set(T.sun);u.night.value=T.night;
   const e=T.el*Math.PI/180,a=T.az*Math.PI/180;this.dir=new THREE.Vector3(Math.sin(a)*Math.cos(e),Math.sin(e),Math.cos(a)*Math.cos(e));u.sd.value.copy(this.dir);
-  this.sun.color.set(T.sun);this.sun.intensity=T.si;this.hemi.color.set(T.mid).lerp(new THREE.Color('#fff'),.45);this.hemi.intensity=T.amb*.75;this.hemi.groundColor.set('#d8c199').lerp(new THREE.Color(T.sun),.25);this.wU.lum.value=T.lum||(T.night>.9?.5:1);U.night.value=NIGHT.value=T.night>.3?T.night:0;this.r.toneMappingExposure=T.exp;
+  this.sun.color.set(T.sun);this.sun.intensity=T.si;this.hemi.color.set(T.mid).lerp(this._tmp.set('#fff'),.45);this.hemi.intensity=T.amb*.75;this.hemi.groundColor.set('#d8c199').lerp(this._tmp.set(T.sun),.25);this.wU.lum.value=T.lum||(T.night>.9?.5:1);U.night.value=NIGHT.value=T.night>.3?T.night:0;this.r.toneMappingExposure=T.exp;
   // small image-based light from a gradient room
-  const s=new THREE.Scene(),g=new THREE.SphereGeometry(10,24,16),p=g.attributes.position,c=new Float32Array(p.count*3),q=new THREE.Color(),gr=new THREE.Color('#d2cfbd').multiplyScalar(T.night>.9?.35:.8);
-  for(let i=0;i<p.count;i++){const y=p.getY(i)/10;if(y<0)q.set(T.hor).lerp(gr,Math.min(1,-y*4));else q.set(T.hor).lerp(new THREE.Color(T.top),Math.min(1,y*1.4));c.set([q.r,q.g,q.b],i*3);}g.setAttribute('color',new THREE.BufferAttribute(c,3));
-  s.add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.BackSide})));const pm=new THREE.PMREMGenerator(this.r);const rt=pm.fromScene(s,.04);this.scene.environment=rt.texture;this.scene.environmentIntensity=T.amb*.55;if(this.rt)this.rt.dispose();this.rt=rt;pm.dispose();this.snap=true;}
- update(dt,pos,weights,keys,cam){U.time.value+=dt;U.cam.value.copy(pos);let d=0;this.tgtC.set(0,0,0);let k=0;const base=new THREE.Color(this.T.fog),tmp=new THREE.Color();let rain=0;
-  keys.forEach((r,i)=>{const[fd,fc,mix]=REGFOG[r];const w=weights[i];d+=fd*w;tmp.set(fc);if(this.T.night>.3)tmp.multiply(base).multiplyScalar(1.15);tmp.lerp(base,1-mix);this.tgtC.r+=tmp.r*w;this.tgtC.g+=tmp.g*w;this.tgtC.b+=tmp.b*w;if(r==='moss')rain=w;k+=w*mix;});
+  const s=new THREE.Scene(),g=new THREE.SphereGeometry(10,24,16),p=g.attributes.position,c=new Float32Array(p.count*3),q=this._tmp,topC=this._base.set(T.top),gr=new THREE.Color('#d2cfbd').multiplyScalar(T.night>.9?.35:.8);
+  for(let i=0;i<p.count;i++){const y=p.getY(i)/10;if(y<0)q.set(T.hor).lerp(gr,Math.min(1,-y*4));else q.set(T.hor).lerp(topC,Math.min(1,y*1.4));const o=i*3;c[o]=q.r;c[o+1]=q.g;c[o+2]=q.b;}g.setAttribute('color',new THREE.BufferAttribute(c,3));
+  const gm=new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.BackSide});s.add(new THREE.Mesh(g,gm));const pm=new THREE.PMREMGenerator(this.r);const rt=pm.fromScene(s,.04);g.dispose();gm.dispose();this.scene.environment=rt.texture;this.scene.environmentIntensity=T.amb*.55;if(this.rt)this.rt.dispose();this.rt=rt;pm.dispose();this.snap=true;}
+ update(dt,pos,weights,keys,cam){U.time.value+=dt;U.cam.value.copy(pos);let d=0;this.tgtC.set(0,0,0);let k=0;const base=this._base.set(this.T.fog),tmp=this._tmp;let rain=0;
+  for(let i=0;i<keys.length;i++){const r=keys[i],[fd,fc,mix]=REGFOG[r],w=weights[i];d+=fd*w;tmp.set(fc);if(this.T.night>.3)tmp.multiply(base).multiplyScalar(1.15);tmp.lerp(base,1-mix);this.tgtC.r+=tmp.r*w;this.tgtC.g+=tmp.g*w;this.tgtC.b+=tmp.b*w;if(r==='moss')rain=w;k+=w*mix;}
   {const X=this.wx,n=this.T.night>.9?.24:this.T.night>.3?.75:1;d+=X.fog*.0016+X.rain*.00085;if(X.fog)this.tgtC.lerp(tmp.set('#e9eef0').multiplyScalar(n).lerp(base,.35),X.fog*.7);if(X.rain)this.tgtC.lerp(tmp.set('#8b989f').multiplyScalar(n),X.rain*.85);k=1-.72*X.rain;{const g=X.gale||0;if(g){this.tgtC.lerp(tmp.set('#2c343b').multiplyScalar(lerp(n,1,.4)),g*.94);d+=g*.0006;k=Math.min(k,1-.93*g);}this.scene.environmentIntensity=this.T.amb*.55*(1-.5*g);this.sun.intensity=this.T.si*k;this.hemi.intensity=this.T.amb*.75*(1-.12*X.rain)*(1-.5*g);}this.wU.lum.value=(this.T.lum||(this.T.night>.9?.5:1))*(1-.35*X.rain)*(1-.55*(X.gale||0));}
   const s=this.snap?1:1-Math.exp(-dt*.6);this.snap=false;this.fogD=lerp(this.fogD,d,s);this.fogC.lerp(this.tgtC,s);this.scene.fog.density=this.fogD;this.scene.fog.color.copy(this.fogC);this.skyU.fogc.value.copy(this.fogC);this.skyU.fogk.value=lerp(this.skyU.fogk.value,Math.max(rain*.75,this.wx.fog*.8,(this.wx.gale||0)*.93),s);
   const ra=Math.max(this.weather?Math.max(0,(rain-.45)*1.1)*.42:0,this.wx.rain*.55,(this.wx.gale||0)*.3);this.rain.visible=ra>.01;this.rainM.uniforms.a.value=ra;this.rainM.uniforms.c.value.copy(cam);
@@ -109,5 +109,5 @@ export class Env{
 // last touch on the picture: light spilling from the sun, a little contrast, soft corners and fine grain
 export const LOOK={uniforms:{tDiffuse:{value:null},sun:{value:new THREE.Vector3(0,0,0)},sc:{value:new THREE.Color(1,1,1)},t:{value:0},warm:{value:0}},vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
  fragmentShader:`uniform sampler2D tDiffuse;uniform vec3 sun,sc;uniform float t,warm;varying vec2 v;void main(){vec3 c=texture2D(tDiffuse,v).rgb;
- if(sun.z>.01){vec2 d=(sun.xy-v)/15.;float j=fract(sin(dot(v,vec2(12.9898,78.233)))*43758.5453);vec2 p=v+d*j;float a=0.,w=1.;for(int i=0;i<14;i++){vec3 s=texture2D(tDiffuse,clamp(p,0.,1.)).rgb;float l=dot(s,vec3(.3,.55,.15));a+=smoothstep(.85,1.5,l)*w;w*=.93;p+=d;}c+=sc*a*.021*sun.z*smoothstep(1.25,.1,distance(v,sun.xy));}
+ if(sun.z>.01){float sd=distance(v,sun.xy);if(sd<1.25){vec2 d=(sun.xy-v)/15.;float j=fract(sin(dot(v,vec2(12.9898,78.233)))*43758.5453);vec2 p=v+d*j;float a=0.,w=1.;for(int i=0;i<14;i++){vec3 s=texture2D(tDiffuse,clamp(p,0.,1.)).rgb;float l=dot(s,vec3(.3,.55,.15));a+=smoothstep(.85,1.5,l)*w;w*=.93;p+=d;}c+=sc*a*.021*sun.z*smoothstep(1.25,.1,sd);}}
  float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,1.07);c=mix(c,c*c*(3.-2.*min(c,1.)),.16*step(l,1.));vec2 q=v-.5;c*=1.-dot(q,q)*.42;c+=(fract(sin(dot(v*(1.+fract(t)),vec2(91.7,47.3)))*8731.3)-.5)*.012;gl_FragColor=vec4(max(c,0.),1.);}`};

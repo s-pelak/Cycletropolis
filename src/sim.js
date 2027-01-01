@@ -17,18 +17,19 @@ export function options(node){const o=[];for(const e of M.EDGES){if(e.portal&&!p
 const vec=(e,d,s)=>{const [x,z]=M.edgeDir(e,d>0?s:e.len-s);return[x*d,z*d];};
 export function turns(id,d){ // choices at the end of this edge, with signed angles (+ = right)
  const e=M.EMAP[id],n=other(e,d),v=vec(e,d,e.len-RF);return options(n).filter(o=>!(o[0]===id&&o[1]===-d)).map(o=>{const w=vec(M.EMAP[o[0]],o[1],RF);const ang=Math.atan2(v[0]*w[1]-v[1]*w[0],v[0]*w[0]+v[1]*w[1]);return{leg:o,ang,node:n};}).filter(t=>Math.abs(t.ang)<2.75).sort((a,b)=>a.ang-b.ang);}
+const _qa={x:0,y:0,z:0},_qb={x:0,y:0,z:0},_qy={x:0,y:0,z:0};
 // A path is a list of legs, joined at junctions by smooth bends
 export class Path{
  constructor(legs,loop){this.loop=loop;this.legs=[];this.L=[];this.total=0;legs.forEach(l=>this.push(l));if(loop)this.total=this.L.at(-1).s0+this.L.at(-1).len;}
  push(l){const e=M.EMAP[l[0]];const p=this.L.at(-1);this.legs.push(l);this.L.push({e,d:l[1],len:e.len,s0:p?p.s0+p.len:0});this.total=this.L.at(-1).s0+e.len;}
- loc(s){if(this.loop)s=((s%this.total)+this.total)%this.total;let lo=0,hi=this.L.length-1;while(lo<hi){const m=(lo+hi+1)>>1;if(this.L[m].s0<=s)lo=m;else hi=m-1;}return{i:lo,s:clamp(s-this.L[lo].s0,0,this.L[lo].len)};}
+ loc(s,out){if(this.loop)s=((s%this.total)+this.total)%this.total;const L=this.L;let lo=0,hi=L.length-1;while(lo<hi){const m=(lo+hi+1)>>1;if(L[m].s0<=s)lo=m;else hi=m-1;}const q=clamp(s-L[lo].s0,0,L[lo].len);if(out){out.i=lo;out.s=q;return out;}return{i:lo,s:q};}
  raw(g,s,out){return M.edgePoint(g.e,g.d>0?s:g.e.len-s,out);}
- at(s,out={}){const {i,s:q}=this.loc(s),g=this.L[i],n=this.L.length;out.leg=i;out.edge=g.e;out.d=g.d;out.ls=q;
-  let A=null,B=null,t;if(q>g.len-RF&&(i<n-1||this.loop)){A=g;B=this.L[(i+1)%n];t=(q-(g.len-RF))/(2*RF);}else if(q<RF&&(i>0||this.loop)){A=this.L[(i-1+n)%n];B=g;t=.5+q/(2*RF);}
-  if(A){const a=this.raw(A,A.len-RF,{}),c=M.NODES[other(A.e,A.d)],b=this.raw(B,RF,{}),u=1-t;const w0=u*u,w1=2*u*t,w2=t*t;out.x=a.x*w0+c[0]*w1+b.x*w2;out.z=a.z*w0+c[1]*w1+b.z*w2;const cy=this.raw(A,A.len,{}).y;out.y=t<.5?this.raw(A,A.len-RF+t*2*RF,{}).y:this.raw(B,(t-.5)*2*RF,{}).y;const dx=(c[0]-a.x)*u+(b.x-c[0])*t,dz=(c[1]-a.z)*u+(b.z-c[1])*t,l=Math.hypot(dx,dz)||1;out.dx=dx/l;out.dz=dz/l;out.k=l*2/(2*RF);}
-  else{this.raw(g,q,out);const v=vec(g.e,g.d,q);out.dx=v[0];out.dz=v[1];out.k=1;}
+ at(s,out={}){const L=this.L,n=L.length;if(this.loop)s=((s%this.total)+this.total)%this.total;let lo=0,hi=n-1;while(lo<hi){const m=(lo+hi+1)>>1;if(L[m].s0<=s)lo=m;else hi=m-1;}const i=lo,g=L[i],q=clamp(s-g.s0,0,g.len);out.leg=i;out.edge=g.e;out.d=g.d;out.ls=q;
+  let A=null,B=null,t;if(q>g.len-RF&&(i<n-1||this.loop)){A=g;B=L[(i+1)%n];t=(q-(g.len-RF))/(2*RF);}else if(q<RF&&(i>0||this.loop)){A=L[(i-1+n)%n];B=g;t=.5+q/(2*RF);}
+  if(A){const a=this.raw(A,A.len-RF,_qa),c=M.NODES[other(A.e,A.d)],b=this.raw(B,RF,_qb),u=1-t;const w0=u*u,w1=2*u*t,w2=t*t;out.x=a.x*w0+c[0]*w1+b.x*w2;out.z=a.z*w0+c[1]*w1+b.z*w2;out.y=t<.5?this.raw(A,A.len-RF+t*2*RF,_qy).y:this.raw(B,(t-.5)*2*RF,_qy).y;const dx=(c[0]-a.x)*u+(b.x-c[0])*t,dz=(c[1]-a.z)*u+(b.z-c[1])*t,l=Math.hypot(dx,dz)||1;out.dx=dx/l;out.dz=dz/l;out.k=l*2/(2*RF);}
+  else{this.raw(g,q,out);const e=g.e,es=g.d>0?q:e.len-q,f=clamp(es/e.st,0,e.n-1e-4),idx=f|0,ia=idx>0?idx-1:0,ib=idx+2<e.n?idx+2:e.n,dx=e.X[ib]-e.X[ia],dz=e.Z[ib]-e.Z[ia],inv=g.d/Math.hypot(dx,dz);out.dx=dx*inv;out.dz=dz*inv;out.k=1;}
   out.grade=M.edgeGrade(g.e,g.d>0?q:g.len-q)*g.d;if(g.e.hw)out.grade=clamp(out.grade,-.15,.15);const lk=g.e.lk??1;out.lk=A?lerp(A.e.lk??1,B.e.lk??1,t):lk;return out;}
- profile(n,a=0,b=this.total){const r=[];for(let i=0;i<=n;i++)r.push(this.at(Math.min(a+(b-a)*i/n,this.total-.01),{}).y);return r;}
+ profile(n,a=0,b=this.total){const r=[],q={};for(let i=0;i<=n;i++)r.push(this.at(Math.min(a+(b-a)*i/n,this.total-.01),q).y);return r;}
  stats(){let up=0;for(const g of this.L)for(let i=1;i<=g.e.n;i++)up+=Math.max(0,g.d*(g.e.Y[i]-g.e.Y[i-1]));return{km:this.total/1000,up};}
 }
 

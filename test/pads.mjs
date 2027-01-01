@@ -20,3 +20,20 @@ const P=new Pads(),log=[],p={held:{},sec:s};P.fn=(a,b)=>log.push(a+b);await P.da
  // Fast shifts five times a second, each one echoed by the other half 30 to 160 ms later. Ten presses, ten shifts.
  {const Q=new Pads(),N=[],l={d:{name:'Zwift Play'},held:{},on:true},r={d:{name:'Zwift Play'},held:{},on:true};Q.pads=[l,r];Q.fn=(a,b)=>N.push(a+' '+b);const at=(t,f)=>new Promise(q=>setTimeout(()=>{f();q();},t)),J=[];for(let i=0;i<10;i++){const t=i*200,e=30+(i*47)%130;J.push(at(t,()=>Q.data(l,M(8))),at(t+150,()=>Q.data(l,M())),at(t+e,()=>Q.data(r,M(8))),at(t+e+110,()=>Q.data(r,M())));}await Promise.all(J);assert.equal(N.length,10,'ten presses gave '+N.length);
   N.length=0;l.on=false;await new Promise(q=>setTimeout(q,500));for(let i=0;i<3;i++){await Q.data(r,M(8));await new Promise(q=>setTimeout(q,60));await Q.data(r,M());await new Promise(q=>setTimeout(q,60));}assert.equal(N.length,3,'the other half takes over');}console.log('new firmware ok');}
+
+// Grouped paddle readings, the second shifter and optional feedback
+{
+ const {binding,pressed,assistance,assistedGrade,snapshot,restore}=await import('../src/ride-controls.js');
+ const sent=[],events=[],p={d:{name:'Zwift Ride'},held:{},on:true,send:async a=>sent.push([...a])};
+ const pads=new Pads();pads.feedback=true;pads.fn=(s,k)=>events.push(s+k);
+ await pads.data(p,Uint8Array.of(35,8,...vi(0xffffffff-512),18,6,10,4,8,1,16,120));
+ assert.deepEqual(events,['leftshift2','rightpaddle']);
+ assert.equal(sent[0][0],18);assert.equal(binding({},'leftshift2'),'up');
+ assert(pressed([p],{},'brake'));
+ const S={zwButtons:{rightpaddle:'cam'},physics:'hybrid',assist:25,ftp:225};
+ assert(!pressed([p],S,'brake'));assert(pressed([p],S,'cam'));
+ assert.equal(assistedGrade(.08,assistance(S)),.06);assert.equal(assistedGrade(-.05,.5),-.05);
+ assert.equal(assistance({}),0);assert.equal(assistance({physics:'arcade'}),.5);
+ const profile=snapshot(S,[],{});S.zwButtons.rightpaddle='none';S.ftp=180;restore(S,profile);
+ assert.equal(S.ftp,225);assert.equal(S.zwButtons.rightpaddle,'cam');
+}

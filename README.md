@@ -4,13 +4,17 @@
 
 A 3D riding game for smart trainers. It runs in one HTML file in Google Chrome or Microsoft Edge, with nothing to install.
 
-**Play:** download [`play/GrandCyclissimo.html`](play/GrandCyclissimo.html) and open it in desktop Chrome or Edge. Wake your trainer and choose **Connect** under **Options → Devices**, or choose **Ride with the keyboard**. New riders start with 750 Spare Change to buy their first bike in the Bike Shop.
+**Play:** download [`play/GrandCyclissimo.html`](play/GrandCyclissimo.html) and open it in desktop Chrome or Edge. Wake your trainer and choose **Connect** under **Options → Devices** (over Bluetooth or ANT+ USB), or choose **Ride with the keyboard**. New riders start with 750 Spare Change to buy their first bike in the Bike Shop.
+
+**[Device setup and troubleshooting](docs/devices.md)** covers the Wattbike Atom, Garmin heart rate, Zwift controllers, platform limits and testing.
 
 ## What works
 
-- Bluetooth smart trainers (FTMS), built around the Wahoo KICKR CORE: hills, ERG power and ERG heart rate
-- Virtual shifting: most road and gravel bikes have 24 gears, most mountain bikes have 12, and some bikes have their own gearing
-- Zwift Play, Zwift Click, PlayStation and Xbox controllers
+- Bluetooth FTMS and experimental ANT+ FE-C trainer control for hills, ERG power and ERG heart rate
+- Separate Bluetooth and ANT+ power, cadence and heart rate sensors, live readings and local pairing profiles
+- Virtual shifting: most road and gravel bikes have 24 gears, most mountain bikes have 12, with adjustable spacing
+- Remappable Zwift Play, Click and Ride inputs, plus PlayStation and Xbox controllers
+- Simulation, Hybrid and Arcade riding modes
 - Routes and free roam across Crankwater Valley, Cloud County and Trailville, with climbs, sprints and power challenges tracked as personal records
 - Races against computer riders, plus workouts, tutorials and FTP tests in the Pain Cave
 - Switch between virtual gears, ERG and heart rate ERG while you ride; the shift buttons move the target
@@ -19,42 +23,40 @@ A 3D riding game for smart trainers. It runs in one HTML file in Google Chrome o
 
 ## Saves and privacy
 
-Progress is stored in your browser. For a portable backup, open **Options → Save file** in Chrome and choose a folder outside this repository. With folder access granted, the game writes `Grand Cyclissimo save.json` after rides and when you leave the Bike Shop or Garage with changes. Use **Load a save file** to restore a copy or move it to another computer.
+Progress is stored in your browser (with an automatic IndexedDB/OPFS mirror). For a portable backup across builds or computers, open **Options → Save file** in Chrome and choose a folder outside this repository, or click **Download backup**. With folder access granted, the game writes `Grand Cyclissimo save.json` after rides and when you leave the Bike Shop or Garage with changes. Use **Load a save file** (or drag and drop a `.json` save) to restore or merge progress.
 
 Save files can contain rider settings, personal records and recent ride history. Keep personal saves, backups and ride exports outside this public repository. Git ignores the game's standard save and backup names; a renamed copy may still show up in `git status`.
 
-## Build
+## Build and check
 
 Use a separate task worktree for development. See [Development and release candidates](docs/development.md) for the worktree, validation, promotion, and rollback workflow.
 
-From the repository root, with Node.js 24 or newer (Node 20.19+ and 22.13+ also work with the development tools):
+From the repository root, with Node.js 22.13+ or 24+:
 
-    npm ci
-    npm run build      # writes dist/GrandCyclissimo.html
-    npm run test:fast  # saves, physics, workouts, bikes, controllers, and other core logic
-    npm test           # same core checks, then the longer race simulation
+    npm ci               # install the locked dependencies
+    npm run check:syntax # parse JavaScript in src/, test/, tools/
+    npm run lint         # check JavaScript in the game, tests and tools
+    npm run check:types  # run TypeScript in no-emit mode on src/util.js
+    npm run test:fast    # saves, physics, workouts, bikes, controllers, and core logic
+    npm test             # core checks, then the longer race simulation
+    npm run build        # write dist/GrandCyclissimo.html
+    npm run package      # build the game and dist/SHA256SUMS
+    npm run check        # run syntax, lint, types, tests and packaging in sequence
+    npm run test:smoke   # Playwright menu smoke test against dist/GrandCyclissimo.html
+    npm run test:browser # test a mixed-device ride and the first bike purchase
 
-### Browser smoke test
-
-Run `npm run build` first, then `npm run test:smoke` to run the Playwright menu test against `dist/GrandCyclissimo.html`. Chrome defaults to `/usr/bin/google-chrome`; set `CHROME` to the executable path if it is installed elsewhere. For example, on macOS:
-
-    CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" npm run test:smoke
-
-The menu test uses a fresh browser profile and writes screenshots to `shots/`. Other browser checks in `test/`, such as `ble.mjs` and `opts.mjs`, also use the built file and simulate devices where applicable.
-
-### Local quality checks
-
-- `npm run check:syntax`: parse JavaScript in `src/`, `test/`, `tools/`, and the root build and lint scripts with Node.
-- `npm run lint`: use ESLint to catch issues such as duplicate keys, unreachable code and unsafe optional chaining. It does not autofix or enforce a new style on existing code.
-- `npm run check:types`: run TypeScript in no-emit mode on `src/util.js`, a JavaScript pilot with JSDoc annotations.
+The browser checks use Chrome at `/usr/bin/google-chrome` (or `CHROME` if set). They need no physical devices. Further checks in `test/` include `devices.mjs`, `ble.mjs` and `opts.mjs`.
 
 For new files, use the defaults in `.editorconfig`: UTF-8, LF line endings, a final newline, and two-space indentation for JavaScript and JSON. Follow the surrounding style when editing existing files.
+
+ESLint applies its recommended JavaScript rules. The [baseline](eslint-suppressions.json) tracks existing unused variables and redundant assignments by file and rule. Increases fail lint. When you remove an existing violation, run `npx eslint . --prune-suppressions` and commit the reduced baseline.
 
 ## Where things are
 
 - `src/main.js`, `src/ui.css`: game loop, menus, ride screen
 - `src/trainer.js`, `src/pads.js`: Bluetooth trainer, power meter, heart rate and controllers
-- `src/devices.js`: the one Connect button, works out what a device is and remembers it
+- `src/devices.js`: Bluetooth discovery and remembered devices
+- `src/ant.js`, `src/equipment.js`, `src/ride-controls.js` for WebUSB, sensor assignments and controller settings
 - `src/clean.css`: the clean look on every screen, loaded last; `test/clean.mjs` pictures each screen and `test/contrast.py` measures how readable the words are
 - `src/cave.js`, `src/cave.css`: the Pain Cave screens, and what runs while you train. A new section goes in with `cave.add`
 - `src/workouts.js`: the workout library and what the builder does. A workout is one line of text, such as `10m 45-75, 3x(8m 90, 4m 55)`

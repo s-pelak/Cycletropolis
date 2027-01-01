@@ -10,6 +10,12 @@ export const OPT={eyes:['#5a3b24','#3f7fb5','#4d8f4a','#7a7f86','#2a1f1c'],skin:
 const BB=V(0,.285,-.02),REAR=V(0,.34,-.43),CR=.17;
 const cache=new Map();const memo=(k,f)=>{if(!cache.has(k))cache.set(k,f());return cache.get(k);};
 let PM,BM;const HS=1.02;
+const _p={y:0,z:0,tp:0,tc:0,hx:0,hY:0,hZ:0,el:0,kn:0,hr:0},HD_DEF=[.315,.965,.52];
+const P_CLIMB_R={tp:.64,tc:.94,z:-.25,hx:.13,hY:.945,hZ:.5,el:.95},P_CLIMB_M={tp:.8,tc:1.14,z:-.215};
+const P_DRAFT={tp:.85,tc:1.27,el:.95,hr:.02},P_STAND_SW={y:1.06,z:-.1},P_STAND={y:1.09,z:-.035,tp:.5,tc:.78,el:.55};
+const P_SPRINT_R={y:1.08,z:-.065,tp:.93,tc:1.24,hx:.212,hY:.842,hZ:.555,el:.8,hr:-.02},P_SPRINT_M={y:1.09,z:-.07,tp:.75,tc:1.06},P_SPRINT_O={y:1.05,z:-.12};
+const P_TUCK={y:.955,z:-.27,tp:1.16,tc:1.5,hx:.212,hY:.842,hZ:.555,el:.35,kn:-.02,hr:-.05},P_DROP={y:1.07,z:-.3,tp:.9,tc:1.16,el:1.6,kn:.22,hr:0};
+const _to=(p,q,k)=>{if(k>.001)for(const i in q)p[i]=lerp(p[i],q[i],k);};
 // a private copy of a shared material, so only this bike gets dirty
 const own=m=>{const c=m.clone();c.onBeforeCompile=m.onBeforeCompile;c.customProgramCacheKey=m.customProgramCacheKey;return c;};
 export class Rider{
@@ -53,20 +59,31 @@ hk(m,lo=0){const L=this.look;return'h'+(lo?1:0)+[L.skin,L.hair,L.style,L.helmet,
   if(this.dv?.g.visible){let r=this.vg;if(!r&&cad>45&&v>1&&(this.gt=(this.gt||0)-dt)<=0){r=v/(cad/60*2.15);if(this.ratio&&Math.abs(Math.log(r/this.ratio))<.1)r=0;else this.gt=.9;}if(r&&r!==this.ratio)this.dv.gear(this.ratio=r);this.dv.shift(dt,cad>3);}
   const hard=ped&&power>ftp*(this.spr?1.45:1.8)&&cad>62&&v>5&&grade<.07;this.spr=hard&&!this.o.noStand;
   this.hill=grade>.045&&ped?(this.hill||0)+dt:Math.max(0,(this.hill||0)-dt*3);const every=grade>.08?26:40,up=ped&&cad<82&&grade>.045&&this.hill>4&&this.hill%every<(grade>.08?13:10); // out of the saddle in spells
-  const go={sprint:this.spr?1:0,stand:!this.spr&&up&&!this.o.noStand?1:0,climb:ped&&grade>.03?clamp((grade-.03)/.035,0,1):0,draft:draft>.02&&ped&&grade<.03&&v>6&&!this.bar?1:0,tuck:!ped&&grade<-.025&&v>9&&!mt&&!this.bar?1:0,drop:!ped&&grade<-.025&&v>4&&mt?1:0};
-  for(const k in go)W[k]=lerp(W[k],go[k],1-Math.exp(-dt*(k==='sprint'?3.2:k==='stand'?2:1.4)));this.lz=lerp(this.lz||0,lean,1-Math.exp(-dt*6));this.pose();}
+  const e32=1-Math.exp(-dt*3.2),e2=1-Math.exp(-dt*2),e14=1-Math.exp(-dt*1.4);
+  W.sprint=lerp(W.sprint,this.spr?1:0,e32);
+  W.stand=lerp(W.stand,!this.spr&&up&&!this.o.noStand?1:0,e2);
+  W.climb=lerp(W.climb,ped&&grade>.03?clamp((grade-.03)/.035,0,1):0,e14);
+  W.draft=lerp(W.draft,draft>.02&&ped&&grade<.03&&v>6&&!this.bar?1:0,e14);
+  W.tuck=lerp(W.tuck,!ped&&grade<-.025&&v>9&&!mt&&!this.bar?1:0,e14);
+  W.drop=lerp(W.drop,!ped&&grade<-.025&&v>4&&mt?1:0,e14);
+  this.lz=lerp(this.lz||0,lean,1-Math.exp(-dt*6));this.pose();}
  pose(){const f=this.phase,W=this.W,sn=Math.sin(f),t=this.tm||0;this.wr.rotation.x=this.w;this.wf.rotation.x=this.w;const mo=!!this.look.moto;if(this.ck)this.ck.rotation.x=f;if(this.dv?.g.visible)this.dv.turn(f);const mv=mo?0:Math.min(1,(this.cad||0)/50),sw=!!this.bar,ape=this.bar==='ape',mt=this.kind==='xc'&&!sw,road=!sw&&!mt;
   // bike and body rock against each other when the rider is up
   const rock=-sn*(.075*W.stand+.15*W.sprint)*mv;this.lean.rotation.z=(this.lz||0)+rock;
-  const p={y:.97,z:-.235,tp:.72,tc:1.08,hx:.207,hY:.957,hZ:.575,el:.7,kn:.05,hr:.1},to=(q,k)=>{if(k>.001)for(const i in q)p[i]=lerp(p[i],q[i],k);};
-  if(mo)Object.assign(p,{y:.985,z:-.17,tp:.16,tc:.3,hx:.345,hY:1.19,hZ:.2,el:.6,kn:.3,hr:.02});else if(ape)Object.assign(p,{tp:.12,tc:.25,hx:.292,hY:1.19,hZ:.3,el:.5});else if(sw)Object.assign(p,{tp:.42,tc:.62,hx:.285,hY:.99,hZ:.25,el:.7});else if(mt){const h=this.hd_||[.315,.965,.52];Object.assign(p,{tp:.62,tc:.92,hx:h[0],hY:h[1]+.012,hZ:h[2],el:1.3});}
-  if(!mo){to(road?{tp:.64,tc:.94,z:-.25,hx:.13,hY:.945,hZ:.5,el:.95}:mt?{tp:.8,tc:1.14,z:-.215}:{},W.climb*(1-W.stand));
-  to({tp:.85,tc:1.27,el:.95,hr:.02},W.draft);
-  to(ape||sw?{y:1.06,z:-.1}:{y:1.09,z:-.035,tp:.5,tc:.78,el:.55},W.stand);
-  to(road?{y:1.08,z:-.065,tp:.93,tc:1.24,hx:.212,hY:.842,hZ:.555,el:.8,hr:-.02}:mt?{y:1.09,z:-.07,tp:.75,tc:1.06}:{y:1.05,z:-.12},W.sprint);
-  to({y:.955,z:-.27,tp:1.16,tc:1.5,hx:.212,hY:.842,hZ:.555,el:.35,kn:-.02,hr:-.05},W.tuck);
-  to({y:1.07,z:-.3,tp:.9,tc:1.16,el:1.6,kn:.22,hr:0},W.drop);}
+  const p=_p;p.y=.97;p.z=-.235;p.tp=.72;p.tc=1.08;p.hx=.207;p.hY=.957;p.hZ=.575;p.el=.7;p.kn=.05;p.hr=.1;
+  if(mo){p.y=.985;p.z=-.17;p.tp=.16;p.tc=.3;p.hx=.345;p.hY=1.19;p.hZ=.2;p.el=.6;p.kn=.3;p.hr=.02;}
+  else if(ape){p.tp=.12;p.tc=.25;p.hx=.292;p.hY=1.19;p.hZ=.3;p.el=.5;}
+  else if(sw){p.tp=.42;p.tc=.62;p.hx=.285;p.hY=.99;p.hZ=.25;p.el=.7;}
+  else if(mt){const h=this.hd_||HD_DEF;p.tp=.62;p.tc=.92;p.hx=h[0];p.hY=h[1]+.012;p.hZ=h[2];p.el=1.3;}
+  if(!mo){if(road)_to(p,P_CLIMB_R,W.climb*(1-W.stand));else if(mt)_to(p,P_CLIMB_M,W.climb*(1-W.stand));
+   _to(p,P_DRAFT,W.draft);
+   _to(p,ape||sw?P_STAND_SW:P_STAND,W.stand);
+   _to(p,road?P_SPRINT_R:mt?P_SPRINT_M:P_SPRINT_O,W.sprint);
+   _to(p,P_TUCK,W.tuck);
+   _to(p,P_DROP,W.drop);}
   const P=this.P??={hip:V(0,0,0),hand:[0,0,0],footL:V(0,0,0),footR:V(0,0,0)};P.hip.set(-sn*.006*mv-rock*.25,p.y+Math.sin(f*2)*(.004+.012*(W.stand+W.sprint))*mv,p.z);P.tp=p.tp;P.tc=p.tc+Math.sin(t*1.7)*.008;P.hand[0]=p.hx;P.hand[1]=p.hY;P.hand[2]=p.hZ;P.el=p.el;P.kn=p.kn;P.hr=p.hr+Math.sin(t*.8)*.02;P.hyaw=(this.look_||0)+Math.sin(t*.33)*.06;P.roll=-rock*.75+sn*.014*mv;
-  if(mo)for(const s of[1,-1]){(s>0?P.footL:P.footR).set(s*.155,.392,-.055);P[s>0?'tipL':'tipR']=.02;}else for(const s of[1,-1]){const a=f+(s>0?0:Math.PI),y=BB.y-Math.cos(a)*CR,z=BB.z-Math.sin(a)*CR,tip=.18+.22*Math.sin(a+.5)+.12*W.sprint,o=this.pd[s>0?1:0];o.position.set(s*(.108+(this.dx||0)),y,z);o.rotation.x=tip;(s>0?P.footL:P.footR).set(s*(.1+(this.dx||0)),y+.075+.1*Math.sin(tip),z-.105*Math.cos(tip));P[s>0?'tipL':'tipR']=tip;}
+  if(mo){P.footL.set(.155,.392,-.055);P.footR.set(-.155,.392,-.055);P.tipL=P.tipR=.02;}
+  else{const dx=this.dx||0,aL=f,yL=BB.y-Math.cos(aL)*CR,zL=BB.z-Math.sin(aL)*CR,tipL=.18+.22*Math.sin(aL+.5)+.12*W.sprint,oL=this.pd[1];oL.position.set(.108+dx,yL,zL);oL.rotation.x=tipL;P.footL.set(.1+dx,yL+.075+.1*Math.sin(tipL),zL-.105*Math.cos(tipL));P.tipL=tipL;
+   const aR=f+Math.PI,yR=BB.y-Math.cos(aR)*CR,zR=BB.z-Math.sin(aR)*CR,tipR=.18+.22*Math.sin(aR+.5)+.12*W.sprint,oR=this.pd[0];oR.position.set(-(.108+dx),yR,zR);oR.rotation.x=tipR;P.footR.set(-(.1+dx),yR+.075+.1*Math.sin(tipR),zR-.105*Math.cos(tipR));P.tipR=tipR;}
   const J=BD.joints(P,this.J);BD.setBones(this.B,J,P);this.hd.position.copy(J.hd);this.hd.rotation.set(P.hr,P.hyaw,J.roll,'YXZ');}
 }

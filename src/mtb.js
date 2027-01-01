@@ -6,15 +6,62 @@ const V=(x,y,z)=>new THREE.Vector3(x,y,z);
 const R=.06,bend=(P,C,k)=>{const Q=[P[0]],D=[C[0]],mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);for(let i=1;i<P.length-1;i++){const ka=Math.min(k,R/P[i].distanceTo(P[i-1])),kb=Math.min(k,R/P[i].distanceTo(P[i+1])),a=P[i].clone().lerp(P[i-1],ka),b=P[i].clone().lerp(P[i+1],kb),ca=mix(C[i],C[i-1],ka),cb=mix(C[i],C[i+1],kb);for(let j=0;j<=4;j++){const t=j/4,u=1-t;Q.push(a.clone().multiplyScalar(u*u).addScaledVector(P[i],2*u*t).addScaledVector(b,t*t));D.push(ca.map((v,q)=>v*u*u+C[i][q]*2*u*t+cb[q]*t*t));}}Q.push(P.at(-1));D.push(C.at(-1));return[Q,D];};
 // A molded joint. Tubes that just poke through each other look like plumbing, so this grows one smooth skin over the place where they meet, with a rounded crotch between them.
 // It works on the side view: how deep inside the outline a point is decides how thick the frame is there. S: [centerline, [half height, half width] per point, trim], C: center, R: reach, k: size of the fillets
-function joint(C,R,S,k,cell,ends,PW=2.7){const U=1/PW;const at=(z,y)=>{let f=1,H=.03,W=.026,sw=0,sh=0,sW=0,sq=0;const far=Math.hypot(z-C.z,y-C.y)/R,o=.0009-.009*Math.min(1,Math.max(0,(far-.42)/.56))**2;for(const [q,c,trim=0,kk=k] of S){let b=1,bh=0,bw=0;if(c===0){let ins=false,d=1;for(let i=0,j=q.length-1;i<q.length;j=i++){const a=q[j],e=q[i],dz=e.z-a.z,dy=e.y-a.y,t=Math.min(1,Math.max(0,((z-a.z)*dz+(y-a.y)*dy)/(dz*dz+dy*dy||1)));d=Math.min(d,Math.hypot(z-a.z-dz*t,y-a.y-dy*t));if((a.y>y)!==(e.y>y)&&z<dz*(y-a.y)/dy+a.z)ins=!ins;}b=(ins?-d:d)-o;bh=.024;bw=trim;}else for(let i=1;i<q.length;i++){const a=q[i-1],e=q[i],dz=e.z-a.z,dy=e.y-a.y,t=Math.min(1,Math.max(0,((z-a.z)*dz+(y-a.y)*dy)/(dz*dz+dy*dy||1))),h=c[i-1][0]+(c[i][0]-c[i-1][0])*t+o-trim,d=Math.hypot(z-a.z-dz*t,y-a.y-dy*t)-h;if(d<b){b=d;bh=h;bw=c[i-1][1]+(c[i][1]-c[i-1][1])*t+o-trim;}}const g=Math.exp(-b*90);sw+=g;sh+=g*bh;{const w=g*Math.max(bw,.004)**3;sq+=w;sW+=w*bw;}const m=Math.max(kk-Math.abs(f-b),0)/kk;f=Math.min(f,b)-m*m*kk*.25;}if(ends)for(const [e,n] of ends)f=Math.max(f,(z-e.z)*n.z+(y-e.y)*n.y);H=sh/sw;W=sW/sq;const u=Math.min(1,-f/H);return[f,f>=0?0:W*(1-(1-u)**PW)**U,W-o,H];};
- const n=Math.ceil(R/cell),G=[],pos=[],nor=[];for(let j=-n;j<=n;j++)for(let i=-n;i<=n;i++){const z=C.z+i*cell,y=C.y+j*cell;G.push([z,y,...at(z,y)]);}
- // the way out of the skin, from how fast the depth grows and how round the edge is there
- const e=.0012,put=(v,s)=>{const [z,y]=v,[f,x,W,H]=v[3]===0?[0,0,0,1]:at(z,y),a=at(z,y+e),b=at(z,y-e),c=at(z+e,y),d=at(z-e,y),u=Math.min(1,Math.max(.00002,-f/H)),q=1-(1-u)**PW,S=x<1e-5?40:W/H*(1-u)**(PW-1)*q**(U-1),k=x<1e-5?0:q**U,ny=((a[0]-b[0])*S-(a[2]-b[2])*k)/(2*e),nz=((c[0]-d[0])*S-(c[2]-d[2])*k)/(2*e),l=Math.hypot(1,ny,nz);pos.push(s*x,y,z);nor.push(s/l,ny/l,nz/l);},N=2*n+1;
+function joint(C,R,S,k,cell,ends,PW=2.7){const U=1/PW,cz=C.z,cy=C.y,invR=1/R;
+ // pre-flatten segments and cull ones completely outside the joint's bounding box
+ const flat=S.map(([q,c,trim=0,kk=k])=>{
+  if(c===0){const m=q.length,d=new Float64Array(m*6);for(let i=0,j=m-1;i<m;j=i++){const a=q[j],e=q[i],dz=e.z-a.z,dy=e.y-a.y;d[i*6]=a.z;d[i*6+1]=a.y;d[i*6+2]=dz;d[i*6+3]=dy;d[i*6+4]=1/(dz*dz+dy*dy||1);d[i*6+5]=e.y;}return{poly:1,d,m,trim,kk};}
+  const lim=R*1.45+kk+.08,keep=[];let best=null,bestD=1e9;
+  for(let i=1;i<q.length;i++){const a=q[i-1],e=q[i],dz=e.z-a.z,dy=e.y-a.y,inv=1/(dz*dz+dy*dy||1),h0=c[i-1][0]-trim,dh=c[i][0]-c[i-1][0],w0=c[i-1][1]-trim,dw=c[i][1]-c[i-1][1];
+   const tc=Math.min(1,Math.max(0,((cz-a.z)*dz+(cy-a.y)*dy)*inv)),rz=cz-a.z-dz*tc,ry=cy-a.y-dy*tc,dc=Math.sqrt(rz*rz+ry*ry)-Math.max(c[i-1][0],c[i][0]);
+   const seg=[a.z,a.y,dz,dy,inv,h0,dh,w0,dw];if(dc<bestD){bestD=dc;best=seg;}if(dc<=lim)keep.push(seg);}
+  if(!keep.length&&best)keep.push(best);
+  const m=keep.length,d=new Float64Array(m*9);for(let i=0;i<m;i++)d.set(keep[i],i*9);
+  return{poly:0,d,m,trim,kk};});
+ const nF=flat.length,endD=ends?new Float64Array(ends.length*4):null;
+ if(ends)for(let i=0;i<ends.length;i++){endD[i*4]=ends[i][0].z;endD[i*4+1]=ends[i][0].y;endD[i*4+2]=ends[i][1].z;endD[i*4+3]=ends[i][1].y;}
+ let af=0,ax=0,aW=0,aH=0;
+ const evalAt=(z,y,needX)=>{let f=1,H=.03,W=.026,sw=0,sh=0,sW=0,sq=0;
+  const dzc=z-cz,dyc=y-cy,far=Math.sqrt(dzc*dzc+dyc*dyc)*invR,p0=(far-.42)/.56,pc=p0<=0?0:p0>=1?1:p0,o=.0009-.009*pc*pc;
+  for(let si=0;si<nF;si++){const s=flat[si],d=s.d,m=s.m;let b=1,bh=0,bw=0;
+   if(s.poly){let ins=false,md=1;for(let i=0,o6=0;i<m;i++,o6+=6){const az=d[o6],ay=d[o6+1],dz=d[o6+2],dy=d[o6+3],ey=d[o6+5];
+     let t=((z-az)*dz+(y-ay)*dy)*d[o6+4];if(t<0)t=0;else if(t>1)t=1;
+     const rz=z-az-dz*t,ry=y-ay-dy*t,dd=Math.sqrt(rz*rz+ry*ry);if(dd<md)md=dd;
+     if((ay>y)!==(ey>y)&&z<dz*(y-ay)/dy+az)ins=!ins;}
+    b=(ins?-md:md)-o;bh=.024;bw=s.trim;}
+   else{for(let i=0,o9=0;i<m;i++,o9+=9){const az=d[o9],ay=d[o9+1],dz=d[o9+2],dy=d[o9+3];
+     let t=((z-az)*dz+(y-ay)*dy)*d[o9+4];if(t<0)t=0;else if(t>1)t=1;
+     const rz=z-az-dz*t,ry=y-ay-dy*t,h=d[o9+5]+d[o9+6]*t+o,dd=Math.sqrt(rz*rz+ry*ry)-h;
+     if(dd<b){b=dd;bh=h;bw=d[o9+7]+d[o9+8]*t+o;}}}
+   const g=Math.exp(-b*90);sw+=g;sh+=g*bh;const bwC=bw>.004?bw:.004,w=g*bwC*bwC*bwC;sq+=w;sW+=w*bw;
+   const kk=s.kk,df=f>b?f-b:b-f;if(df<kk){const mm=(kk-df)/kk;f=(f<b?f:b)-mm*mm*kk*.25;}else if(b<f)f=b;}
+  if(endD)for(let i=0;i<endD.length;i+=4){const v=(z-endD[i])*endD[i+2]+(y-endD[i+1])*endD[i+3];if(v>f)f=v;}
+  H=sh/sw;W=sW/sq;af=f;aH=H;aW=W-o;
+  if(needX){const u=-f/H;ax=f>=0?0:W*Math.pow(1-Math.pow(1-(u>1?1:u),PW),U);}};
+ const n=Math.ceil(R/cell),N=2*n+1,Gz=new Float64Array(N*N),Gy=new Float64Array(N*N),Gf=new Float64Array(N*N);
+ for(let j=0;j<N;j++){const y=cy+(j-n)*cell,row=j*N;for(let i=0;i<N;i++){const z=cz+(i-n)*cell;evalAt(z,y,false);Gz[row+i]=z;Gy[row+i]=y;Gf[row+i]=af;}}
+ // cache evaluated surface point + normal so shared corners/edges and left/right sides evaluate once
+ const e=.0012,inv2e=1/(2*e),vMap=new Map(),vx=[],vnx=[],vny=[],vnz=[];
+ const evalV=(z,y,edge)=>{const iz=Math.round((z-cz)*2e5)+200000,iy=Math.round((y-cy)*2e5)+200000,key=(iz*400001+iy)*2+edge;
+  let id=vMap.get(key);if(id!==undefined)return id;
+  let f=0,x=0,W=0,H=1;if(edge){evalAt(z,y,true);f=af;x=ax;W=aW;H=aH;}
+  evalAt(z,y+e,false);const a0=af,a2=aW;evalAt(z,y-e,false);const b0=af,b2=aW;
+  evalAt(z+e,y,false);const c0=af,c2=aW;evalAt(z-e,y,false);const d0=af,d2=aW;
+  const u0=-f/H,u=u0<.00002?.00002:u0>1?1:u0,q=1-Math.pow(1-u,PW),Sl=x<1e-5?40:W/H*Math.pow(1-u,PW-1)*Math.pow(q,U-1),kk=x<1e-5?0:Math.pow(q,U);
+  const ny=((a0-b0)*Sl-(a2-b2)*kk)*inv2e,nz=((c0-d0)*Sl-(c2-d2)*kk)*inv2e,il=1/Math.sqrt(1+ny*ny+nz*nz);
+  id=vx.length;vx.push(x);vnx.push(il);vny.push(ny*il);vnz.push(nz*il);vMap.set(key,id);return id;};
+ const pos=[],nor=[];
+ const emit=(id,y,z,s)=>{pos.push(s*vx[id],y,z);nor.push(s*vnx[id],vny[id],vnz[id]);};
  // near the outline the skin turns over fast, so cells there are cut along lines of equal depth
  const LV=[0,-.0002,-.001,-.0028,-.006,-.0105,-9],cut=(P,l,s)=>{const O=[];for(let q=0;q<P.length;q++){const a=P[q],b=P[(q+1)%P.length],da=(a[2]-l)*s,db=(b[2]-l)*s;if(da>=0)O.push(a);if((da>=0)!==(db>=0)){const t=da/(da-db);O.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,l,l===0?0:1]);}}return O;};
- for(let j=0;j<2*n;j++)for(let i=0;i<2*n;i++){const c=[G[j*N+i],G[j*N+i+1],G[(j+1)*N+i+1],G[(j+1)*N+i]].map(v=>[v[0],v[1],v[2],1]),lo=Math.min(...c.map(v=>v[2])),hi=Math.max(...c.map(v=>v[2]));if(lo>=0)continue;
+ for(let j=0;j<2*n;j++)for(let i=0;i<2*n;i++){const k0=j*N+i,k1=k0+1,k2=k0+N+1,k3=k0+N;
+  const f0=Gf[k0],f1=Gf[k1],f2=Gf[k2],f3=Gf[k3],lo=Math.min(f0,f1,f2,f3);if(lo>=0)continue;
+  const hi=Math.max(f0,f1,f2,f3),c=[[Gz[k0],Gy[k0],f0,1],[Gz[k1],Gy[k1],f1,1],[Gz[k2],Gy[k2],f2,1],[Gz[k3],Gy[k3],f3,1]];
   for(let m=0;m<LV.length-1;m++){if(hi<=LV[m+1]||lo>=LV[m])continue;let P=c;if(hi>LV[m])P=cut(P,LV[m],-1);if(lo<LV[m+1])P=cut(P,LV[m+1],1);
-   for(let q=2;q<P.length;q++){put(P[0],-1);put(P[q-1],-1);put(P[q],-1);put(P[0],1);put(P[q],1);put(P[q-1],1);}}}
+   if(P.length<3)continue;
+   const ids=[];for(let q=0;q<P.length;q++)ids.push(evalV(P[q][0],P[q][1],P[q][3]));
+   for(let q=2;q<P.length;q++){const i0=ids[0],i1=ids[q-1],i2=ids[q],p0=P[0],p1=P[q-1],p2=P[q];
+    emit(i0,p0[1],p0[0],-1);emit(i1,p1[1],p1[0],-1);emit(i2,p2[1],p2[0],-1);
+    emit(i0,p0[1],p0[0],1);emit(i2,p2[1],p2[0],1);emit(i1,p1[1],p1[0],1);}}}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));return g;}
 export const LAY={
  // straight slim tubes, a shock standing up in front of the seat tube, one long rocker

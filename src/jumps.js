@@ -8,7 +8,7 @@ export function layJumps(E){for(const e of E){if(!e.trick||e.len<400)continue;co
    if(!cur||s-last>120||cur.j.length>=JT.per){if(cur&&cur.j.length<2)e.zones.pop();const from=e.zones.at(-1);if(from&&s-from.j.at(-1)<JT.rest){s+=st;continue;}cur={j:[]};e.zones.push(cur);}
    cur.j.push(s);last=s;s+=JT.gap;}
   e.zones=e.zones.filter(z=>z.j.length>=2);for(const z of e.zones){z.a=z.j[0]-34;z.b=z.j.at(-1)+L+22;}}}
-export const zoneAt=(e,s)=>e.zones?.find(z=>s>=z.a&&s<=z.b);
+export function zoneAt(e,s){const Z=e.zones;if(!Z)return undefined;for(let i=0;i<Z.length;i++){const z=Z[i];if(s>=z.a&&s<=z.b)return z;}return undefined;}
 // how wide the trail is here: it fans out to three lines inside a trick zone
 export function halfAt(e,s){if(!e.zones)return e.hw;let k=0;for(const z of e.zones)k=Math.max(k,sstep(z.a-JT.ease,z.a+4,s)*sstep(z.b+JT.ease,z.b-4,s));return e.hw+(JT.wide-e.hw)*k;}
 export const laneOf=lat=>lat<-1.05?0:lat>1.05?2:1;

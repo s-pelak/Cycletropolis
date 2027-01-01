@@ -28,7 +28,7 @@ const RNG={},range=()=>{for(const t in LIST){const A=LIST[t].map(k=>stat(k,G.DEF
 const R=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance',preserveDrawingBuffer:!!A_.test});R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.08;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFShadowMap;R.shadowMap.autoUpdate=false;$('.s-stage').append(R.domElement);
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(26,1,.05,60);scene.background=new THREE.Color('#05080a');
 const DARK=(()=>{const s=new THREE.Scene();s.background=new THREE.Color(.012,.016,.02);const bx=(w,h,d,x,y,z,k,c='#ffffff')=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(k)}));m.position.set(x,y,z);s.add(m);};
- bx(1.3,.1,13,-3.4,5.6,0,15,'#fff6e8');bx(.5,.1,13,.4,6.4,0,10,'#fff6e8');bx(1.1,.1,13,4.2,5.2,0,9,'#e4f1ff');bx(.1,1.1,6,-9,1.7,-5.5,3.2,'#ffe3c4');bx(.1,2.6,1.1,-7,2.2,6.5,7,'#dff0ff');bx(6,1.4,.1,0,2.4,10,2.6,'#dff0ff');bx(30,.1,30,0,-2.4,0,.035);return new THREE.PMREMGenerator(R).fromScene(s,.012).texture;})();let LAB=null,ENV=DARK;
+ bx(1.3,.1,13,-3.4,5.6,0,15,'#fff6e8');bx(.5,.1,13,.4,6.4,0,10,'#fff6e8');bx(1.1,.1,13,4.2,5.2,0,9,'#e4f1ff');bx(.1,1.1,6,-9,1.7,-5.5,3.2,'#ffe3c4');bx(.1,2.6,1.1,-7,2.2,6.5,7,'#dff0ff');bx(6,1.4,.1,0,2.4,10,2.6,'#dff0ff');bx(30,.1,30,0,-2.4,0,.035);const pm=new THREE.PMREMGenerator(R),t=pm.fromScene(s,.012).texture;pm.dispose();s.traverse(o=>{o.geometry?.dispose();o.material?.dispose();});return t;})();let LAB=null,ENV=DARK;
 const sun=new THREE.DirectionalLight('#fff4e4',.75);sun.position.set(-3,4,2);scene.add(sun);
 const spot=(x,y,z,i,c)=>{const l=new THREE.SpotLight(c,i,14,.3,.7,1.6);l.position.set(x,y,z);l.target.position.set(0,.4,0);scene.add(l,l.target);return l;};const key=spot(-3.2,5,1.6,70,'#fff1dc'),rim=spot(3.4,4.2,-1.8,60,'#cfe6ff');
 let back;
@@ -69,16 +69,16 @@ let slots=new Map(),pos=0,turn=-.42,spin=0,reveal=null,lit=0;
 const drop=s=>{scene.remove(s.g);s.bike?.free();if(s.cover){s.cover.userData.m.dispose();s.cover.userData.tm.map?.dispose();s.cover.userData.tm.dispose();}};
 function clear(){slots.forEach(drop);slots.clear();}
 function slot(i){const k=row_()[i];let s=slots.get(i);if(s)return s;const g=new THREE.Group();s={g,k,i};const sh=new THREE.Mesh(new THREE.PlaneGeometry(1.15,2.35),shM);sh.rotation.x=-Math.PI/2;sh.position.set(0,.003,.08);g.add(sh);if(A_.own(k))addBike(s);else{s.cover=covered(k);g.add(s.cover);sh.scale.set(1.5,1.12,1);}scene.add(g);slots.set(i,s);return s;}
-function addBike(s){const w=s.bike?.w||0;if(s.bike){s.g.remove(s.bike.g);s.bike.free();}s.bike=new Bike(look(s.k),{}).dress();s.bike.w=w;s.bike.pose();s.g.add(s.bike.g);}
+function addBike(s){const w=s.bike?.w||0;if(s.bike){s.g.remove(s.bike.g);s.bike.free();}s.bike=new Bike(look(s.k),{}).dress();s.bike.w=w;s.bike.pose();s.g.add(s.bike.g);if(!shop())shDirty=true;}
 /* ---- the build studio: every bike you own has a peg, and the one in the stand swaps places with the one you pick ---- */
-let room=null;const shed=new Map(),hooks=[];
+let room=null,shDirty=false,lastTurn=-99;const shed=new Map(),hooks=[],_to=V(0,0,0);
 function fillShed(){for(const k of MINE())if(!shed.has(k)){const g=new THREE.Group(),s={g,k};shed.set(k,s);s.fresh=1;}
  for(const k of shed.keys())if(k!==cur()&&!hooks.includes(k)){const i=[0,1,2,3,4].find(i=>!hooks[i]);if(i!==undefined)hooks[i]=k;}
- for(const s of shed.values())if(s.k===cur()||hooks.includes(s.k)){if(!s.bike)addBike(s);room.add(s.g);}else room.remove(s.g);}
+ for(const s of shed.values())if(s.k===cur()||hooks.includes(s.k)){if(!s.bike)addBike(s);room.add(s.g);}else room.remove(s.g);shDirty=true;}
 function toStand(k){const old=cur(),h=hooks.indexOf(k);S.type=G.FRAMES[k].t;S.at[S.type]=k;S.stand=k;if(k!==old){if(h>=0)hooks[h]=old;else hooks[0]=old;}fillShed();}
-function tickShed(dt){room.userData.tick(hubT);room.userData.light(lit);room.userData.stand.rotation.y=turn;for(const s of shed.values()){if(!s.bike||!s.g.parent)continue;const here=s.k===cur(),h=HOOKS[hooks.indexOf(s.k)],to=here?V(0,LIFT,0):V(WALL,h[1],h[0]),q=s.fresh?1:1-Math.exp(-dt*6),far=s.g.position.distanceTo(to);s.fresh=0;s.g.position.lerp(to,q);if(far>.4&&!here)s.g.position.x-=dt*1.2;const e=1-cl(s.g.position.x/WALL);s.g.rotation.y=turn*e*e;s.l=ez(s.l||0,(here?S.care?1.25:.95:.4)*lit,5,dt);s.bike.light(s.l);
+function tickShed(dt){room.userData.tick(hubT);room.userData.light(lit);room.userData.stand.rotation.y=turn;if(Math.abs(turn-lastTurn)>.001){lastTurn=turn;shDirty=true;}for(const s of shed.values()){if(!s.bike||!s.g.parent)continue;const here=s.k===cur(),h=HOOKS[hooks.indexOf(s.k)];if(here)_to.set(0,LIFT,0);else _to.set(WALL,h[1],h[0]);const q=s.fresh?1:1-Math.exp(-dt*6),far=s.g.position.distanceTo(_to);if(s.fresh||far>.002)shDirty=true;s.fresh=0;s.g.position.lerp(_to,q);if(far>.4&&!here)s.g.position.x-=dt*1.2;const e=1-cl(s.g.position.x/WALL);s.g.rotation.y=turn*e*e;s.l=ez(s.l||0,(here?S.care?1.25:.95:.4)*lit,5,dt);s.bike.light(s.l);
   if(!here){s.bike.wr.rotation.x=0;}
-  if(here&&spin>.02){s.bike.w-=spin/.342*dt;s.bike.pose();}}}
+  if(here&&spin>.02){s.bike.w-=spin/.342*dt;s.bike.pose();shDirty=true;}}}
 const slotNow=()=>shop()?slots.get(idx()):shed.get(cur());
 const rebuild=()=>{const s=slotNow();if(s?.bike){addBike(s);s.bike.light(s.l||1);}};
 /* ---- cameras: position and target around the parked bike ---- */
@@ -105,7 +105,7 @@ function tick(dt){if(arrive){arrive+=dt;house.aim(arrive);if(drawn)R.render(hous
  if(reveal)step(dt);
  if(wash){wash.t+=dt;const b=shed.get(wash.k)?.bike,u=cl(wash.t/1.1);if(b)for(const [m] of b.ms)if(m.dirtU)m.dirtU.value=wash.d*(1-u);if(u>=1)wash=null;}
  goal();const q=1-Math.exp(-dt*4.2);cp.lerp(A,q);ct.lerp(B,q);cam.position.copy(cp);cam.lookAt(ct);
- {const w=innerWidth,h=innerHeight;lift=ez(lift,S.part&&w<721?.24:0,5,dt);if(lift>.002)cam.setViewOffset(w,h,0,h*lift,w,h);else if(cam.view?.enabled)cam.clearViewOffset();}if(drawn)R.render(scene,cam);}
+ {const w=innerWidth,h=innerHeight;lift=ez(lift,S.part&&w<721?.24:0,5,dt);if(lift>.002)cam.setViewOffset(w,h,0,h*lift,w,h);else if(cam.view?.enabled)cam.clearViewOffset();}if(drawn){if(!shop()&&shDirty){R.shadowMap.needsUpdate=true;shDirty=false;}R.render(scene,cam);}}
 /* ---- pulling the sheet ---- */
 function buy(){const k=cur(),p=G.priceOf(k);if(!shop()||A_.own(k)||A_.purse.spareChange<p||reveal)return;S.view='bike';const s=slot(idx()),kd=kindOf(k),c=new Cloth(kd);c.p.set(rest(kd).p);c.q.set(c.p);const g=rest(kd).geo.clone();s.cover.userData.s.geometry=g;s.cover.userData.s.frustumCulled=false;const from=A_.purse.spareChange;A_.purse.spareChange-=p;A_.purse.bikes.push(k);A_.bank();addBike(s);s.bike.light(.05);s.pulled=true;reveal={t:0,acc:0,c,g,s,hush:G.FRAMES[k].b==='bat'?1.15:0,from,to:A_.purse.spareChange};turn=-.36;s.g.rotation.y=turn;snd.play('spare-change');if(reveal.hush)snd.hush(2.1);root.classList.add('reveal');ui();}
 function step(dt){const r=reveal;r.t+=dt;shownChange=r.from+(r.to-r.from)*cl(r.t/.7);$('.s-coins b').textContent=fmt(shownChange);const go=.55+r.hush;if(r.t>go){if(!r.g_){r.g_=1;r.c.grab();snd.whoosh();}r.acc+=Math.min(dt,.05);while(r.acc>1/60){r.acc-=1/60;r.c.pull();}r.c.write(r.g);const u=cl((r.t-go-.95)/.5),m=r.s.cover.userData.m;m.transparent=true;m.opacity=1-u;m.depthWrite=u<.5;
@@ -163,7 +163,8 @@ function caseUi(){$('.s-title').textContent='Trophy case';root.dataset.view='tun
  $('.s-paint').innerHTML='<div class="s-strip"><p class="s-free">An empty stand is a medal you have not won yet.</p></div>';$('.s-wheels').innerHTML=$('.s-views').innerHTML=$('.s-rail').innerHTML='';$('.s-act').innerHTML='<button class="tx s-done" data-do="done">Done</button>';$('.s-prev').disabled=$('.s-next').disabled=true;}
 const openCase=()=>{if(reveal||shop())return;dropTry();S.part=null;S.care=false;S.cs=true;S.view='bike';spin=0;ui();};
 // coming home: the house from the drive, then in through the garage door
-const inside=()=>{arrive=0;goal();cp.copy(A).multiplyScalar(1.12);ct.copy(B);lit=0;ui();},homeShot=()=>{house??=houseScene(LAB,A_.pr<1.2);house.slot.clear();const b=new Bike(look(cur()),{}).dress();b.light(.9);house.slot.add(b.g);arrive=.001;ui();};
+let houseBike=null;
+const inside=()=>{arrive=0;if(houseBike){houseBike.free();houseBike=null;house?.slot.clear();}goal();cp.copy(A).multiplyScalar(1.12);ct.copy(B);lit=0;shDirty=true;ui();},homeShot=()=>{house??=houseScene(LAB,A_.pr<1.2);if(houseBike){houseBike.free();houseBike=null;}house.slot.clear();const b=new Bike(look(cur()),{}).dress();b.light(.9);houseBike=b;house.slot.add(b.g);arrive=.001;ui();};
 /* ---- maintenance ---- */
 const dist=km=>`${fmt(MI?km/1.609:km)} ${MI?'miles':'km'}`;
 function careUi(){const k=cur(),F=G.FRAMES[k],w=A_.worn(k),l=loss(w),b=tuned(k,P0.wh[S.type],P0.fit?.[k]),W=200*l.eff+l.roll*(P0.kg+b.kg)*9.81*F1*KMH/3.6,due=needs(w),price=due.reduce((a,q)=>a+JOBS[q].p,0);
@@ -207,13 +208,13 @@ st.addEventListener('pointerdown',e=>{from=[e.clientX,e.clientY];drag=e.clientX;
 let sw=0;function size(){const w=innerWidth,h=innerHeight,d=A_.test||Math.min(devicePixelRatio||1,A_.pr);if(sw===w+h*1e4+d)return;sw=w+h*1e4+d;R.setPixelRatio(d);R.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();}
 // walking into a room
 function enter(r,k){S.room=r;if(r==='shop')for(const t in S.at)if(G.FRAMES[S.at[t]].egg)S.at[t]=inShop(t);S.care=S.cs=false;S.part=S.tr=S.tryW=null;S.view='bike';spin=0;turn=-.42;lit=0;clear();if(r==='garage'){LAB??=studioEnv(R);ENV=LAB;if(!room){room=garageRoom(LAB);scene.add(room);}room.userData.trophies(TROPHIES());S.type=G.FRAMES[k].t;S.at[S.type]=k;for(const s of shed.values()){if(s.bike)addBike(s);s.fresh=1;}const old=S.stand,h=hooks.indexOf(k);if(old&&old!==k){if(h>=0)hooks[h]=old;else hooks[0]=old;}else if(h>=0)hooks[h]=undefined;S.stand=k;fillShed();for(const s of shed.values())s.fresh=1;}else ENV=DARK;
- if(room)room.visible=r==='garage';for(const o of studio)o.visible=r==='shop';scene.background.set(r==='shop'?'#05080a':'#0b0c0e');R.shadowMap.autoUpdate=r==='garage';pos=idx();}
-function close(){if(!api.open||reveal)return;S.tr=S.tryW=S.part=null;api.open=false;spin=0;root.classList.remove('ready','on','modal');api.live=false;clear();A_.closed();}
+ if(room)room.visible=r==='garage';for(const o of studio)o.visible=r==='shop';scene.background.set(r==='shop'?'#05080a':'#0b0c0e');R.shadowMap.autoUpdate=false;if(r==='garage'){shDirty=true;lastTurn=-99;}pos=idx();}
+function close(){if(!api.open||reveal)return;S.tr=S.tryW=S.part=null;api.open=false;spin=0;root.classList.remove('ready','on','modal');api.live=false;if(houseBike){houseBike.free();houseBike=null;house?.slot.clear();}clear();A_.closed();}
 // if frames come slowly, draw fewer pixels
 let ft=0,fn=0,q=1;function pace(dt){ft+=dt;if(++fn<45)return;const f=fn/ft;ft=fn=0;if(f<40&&q>.55){q-=.15;R.setPixelRatio(Math.min(devicePixelRatio||1,A_.pr)*q);R.setSize(innerWidth,innerHeight);}}
 const api={open:false,root,S,openCase,inside,openPart,openCare,work,pick,buyPart,done,toGarage,nav,go,setType,paint,buy,ride,prime,view:v=>{S.view=v;ui();},spin:doSpin,close,get busy(){return!!reveal;},
  show(r='shop'){if(api.open)return;api.open=true;unit();range();shownChange=A_.purse.spareChange;S.type=G.FRAMES[P0.bike].t;for(const t in G.TYPES)S.at[t]=S.mine[t]=first(t);enter(r,P0.bike);root.classList.add('on','modal');if(r==='garage')homeShot();else arrive=0;ui();
-  setTimeout(()=>{rest('drop');rest('flat');size();goal();cp.copy(A).multiplyScalar(1.25);ct.copy(B);tick(.016);root.classList.add('ready');$('.s-act .s-go:not([disabled])')?.focus({preventScroll:true});api.live=true;},40);},
+  setTimeout(()=>{if(r==='shop')rest(kindOf(cur()));size();goal();cp.copy(A).multiplyScalar(1.25);ct.copy(B);tick(.016);root.classList.add('ready');$('.s-act .s-go:not([disabled])')?.focus({preventScroll:true});api.live=true;},40);},
  tick(dt){if(!api.live)return;size();if(!A_.test)pace(dt);tick(Math.min(.05,dt));},
  // for the tests: let time pass without drawing it
  run(sec,h=.05){drawn=false;for(let t=0;t<sec;t+=h)tick(h);drawn=true;tick(.0001);}};

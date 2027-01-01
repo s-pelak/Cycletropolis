@@ -24,8 +24,11 @@ export const len=f=>f.reduce((a,s)=>a+s[0],0);
 // where you are at t seconds
 export function at(f,t){let u=t;for(let i=0;i<f.length;i++){const [d,a,b,o]=f[i];if(u<d)return{i,n:f.length,a:b===undefined?a:lerp(a,b,u/d),left:d-u,d,o:o||{},next:f[i+1],start:t-u};u-=d;}return null;}
 // Weighted power over the whole thing, and from it a load number: an hour at FTP is 100
-export function stats(f){const w=[];for(const [d,a,b=a] of f)for(let i=0;i<d;i++)w.push(lerp(a,b,i/d));let s=0,q=0,n=0,mx=0;for(let i=0;i<w.length;i++){s+=w[i];if(i>=30)s-=w[i-30];if(i>=29){q+=(s/30)**4;n++;}}const np=n?(q/n)**.25:w.reduce((a,b)=>a+b,0)/w.length;
- for(const [,a,b=a,o] of f)if(!o?.k)mx=Math.max(mx,a,b);return{t:w.length,int:np,load:Math.round(np*np*w.length/36),max:mx,sprint:f.some(s=>s[3]?.k==='max'),avg:w.reduce((a,b)=>a+b,0)/w.length};}
+const _ring=new Float64Array(30);
+export function stats(f){let s=0,q=0,n=0,tot=0,sum=0,mx=0,sp=false;
+ for(let si=0;si<f.length;si++){const r=f[si],d=r[0],a=r[1],b=r[2]===undefined?a:r[2],o=r[3];if(o?.k==='max')sp=true;else if(!o?.k){if(a>mx)mx=a;if(b>mx)mx=b;}
+  const step=(b-a)/d;for(let i=0;i<d;i++){const v=a+step*i,idx=tot%30;if(tot>=30)s-=_ring[idx];_ring[idx]=v;s+=v;sum+=v;tot++;if(tot>=30){const m=s/30;q+=m*m*m*m;n++;}}}
+ const avg=tot?sum/tot:0,np=n?(q/n)**.25:avg;return{t:tot,int:np,load:Math.round(np*np*tot/36),max:mx,sprint:sp,avg};}
 
 export const KINDS=[['easy','Recovery'],['endure','Endurance'],['tempo','Tempo'],['sweet','Sweet spot'],['thresh','Threshold'],['ou','Over-unders'],['vo2','VO2 max'],['sprint','Sprints'],['climb','Climbing'],['cad','Cadence'],['short','Short on time']];
 // What each kind does for you, for the library page
@@ -99,11 +102,12 @@ export const LIB=[
  W('oven','short','While the Oven Heats','5m 45-78, 12m 88-94, 3m 60-40','One block. Then dinner.'),
  W('tabs','short','Too Many Tabs','6m 45-78, 8x(20s 140, 10s 50), 4m 50, 8x(20s 140, 10s 50), 4m 55-40','Twenty on, ten off, and nothing will close.'),
  W('excuse','short','No Excuse','4m 45-75, 3m 90, 1m 55, 2m 100, 1m 55, 1m 112, 1m 50, 1m 118, 4m 58-40','Eighteen minutes. You had eighteen minutes.')];
-const ready=w=>{const t=parse(w.src),b=flat(t);return{...w,t,b,st:stats(b)};};
+// lazy per-workout parsing & stats so module load does zero work until Pain Cave is opened
+const ready=(w,eager=false)=>{let t=eager?parse(w.src):null,b=eager?flat(t):null,st=null;return{...w,get t(){return t??=parse(w.src);},get b(){return b??=flat(this.t);},get st(){return st??=stats(this.b);}};};
 export const NONE={id:'none',name:'No workout',blurb:'The hills set the resistance.'};
-export const LIBRARY=LIB.map(ready),FIND=new Map(LIBRARY.map(w=>[w.id,w]));
+export const LIBRARY=LIB.map(w=>ready(w,false)),FIND=new Map(LIBRARY.map(w=>[w.id,w]));
 // a rider's own workout as saved: {id,name,src}. Returns null for one that can not be read, so a damaged save never breaks the page
-export function own(o){try{return ready({id:String(o.id),k:'own',name:String(o.name||'My workout').slice(0,LIM.name),src:o.src,blurb:'',own:1});}catch{return null;}}
+export function own(o){try{return ready({id:String(o.id),k:'own',name:String(o.name||'My workout').slice(0,LIM.name),src:o.src,blurb:'',own:1},true);}catch{return null;}}
 
 /* ---- the editor: every change returns a new list, so undo is a stack of old ones ---- */
 const cp=t=>t.map(s=>s.r?{...s,r:s.r.map(r=>({...r}))}:{...s}),snap=(v,s)=>Math.round(v/s)*s;

@@ -15,33 +15,52 @@ const PATF={hoop:(x,y)=>y>.25&&y<.345,sash:(x,y)=>Math.abs(y-.24+x*1.1)<.05,peak
 const HEM=.045,TOP=.5; // where the jersey starts and ends, measured up the spine from the hips
 const TOR={w:[[-.135,.004],[-.13,.034],[-.116,.07],[-.085,.115],[-.03,.158],[.04,.16],[.13,.139],[.2,.142],[.29,.164],[.38,.182],[.435,.178],[.47,.142],[.497,.088],[.52,.06],[.56,.0525],[.64,.05]],f:[[-.135,.004],[-.13,.026],[-.112,.052],[-.06,.082],[0,.094],[.1,.098],[.2,.102],[.3,.11],[.38,.104],[.45,.078],[.5,.058],[.53,.052],[.64,.05]],b:[[-.135,.004],[-.13,.034],[-.112,.074],[-.07,.108],[-.01,.124],[.06,.108],[.15,.086],[.25,.09],[.35,.1],[.42,.092],[.47,.076],[.51,.058],[.55,.05],[.64,.05]],e:[[-.1,2],[.15,2.25],[.38,2.35],[.47,2.1],[.53,2]]};
 // jersey drawn as a picture, worked out per pixel from where that pixel sits on the body
-const TX=new Map();
+const TX=new Map(),JW=512,JH_ALL=250,JH=240;
+const JCOS=new Float32Array(JW),JSIN=new Float32Array(JW);
+for(let i=0;i<JW;i++){const a=i/JW*6.28319;JCOS[i]=Math.cos(a);JSIN[i]=Math.sin(a);}
 // a knitted sweater, stitch by stitch: ribbed hem and collar, bands of hearts, diamonds and wheels
 const MOT={heart:['.XX.XX.','XXXXXXX','XXXXXXX','.XXXXX.','..XXX..','...X...'],dia:['...X...','..X.X..','.X...X.','..X.X..','...X...'],wheel:['..XXX..','.X.X.X.','X..X..X','XXX.XXX','X..X..X','.X.X.X.','..XXX..'],tick:['X.X.X.X.']};
-function knit(L,x,W,JH){const nc=128,nr=62,A=K.C(L.jersey),B=K.C(L.accent),T=K.C(L.trim2||L.accent),cw=W/nc,rh=JH/nr,band=[[52,'tick',T,8],[44,'heart',B,8],[41,'tick',T,8],[32,'wheel',B,8],[29,'tick',T,8]];
- for(let r=0;r<nr;r++)for(let c=0;c<nc;c++){let q=A,rib=r<4||r>nr-4;if(L.wear.plain!==1)for(const [r0,k,col,w] of band){const m=MOT[k],i=r0+m.length-1-r;if(i>=0&&i<m.length&&m[i][c%w]==='X')q=col;}if(rib)q=c%2?T:T.clone().multiplyScalar(.8);const X=c*cw,Y=r*rh;x.fillStyle=q.clone().multiplyScalar(.72).getStyle();x.fillRect(X,Y,cw+1,rh+1);x.strokeStyle=q.getStyle();x.lineWidth=cw*.42;x.lineCap='round';x.beginPath();x.moveTo(X+cw*.2,Y+rh);x.lineTo(X+cw*.48,Y+rh*.15);x.moveTo(X+cw*.8,Y+rh);x.lineTo(X+cw*.54,Y+rh*.15);x.stroke();}
- x.fillStyle='#fff';x.fillRect(0,JH,W,40);}
+function knit(L,x,W,H){const nc=128,nr=62,cw=W/nc,rh=H/nr,cA=K.C(L.jersey),cB=K.C(L.accent),cT=K.C(L.trim2||L.accent),cTd=cT.clone().multiplyScalar(.8);
+ const pal=[cA,cB,cT,cTd],bg=pal.map(c=>c.clone().multiplyScalar(.72).getStyle()),st=pal.map(c=>c.getStyle()),band=[[52,'tick',2,8],[44,'heart',1,8],[41,'tick',2,8],[32,'wheel',1,8],[29,'tick',2,8]];
+ x.fillStyle=bg[0];x.fillRect(0,0,W,H);const idx=new Uint8Array(nr*nc);
+ for(let r=0;r<nr;r++)for(let c=0;c<nc;c++){let q=0;const rib=r<4||r>nr-4;if(L.wear.plain!==1)for(const [r0,k,ci,w] of band){const m=MOT[k],i=r0+m.length-1-r;if(i>=0&&i<m.length&&m[i][c%w]==='X')q=ci;}if(rib)q=c%2?2:3;idx[r*nc+c]=q;if(q){x.fillStyle=bg[q];x.fillRect(c*cw,r*rh,cw+1,rh+1);}}
+ x.lineWidth=cw*.42;x.lineCap='round';
+ for(let ci=0;ci<4;ci++){x.strokeStyle=st[ci];x.beginPath();for(let r=0;r<nr;r++)for(let c=0;c<nc;c++)if(idx[r*nc+c]===ci){const X=c*cw,Y=r*rh;x.moveTo(X+cw*.2,Y+rh);x.lineTo(X+cw*.48,Y+rh*.15);x.moveTo(X+cw*.8,Y+rh);x.lineTo(X+cw*.54,Y+rh*.15);}x.stroke();}
+ x.fillStyle='#fff';x.fillRect(0,H,W,JH_ALL-H);}
 const hemOf=L=>L.wear?(L.wear.sit?-.05:.035):HEM;
-function jersey(L){const k=[L.jersey,L.accent,L.pattern,L.wear&&JSON.stringify(L.wear),L.trim2].join();if(TX.has(k))return TX.get(k);const HEM=hemOf(L),cas=L.wear;const W=768,H=400,JH=384,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),kn=cas?.top==='knit',im=x.createImageData(W,H),d=im.data,rgb=h=>{const q=parseInt(h.slice(1),16);return[q>>16,q>>8&255,q&255];},A=rgb(L.jersey),B=rgb(L.accent),P=PATF[L.pattern];
- for(let j=0;j<H;j++){const t=j/(JH-1),s=HEM+(TOP-HEM)*t,w=curve(TOR.w,s),f=curve(TOR.f,s),b=curve(TOR.b,s),y=.03+t*.47;for(let i=0;i<W;i++){const o=(j*W+i)*4;if(j>=JH){d[o]=d[o+1]=d[o+2]=d[o+3]=255;continue;}const a=i/W*6.28319,X=Math.cos(a)*w,sn=Math.sin(a),Z=sn>0?sn*f:sn*b;let q=P?.(X,y,Z)?B:A,m=1;
-  if(t>.955||t<.022)q=cas?A:B;const back=sn<0,ax=Math.abs(X);if(cas){if(cas.top==='open'&&!back&&ax<.03+.035*t)q=B;if(t>.955||t<.02)m=.84;}else if(!back&&Math.abs(X)<.0035)m=.72;else if(!back&&Math.abs(X)<.006)m=1.06; // zip
-  if(!cas&&back&&t<.36){if(Math.abs(t-.355)<.007&&ax<.115)m=.7;if((Math.abs(ax-.038)<.0022||Math.abs(ax-.115)<.0022)&&t>.03)m=.74;} // three pockets
-  if(Math.abs(sn)<.035&&t<.8)m*=.86;d[o]=q[0]*m;d[o+1]=q[1]*m;d[o+2]=q[2]*m;d[o+3]=255;}}
- if(kn)knit(L,x,W,JH);else x.putImageData(im,0,0);const T=new THREE.CanvasTexture(c);T.colorSpace=THREE.SRGBColorSpace;T.anisotropy=8;T.wrapS=THREE.RepeatWrapping;T.flipY=false;
+function jersey(L){const k=[L.jersey,L.accent,L.pattern,L.wear&&JSON.stringify(L.wear),L.trim2].join();if(TX.has(k))return TX.get(k);const H0=hemOf(L),cas=L.wear,W=JW,H=JH_ALL,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),kn=cas?.top==='knit';
+ if(kn)knit(L,x,W,JH);else{const im=x.createImageData(W,H),d=im.data,qA=parseInt(L.jersey.slice(1),16),qB=parseInt(L.accent.slice(1),16),Ar=qA>>16,Ag=qA>>8&255,Ab=qA&255,Br=qB>>16,Bg=qB>>8&255,Bb=qB&255,P=PATF[L.pattern],open=cas?.top==='open';
+  for(let j=0;j<JH;j++){const t=j/(JH-1),s=H0+(TOP-H0)*t,w=curve(TOR.w,s),f=curve(TOR.f,s),b=curve(TOR.b,s),y=.03+t*.47,edge=t>.955||t<.022,casEdge=cas&&(t>.955||t<.02),openLim=.03+.035*t,pockRow=!cas&&t<.36,pockTop=pockRow&&Math.abs(t-.355)<.007,pockSide=pockRow&&t>.03,sideOk=t<.8;let o=j*W*4;
+   for(let i=0;i<W;i++,o+=4){const cs=JCOS[i],sn=JSIN[i],X=cs*w,back=sn<0,ax=X<0?-X:X;let useB=P?P(X,y,sn>0?sn*f:sn*b):false,m=1;
+    if(edge)useB=!cas;if(cas){if(open&&!back&&ax<openLim)useB=true;if(casEdge)m=.84;}else if(!back&&ax<.0035)m=.72;else if(!back&&ax<.006)m=1.06;
+    if(back&&pockRow){if(pockTop&&ax<.115)m=.7;if(pockSide&&(Math.abs(ax-.038)<.0022||Math.abs(ax-.115)<.0022))m=.74;}
+    if((sn<0?-sn:sn)<.035&&sideOk)m*=.86;d[o]=(useB?Br:Ar)*m;d[o+1]=(useB?Bg:Ag)*m;d[o+2]=(useB?Bb:Ab)*m;d[o+3]=255;}}
+  d.fill(255,JH*W*4);x.putImageData(im,0,0);}
+ const T=new THREE.CanvasTexture(c);T.colorSpace=THREE.SRGBColorSpace;T.anisotropy=4;T.wrapS=THREE.RepeatWrapping;T.flipY=false;
  const m=mat({map:T,roughness:1}),g=m.onBeforeCompile;m.onBeforeCompile=s=>{g(s);s.vertexShader='attribute float ro;varying float vRo;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvRo=ro;');s.fragmentShader='varying float vRo;\n'+s.fragmentShader.replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\nif(dot(vViewPosition,vViewPosition)<.1)discard;').replace('#include <roughnessmap_fragment>','float roughnessFactor=vRo;');};m.customProgramCacheKey=()=>'body';TX.set(k,m);return m;}
 export const bodyMat=jersey;
-const WHITE=[.5,(392)/400];
+const WHITE=[.5,(392)/400],SIDES=[1,-1],LR=['L','R'];
+const rotRoll=(v,s,k)=>{const vx=v.x,vy=v.y;v.x=vx*k-vy*s*.55;v.y=vy+vx*s;};
 // places every joint. p: hip point, pelvis and chest angles, hands, feet, how far the elbows point out. Everything in bike space
-export function joints(p,J={}){const c=(k)=>J[k]??=V(0,0,0);const dir=(a,s,o,f)=>o.copy(f).add(V(0,Math.cos(a)*s,Math.sin(a)*s));
- const H=c('H').copy(p.hip),M=dir(p.tp,SP[0],c('M'),H),N=dir(p.tc,SP[1],c('N'),M);J.tp=p.tp;J.tc=p.tc;c('hd').copy(N).add(V(0,p.hy??.118,p.hz??.05));J.hr=p.hr??.1;J.hyaw=p.hyaw||0;J.roll=p.roll||0;
- if(J.roll){const s=Math.sin(J.roll),k=Math.cos(J.roll);for(const v of[H,M,N,J.hd])v.set(v.x*k-v.y*s*.55,v.y+(v.x*s),v.z);}
- for(const s of[1,-1]){const n=s>0?'L':'R',sh=c('S'+n).set(s*SHX,Math.cos(p.tc)*.2+Math.sin(p.tc)*.012+(p.shy||0),Math.sin(p.tc)*.2-Math.cos(p.tc)*.012).add(M),h=c('W'+n).set(s*p.hand[0],p.hand[1],p.hand[2]);ik(sh,h,ARM[0],ARM[1],t3.set(s*p.el,-1,-.3),c('E'+n));
-  const an=c('A'+n).copy(s>0?p.footL:p.footR),hj=c('T'+n).set(s*.088,-.005,0).add(H);ik(hj,an,LEG[0],LEG[1],t3.set(s*(p.kn??.05),.35,1),c('K'+n));}return J;}
+export function joints(p,J={}){
+ const H=(J.H??=V(0,0,0)).copy(p.hip),cp=Math.cos(p.tp),sp=Math.sin(p.tp),cc=Math.cos(p.tc),sc=Math.sin(p.tc);
+ const M=(J.M??=V(0,0,0)).set(H.x,H.y+cp*SP[0],H.z+sp*SP[0]),N=(J.N??=V(0,0,0)).set(M.x,M.y+cc*SP[1],M.z+sc*SP[1]);
+ const hd=(J.hd??=V(0,0,0)).set(N.x,N.y+(p.hy??.118),N.z+(p.hz??.05));
+ J.tp=p.tp;J.tc=p.tc;J.hr=p.hr??.1;J.hyaw=p.hyaw||0;J.roll=p.roll||0;
+ if(J.roll){const s=Math.sin(J.roll),k=Math.cos(J.roll);rotRoll(H,s,k);rotRoll(M,s,k);rotRoll(N,s,k);rotRoll(hd,s,k);}
+ const sy=cc*.2+sc*.012+(p.shy||0),sz=sc*.2-cc*.012,kn=p.kn??.05;
+ for(let i=0;i<2;i++){const s=SIDES[i],n=LR[i],sh=(J['S'+n]??=V(0,0,0)).set(M.x+s*SHX,M.y+sy,M.z+sz),hp=s>0?p.hand:(p.handR||p.hand),el=s>0?p.el:(p.elR??p.el),h=(J['W'+n]??=V(0,0,0)).set(s*hp[0],hp[1],hp[2]);
+  ik(sh,h,ARM[0],ARM[1],t3.set(s*el,-1,-.3),J['E'+n]??=V(0,0,0));
+  const an=(J['A'+n]??=V(0,0,0)).copy(s>0?p.footL:p.footR),hj=(J['T'+n]??=V(0,0,0)).set(H.x+s*.088,H.y-.005,H.z);
+  ik(hj,an,LEG[0],LEG[1],t3.set(s*kn,.35,1),J['K'+n]??=V(0,0,0));}return J;}
 const t3=V(0,0,0);
 const q0=new THREE.Quaternion(),e0=new THREE.Euler();
-export function setBones(B,J,p){const rx=(b,a,at,yaw=0)=>{b.position.copy(at);b.quaternion.setFromEuler(e0.set(a,yaw,J.roll,'YXZ'));},aim=(b,a,c)=>{b.position.copy(a);b.quaternion.setFromUnitVectors(DN,t1.copy(c).sub(a).normalize());};
- rx(B.pel,J.tp,J.H);rx(B.che,J.tc,J.M);rx(B.hed,J.hr,J.hd,J.hyaw);for(const n of['L','R']){const s=n==='L'?1:-1;aim(B['th'+n],J['T'+n],J['K'+n]);aim(B['sh'+n],J['K'+n],J['A'+n]);aim(B['ua'+n],J['S'+n],J['E'+n]);aim(B['fa'+n],J['E'+n],J['W'+n]);
-  B['ft'+n].position.copy(J['A'+n]);B['ft'+n].quaternion.setFromEuler(e0.set(n==='L'?p.tipL:p.tipR,0,0));B['ha'+n].position.copy(J['W'+n]);B['ha'+n].quaternion.setFromEuler(e0.set(p.hp??.12,s*(p.hyw??-.1),s*(p.hroll??-.25),'YXZ'));if(p.loose)B['ha'+n].quaternion.copy(B['fa'+n].quaternion).multiply(q0.setFromEuler(e0.set(Math.PI/2,0,-s*1.3,'XYZ')));}}
+const rx=(b,a,at,roll,yaw=0)=>{b.position.copy(at);b.quaternion.setFromEuler(e0.set(a,yaw,roll,'YXZ'));};
+const aim=(b,a,c)=>{b.position.copy(a);b.quaternion.setFromUnitVectors(DN,t1.copy(c).sub(a).normalize());};
+export function setBones(B,J,p){const rl=J.roll;
+ rx(B.pel,J.tp,J.H,rl);rx(B.che,J.tc,J.M,rl);rx(B.hed,J.hr,J.hd,rl,J.hyaw);
+ for(let i=0;i<2;i++){const n=LR[i],s=SIDES[i];aim(B['th'+n],J['T'+n],J['K'+n]);aim(B['sh'+n],J['K'+n],J['A'+n]);aim(B['ua'+n],J['S'+n],J['E'+n]);aim(B['fa'+n],J['E'+n],J['W'+n]);
+  B['ft'+n].position.copy(J['A'+n]);B['ft'+n].quaternion.setFromEuler(e0.set(i?p.tipR:p.tipL,0,0));B['ha'+n].position.copy(J['W'+n]);B['ha'+n].quaternion.setFromEuler(e0.set(p.hp??.12,s*(p.hyw??-.1),s*(p.hroll??-.25),'YXZ'));if(p.loose)B['ha'+n].quaternion.copy(B['fa'+n].quaternion).multiply(q0.setFromEuler(e0.set(Math.PI/2,0,-s*1.3,'XYZ')));}}
 // standing, for people on foot
 const STAND=()=>({hip:V(0,.872,0),tp:.02,tc:.03,hz:.022,hr:0,hand:[.3,.78,.05],el:.3,footL:V(.1,.08,-.01),footR:V(-.1,.08,-.01),tipL:0,tipR:0,loose:1});
 const BIND=st=>{if(st)return STAND();const f=V(.1,.4,.06);return{hip:V(0,.97,-.235),tp:.7,tc:1.05,hand:[.207,.957,.575],el:.7,footL:f.clone(),footR:f.clone().setX(-.1),tipL:.2,tipR:.2};};

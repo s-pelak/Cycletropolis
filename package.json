@@ -1,17 +1,20 @@
 {
   "name": "grand-cyclissimo",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "An original 3D indoor-trainer riding game that runs in one HTML file",
   "private": true,
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
     "test": "npm run test:fast && node test/race.mjs 3",
-    "test:fast": "node test/cave.mjs && node test/purse.mjs && node test/save.mjs && node test/online.mjs && node test/pads.mjs && node test/bikes.mjs && node test/physics.mjs && node test/tricks.mjs",
+    "test:fast": "node test/cave.mjs && node test/purse.mjs && node test/save.mjs && node test/save-persistence.mjs && node test/online.mjs && node test/equipment.mjs && node test/pads.mjs && node test/bikes.mjs && node test/physics.mjs && node test/tricks.mjs",
     "test:smoke": "node test/menu.mjs",
+    "test:browser": "node test/controller-ride.mjs && node test/first-bike.mjs",
     "check:syntax": "node tools/check-syntax.mjs",
-    "lint": "eslint build.mjs eslint.config.js src test tools",
-    "check:types": "tsc --noEmit --allowJs --checkJs --strict --target es2022 src/util.js"
+    "lint": "eslint . --max-warnings 0",
+    "check:types": "tsc --noEmit --allowJs --checkJs --strict --target es2022 src/util.js",
+    "package": "npm run build && node tools/package.mjs",
+    "check": "npm run check:syntax && npm run lint && npm run check:types && npm test && npm run package"
   },
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "^6.0.2",
@@ -22,7 +25,9 @@
     "three": "^0.188.0"
   },
   "devDependencies": {
-    "eslint": "10.16.0",
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
     "typescript": "5.9.3"
   }
 }
