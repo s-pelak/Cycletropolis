@@ -41,7 +41,7 @@ const moved=(o,old,now)=>{if(o[old]===undefined)return o;const{[old]:v,...r}=o;r
 const FIX={
  purse(p){if(!isO(p))return p;p=moved(moved(moved(moved(p,'c','spareChange'),'b','bikes'),'w','wheels'),'p','parts');p=field(p,'bikes',a=>list(a,bike));p=field(p,'wheels',a=>list(a,wheel));
   return field(p,'parts',a=>list(a,x=>typeof x==='string'&&x.startsWith('tires:')?'tires:'+tire(x.slice(6)):x));},
- settings(s){if(!isO(s))return s;s=field(s,'bike',bike);s=field(s,'mine',o=>values(o,bike));s=field(s,'wh',o=>values(o,wheel));s=field(s,'pt',keys);
+ settings(s){if(!isO(s))return s;s=field(s,'bike',bike);s=field(s,'mine',o=>values(o,bike));s=field(s,'wh',o=>values(keys(o),wheel));s=field(s,'pt',keys);
   s=field(s,'fit',o=>values(keys(o),f=>isO(f)&&isO(f.tires)?{...f,tires:field(f.tires,'k',tire)}:f));
   return field(s,'look',l=>isO(l)?field(field(l,'fid',bike),'wid',wheel):l);},
  wear:keys,

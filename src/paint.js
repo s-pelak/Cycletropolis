@@ -74,6 +74,37 @@ export function paintMat(P){const f=FIN[P.f||'gloss'],m=new THREE.MeshPhysicalMa
  m.customProgramCacheKey=()=>'bikepaint';return m;}
 // parts carry their own metal and roughness per vertex
 export function partsMat(){const m=new THREE.MeshStandardMaterial({vertexColors:true,metalness:1,roughness:1,envMapIntensity:1.2});m.userData.dirt=0;m.onBeforeCompile=function(x){x.uniforms.pDirt=this.dirtU??={value:this.userData.dirt||0};x.vertexShader='attribute vec2 mr;varying vec2 vMr;varying vec3 vOp;\n'+x.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvMr=mr;vOp=position;\n#ifdef USE_INSTANCING\nvOp=(instanceMatrix*vec4(position,1.)).xyz;\n#endif');x.fragmentShader='varying vec2 vMr;varying vec3 vOp;uniform float pDirt;\n'+NOISE+MUD+x.fragmentShader.replace('#include <lights_physical_pars_fragment>','#include <lights_physical_pars_fragment>\n'+MUDLIT).replace('#include <metalnessmap_fragment>','float metalnessFactor=vMr.x;').replace('#include <roughnessmap_fragment>','float roughnessFactor=vMr.y;').replace('#include <opaque_fragment>','{float mu=mudAt(vOp,pDirt);outgoingLight=mix(outgoingLight,mudLit(irradiance,normal)*(.8+.5*pn(vOp*90.)),mu*.85);}\n#include <opaque_fragment>');};m.customProgramCacheKey=()=>'bikeparts';return m;}
+// The shared parts batch encodes the pitch radius after a finish code.
+// Evaluate the cut edge per fragment: interpolating a silver vertex color
+// across the long triangles of the spider turns the entire web grey.
+export function transmissionFinish(m){
+ const compile=m.onBeforeCompile;
+ m.customProgramCacheKey=()=>'bike-transmission';
+ m.onBeforeCompile=function(x){
+  compile.call(this,x);
+  x.fragmentShader=x.fragmentShader.replace('#include <lights_physical_fragment>',`
+   if(vMr.x>1.5){
+    float radius=length(vOp.yz);
+    float pitch=fract(vMr.x);
+    float cut=smoothstep(-.0021,-.00165,radius-pitch);
+    metalnessFactor=.97;
+    if(vMr.x>2.5){
+     // Thin oxide on polished metal: the hue shifts with viewing angle.
+     float facing=abs(dot(normal,normalize(vViewPosition)));
+     float film=7.4*sqrt(.45+.55*facing*facing)+pitch*9.+vOp.x*10.;
+     vec3 tint=.32+.22*cos(film*vec3(4.4,5.1,6.1));
+     float lip=smoothstep(-.005,-.003,radius-pitch);
+     diffuseColor.rgb*=mix(tint,vec3(.82),.06+.12*lip+.36*cut);
+     roughnessFactor=.15+.045*(1.-facing);
+    }else{
+     diffuseColor.rgb=mix(diffuseColor.rgb+vec3(.016,.018,.02),vec3(.69,.72,.74),cut);
+     roughnessFactor=mix(roughnessFactor,.19,cut);
+    }
+   }
+   #include <lights_physical_fragment>`);
+ };
+ return m;
+}
 // Display-only finishes in local coordinates. The machining and moulding
 // stay attached to the wheel as it spins. Fade fine patterns below pixel size.
 export function xcFinish(m,wheel){

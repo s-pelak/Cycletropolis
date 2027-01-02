@@ -41,10 +41,10 @@ export const RX=-.045,ringX=(G,i)=>G.one?-.0425:(G.outer??RX)+(G.rings.length>1&
 const steps=(g,c,r0,r1,dark=.32)=>{const p=g.attributes.position,a=[],k=new THREE.Color(c);for(let i=0;i<p.count;i++){const r=Math.hypot(p.getY(i),p.getZ(i)),f=lerp(dark,1.12,clamp((r-r0)/(r1-r0),0,1));a.push(k.r*f,k.g*f,k.b*f);}g.setAttribute('color',new THREE.Float32BufferAttribute(a,3));return g;};
 export function cassette(G,steel='#c3c9cc'){return once('cs'+G.cogs+G.one+G.steel+steel,()=>{const l=[],n=G.cogs.length,CU=G.steel?'#aeb5b9':'#c98a3a';G.cogs.forEach((t,i)=>{const r=rOf(t),nx=G.cogs[i+1],q=nx?rOf(nx):0,x=cogX(G,i);if(G.one){l.push(fin(K.paint(sheet(gear(t),.0026,x,[ring(.0172),...Array.from({length:5},(_,j)=>ring(.0045,Math.cos(j*1.2566)*(r*.5+.011),Math.sin(j*1.2566)*(r*.5+.011),12))].slice(0,r<.034?1:9)),CU),ALU));return;}
   const h=[ring(Math.min(r-.0062,Math.max(.0135,q?q-.009:.0135)),0,0,28)];if(q&&r-q>.0086)for(let j=0,m=i<2?12:9;j<m;j++)h.push(slot(q+.0022,r-.0068,(j+.16)/m*TAU,(j+.84)/m*TAU));
-  const polished=steel==='#d5d6d4';
-  const color=steel==='oil'?'#'+new THREE.Color().setHSL((.61+i*.115)%1,.54,.29).getHexString():
-   !polished&&i>n-3?'#878e93':steel;
-  l.push(fin(steps(sheet(gear(t,0),i>n-4?.0019:.0016,x,h),color,Math.max(q-.003,r-.013),r+.002,polished?(i<3?.035:.67):.32),[.92,polished?.22:i%2?.24:.36]));});
+  const polished=steel==='#d5d6d4',oil=steel==='oil',black=polished&&i<3;
+  const color=oil?'#dddede':black?'#191b20':!polished&&i>n-3?'#878e93':steel;
+  const finish=oil?[3+r,.19]:black?[2+r,.27]:[.96,polished?.21:i%2?.24:.36];
+  l.push(fin(steps(sheet(gear(t,0),i>n-4?.0019:.0016,x,h),color,Math.max(q-.003,r-.013),r+.002,polished||oil?.72:.32),finish));});
   const x=cogX(G,n-1);if(G.one)l.push(fin(K.at(K.cyl(.0185,.0185,.026,CU,22),x+.013,0,0,0,0,Math.PI/2),ALU));else l.push(fin(K.at(K.cyl(.0165,.0165,.036,'#5d6469',20),-.0195,0,0,0,0,Math.PI/2),ALU),fin(K.paint(sheet(ring(.0148,0,0,30),.0026,x-.0022,[ring(.0098,0,0,20)]),'#2b2f33'),ALU));
   // splines inside the lockring
   if(!G.one)for(let i=0;i<12;i++){const a=i/12*TAU;l.push(fin(K.at(K.box(.0024,.0016,.0014,'#2b2f33',{sharp:1}),x-.0022,Math.cos(a)*.0096,Math.sin(a)*.0096,a),ALU));}
@@ -162,7 +162,7 @@ export class Drive{
   const add=(geo_,sh=0)=>{const m=new THREE.Mesh(geo_,mat);m.receiveShadow=!o.bot;m.castShadow=!!sh;this.g.add(m);return m;};
   this.cs=add(cassette(G,this.tier==='high'?'#d5d6d4':this.tier==='low'?'#92999f':undefined),1);this.cs.position.copy(this.H);
   const kit=o.pulley==='big'||o.pulley==='cage'?o.pulley:'';
-  this.offsetCage=!!geo.L?.base;
+  this.offsetCage=!G.one;
   this.lowerTeeth=kit==='big'?17:kit==='cage'?15:this.offsetCage&&G.type!=='road'?14:NP;
   if(kit)this.D+=kit==='big'?.009:.004;
   if(!G.one){

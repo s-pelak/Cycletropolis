@@ -2,9 +2,9 @@
 import * as THREE from 'three';
 import * as K from './kit.js';
 import {mat} from './env.js';
-import {xcFinish} from './paint.js';
+import {xcFinish,transmissionFinish} from './paint.js';
 import {electronicGroup,componentTier} from './garage.js';
-import {sidewall,goes,hubPrint} from './parts.js';
+import {sidewall,goes,hubPrint,factoryPart} from './parts.js';
 import {get as geo,ask} from './geopool.js';import {clamp,lerp} from './util.js';import * as BKit from './bikekit.js';import {FRAMES,wheelFor,build} from './garage.js';import {paintMat,partsMat} from './paint.js';import {wheelKey,dressParts,tuned} from './parts.js';import {Drive,gearing} from './drivetrain.js';import * as BD from './body.js';import {head} from './head.js';import * as BR from './brenda.js';
 const V=(x,y,z)=>new THREE.Vector3(x,y,z);
 export const DEF={skin:'#e6b08a',hair:'#5a3524',style:'short',jersey:'#ff6f59',accent:'#fff3df',shorts:'#1f3d42',helmet:'#fff3df',bike:'#2f8a8a',socks:'#f4b740',pattern:'hoop',eyes:'#5a3b24',build:'mid',quirk:'coffee',kind:'endure'};
@@ -34,9 +34,9 @@ export class Rider{
   const riding=this.riding=!!(G.L?.base&&(this.o.riding||this.o.bot)),level=riding?':ride':'';
   const spec=L.fit?tuned(F,W0,L.fit):build(F,W0),gn_=spec.group,electronic=electronicGroup(gn_);
   const fitted=p=>{const k=L.fit?.[p]?.k;return k&&k!=='stock'&&goes(p,k,F,W0)?k:'';};
-  const brakes=fitted('brakes'),saddle=fitted('saddle');
+  const brakes=fitted('brakes')||factoryPart('brakes',F),saddle=fitted('saddle')||factoryPart('saddle',F);
   const tape=pal.t||(K.C(pal[0]).getHSL({}).l>.72&&T==='road'?'#f3f1ea':'#15171a'),gs=/^SCRAM/.test(gn_)?'scram':/^Champ/.test(gn_)?'champ':'shim',rs=BKit.rimStop(F),fk='f'+F+tape+gs+level+(electronic?':e':':m')+':'+brakes+':'+saddle,pair=lo=>['frame',F,tape,lo,gs,riding,electronic,brakes,saddle],pk='p'+F+pal.join()+(pal.n||'')+(pal.f||'')+level;
-  const groupMark=G.L?.base?gn_:'';
+  const groupMark=/^(SCRAM|Shimmyno|Champ)/.test(gn_)?gn_:'';
   this.pulley=L.fit?.pulley?.k;
   if(this.pulley&&!goes('pulley',this.pulley,F,W0))this.pulley=null;
   this.fr=B(fk,pair,memo(pk+(FS.rawti?'ti':''),()=>paintMat(FS.rawti?Object.assign(['#a8a297',pal[1],pal[2]],{f:'rawti'}):pal)),0);this.fp=B(fk,pair,BM,1);dec('d'+pk+groupMark,()=>BKit.decals(F,pal,geo(fk+0,...pair(0))[0],groupMark),this.lean);if(memo('fm'+F,()=>BKit.fits(F)||0))dec('fm'+F,()=>0,this.lean);
@@ -47,7 +47,7 @@ export class Rider{
   this.wf=B('v'+wheelKey_,lo=>['wheel',W,tw,T,1,lo,G.wr,G.dx,rs,xc,tread,!!paintWall,brakes]);this.wf.position.copy(G.FRONT);
   this.hd_=FS.fold?[.225,G.BAR.y+.068,G.BAR.z-.03]:G.BAR?[.315,G.BAR.y+.052,G.BAR.z-.018]:null;
   const hub=hubPrint(W0,L.fit);
-  for(const w of[this.wr,this.wf])dec('r'+W0+tw+wk_+(w===this.wf?'f':'')+':'+hub.model+hub.ink,()=>BKit.rimDecal(W0,tw,w===this.wf,G.wr,hub),w);
+  if(hub.brand||hub.model)for(const w of[this.wr,this.wf])dec('r'+W0+tw+wk_+(w===this.wf?'f':'')+':'+hub.model+hub.ink,()=>BKit.rimDecal(W0,tw,w===this.wf,G.wr,hub),w);
   const wall=paintWall||(T==='gravel'?'tan':'black');
   for(const w of[this.wr,this.wf]){
    const size=xc?(w===this.wf?200:180):0;
@@ -61,6 +61,10 @@ export class Rider{
   // parts from the garage: private copies, so the near and far models are the same from here on
   if(L.fit){this.drive();dressParts(this,F,W0,L.fit);const mine=[this.fp,this.wr,this.wf,this.ck];for(const l of this.lods)if(mine.includes(l[0])){const g=l[0].geometry;l[1]=l[2]=()=>g;}}
   if(L.dirt!==undefined){for(const m of this.mud||[])m.dispose();this.mud=[];const P=own(BM),Q=own(this.fr.material);this.mud=[P,Q];this.fr.material=Q;for(const o of[this.fp,this.wr,this.wf,this.ck])o.material=P;if(this.dv)this.dv.mat=P;this.setDirt(L.dirt);}
+  const transmission=L.dirt===undefined?memo('transmission',()=>transmissionFinish(partsMat())):transmissionFinish(own(this.ck.material));
+  if(L.dirt!==undefined)this.mud.push(transmission);
+  this.ck.material=transmission;
+  if(this.dv)this.dv.cs.material=transmission;
   if(xc===2){
    const finish=wheel=>{
     if(L.dirt===undefined)return memo('xcFinish'+wheel,()=>xcFinish(partsMat(),wheel));
@@ -89,6 +93,7 @@ hk(m,lo=0){const L=this.look;return'h'+(lo?1:0)+[L.skin,L.hair,L.style,L.helmet,
   const fit=this.look.fit;
   this.dv=new Drive(this.lean,this.F,this.mud?.[0]||BM,G,{bot:this.o.bot,riding:this.riding,tier:this.tier,
    pulley:this.pulley,style:fit?.chain?.k,oval:fit?.crank?.k==='oval',idler:i&&[-.045,i.y,i.z]});
+  this.dv.cs.material=this.ck.material;
   if(this.ratio)this.dv.gear(this.ratio,1);this.dv.turn(this.phase);}
  setMood(m){if(this.mood===m)return;const lo=this.o.bot?this.nr!==2:this.nr!==undefined&&this.nr<2;if(this.o.bot&&!ask(this.hk(m,lo),'head',this.look,m,lo?1:0))return;this.mood=m;this.hd.geometry=this.hg(m,lo);}
  // which position the ride calls for, eased from one to the next

@@ -100,6 +100,22 @@ export const PARTS={
   none:o(0,'No Bottle',0,{kg:-.08},'Lighter. You will think about it for hours.')}}};
 const hasBottle=k=>{if(!(k in BKit.BOTTLE)){BKit.frame(k,undefined,1);BKit.BOTTLE[k]??=null;}return!!BKit.BOTTLE[k];};
 const CARBON=k=>G.priceOf(k)>=2000;
+// Geometry for included equipment. These are not purchases or stat modifiers.
+export function factoryPart(part,k){
+ const f=G.FRAMES[k],g=G.stockGroup(k),high=G.componentTier(g)==='high';
+ if(part==='saddle'){
+  if(f.b==='capitalized')return 'power';
+  if(f.t==='mtb'&&!f.sh.bar&&!f.fat&&G.priceOf(k)>=1000)return 'volt';
+  if(f.t==='gravel'&&G.priceOf(k)>=1500&&!f.sh.brown)return 'argo';
+ }
+ if(part==='brakes'&&!BKit.rimStop(k)&&!f.sh.fold){
+  if(f.sh.xcKit)return 'motif';
+  if(high&&f.t==='mtb'&&!f.sh.bar&&!f.sh.drop)return g.startsWith('Shimmyno')?'trail':'motif';
+  if(high&&g.startsWith('SCRAM'))return 'rouge';
+  if(high&&g.startsWith('Shimmyno'))return 'ice';
+ }
+ return '';
+}
 const FUN=['winn','puff','rib','prov','crump'];
 // Bought before every kind of bike had its own list. They still fit where they were sold, for whoever has them
 const OLD={tires:['marathonMinus','coarseAPro','gp5001'],group:['ultimato','rouge','durable','champ']},was=(part,kind,F)=>!F.fat&&!F.one&&!!OLD[part]?.includes(kind)&&(part==='tires'||F.t==='gravel');
@@ -108,9 +124,10 @@ export function kinds(part,k,wid,has){const P=PARTS[part],W=G.WHEELS[wid],F=G.FR
  if(part==='brakes'){
   if(F.sh.fold||BKit.rimStop(k))return{L:[],why:'These hydraulic kits need disc mounts.'};
   if(F.t==='mtb'&&(F.sh.drop||F.sh.bar))return{L:[],why:'These brake levers need a conventional flat bar.'};
-  if(F.sh.xcKit)L=L.filter(x=>x!=='motif');
  }
+ if(part==='brakes'||part==='saddle')L=L.filter(x=>x!==factoryPart(part,k));
  if(part==='saddle'&&F.sh.banana)return{L:[],why:'This seat has its own backrest and mount.'};
+ if(F.sh.fold&&['group','cass','pulley'].includes(part))return{L:[],why:'The folding bike uses a hub gear and a single rear cog.'};
  if(F.one&&['group','cass','pulley'].includes(part))return{L:[],why:{group:'One gear, already chosen. There is nothing here to upgrade, and it knows that.',cass:'One cog. That is the cassette.',pulley:'No derailleur, no pulleys, no opinions about pulleys.'}[part]};
  if(part==='tires')L=L.filter(x=>x==='stock'||(F.fat?F.fat&&P.k[x].t==='fat':P.k[x].t===F.t||P.k[x].t==='fun'&&FUN.includes(F.b)));
  if(part==='spokes'&&(W.str||W.cs||W.g3))return{L:[],why:`${G.wfull(wid)} spokes are part of the wheel, so they stay. You can still color them.`};
@@ -121,7 +138,13 @@ export function kinds(part,k,wid,has){const P=PARTS[part],W=G.WHEELS[wid],F=G.FR
  return{L};}
 // does this part count and show on this bike?
 export const goes=(part,kind,k,wid)=>kinds(part,k,wid).L.includes(kind)||was(part,kind,G.FRAMES[k]);
-export const label=(part,kind,k,wid)=>part==='bars'&&kind==='stock'&&CARBON(k)?{...PARTS.bars.k.stock,n:'Stock Carbon',bl:'Already carbon. That is where the money went.'}:part==='bars'&&kind!=='stock'&&G.FRAMES[k].t!=='road'?{...PARTS.bars.k[kind],n:G.FRAMES[k].t==='mtb'?'Carbon Riser':'Flared '+PARTS.bars.k[kind].n}:part==='tires'&&kind==='stock'?G.houseTire(k):part==='group'&&kind==='stock'?{...PARTS.group.k.stock,n:G.stockGroup(k)}:part==='bottle'&&!hasBottle(k)?{n:'None',p:0,bl:''}:part==='spokes'&&!kinds('spokes',k,wid).L.length?{n:'Came with the wheels',p:0,bl:''}:PARTS[part].k[kind];
+export function label(part,kind,k,wid){
+ if(kind==='stock'&&(part==='saddle'||part==='brakes')){
+  const included=factoryPart(part,k);
+  if(included)return {...PARTS[part].k[included],p:0};
+ }
+ return part==='bars'&&kind==='stock'&&CARBON(k)?{...PARTS.bars.k.stock,n:'Stock Carbon',bl:'Already carbon. That is where the money went.'}:part==='bars'&&kind!=='stock'&&G.FRAMES[k].t!=='road'?{...PARTS.bars.k[kind],n:G.FRAMES[k].t==='mtb'?'Carbon Riser':'Flared '+PARTS.bars.k[kind].n}:part==='tires'&&kind==='stock'?G.houseTire(k):part==='group'&&kind==='stock'?{...PARTS.group.k.stock,n:G.stockGroup(k)}:part==='bottle'&&!hasBottle(k)?{n:'None',p:0,bl:''}:part==='spokes'&&!kinds('spokes',k,wid).L.length?{n:'Came with the wheels',p:0,bl:''}:PARTS[part].k[kind];
+}
 // the bike with its parts on, as the ride physics wants it
 export function tuned(k,wid,fit){const b=G.build(k,wid);if(!fit)return b;const m=mods(fit,k,b.wheels);b.kg=+(b.kg+m.kg).toFixed(3);b.cda=+(b.cda+m.a).toFixed(5);b.crr={road:b.crr.road*m.sm,gravel:b.crr.gravel*m.ro,cobble:b.crr.cobble*m.ro,trail:b.crr.trail*m.ro};b.eff*=m.eff;b.hub=m.hub;if(fit.tires&&goes('tires',fit.tires.k,k,b.wheels))b.rub=G.rubber(k,fit.tires.k);const g=PARTS.group.k[fit.group?.k];if(g&&g!==PARTS.group.k.stock&&goes('group',fit.group.k,k,b.wheels))b.group=g.n;return b;}
 export function mods(fit,k,wid){const m={kg:0,a:0,sm:1,ro:1,eff:1,hub:G.WHEELS[wid].hub};for(const p in fit){const d=PARTS[p]?.k?.[fit[p].k];if(!d||!goes(p,fit[p].k,k,wid))continue;m.kg+=d.kg||0;m.a+=d.a||0;m.sm*=d.sm||1;m.ro*=d.ro||1;m.eff*=d.eff||1;if(d.hub)m.hub=d.hub;}return m;}
@@ -180,7 +203,7 @@ export function dressParts(b,k,wid,fit,env){b.ms??=[];const F=G.FRAMES[k],geo=BK
   if(bt.k==='none'||bt.k==='aero'||bt.k==='thermo'){const g=b.fp.geometry=keep(b,b.fp.geometry.clone()),p=g.attributes.position,c=g.attributes.color.array,Q=['#f2f3f1','#ff6f59','#25282c'].map(lin),X_=V(1,0,0),N=U.clone().cross(X_);for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i);if(!Q.some(q=>same(c,i*3,q))||!inB(x,y,z))continue;const [h]=at(x,y,z),C=O.clone().addScaledVector(U,h),d=V(x,y,z).sub(C);if(bt.k==='none')C.copy(O);else if(bt.k==='aero')C.addScaledVector(X_,d.dot(X_)*.58).addScaledVector(N,d.dot(N)*1.12);else{C.addScaledVector(U,h*.12).add(d.multiplyScalar(h>.141?1.5:1.01));}p.setXYZ(i,C.x,C.y,C.z);}g.computeVertexNormals();}
   if(bt.t&&bt.k!=='none'){const cv=document.createElement('canvas');cv.width=1024;cv.height=256;const x=cv.getContext('2d'),bg=bt.c&&bt.c!=='stock'?hex(bt.c):'#f2f3f1',l=new THREE.Color(bg).getHSL({}).l;x.fillStyle=l>.45?'#17191c':'#f6f1e6';x.textAlign='center';x.textBaseline='middle';x.font='700 118px "Barlow Condensed"';for(const X of[256,768])x.fillText(bt.t,X,134,330);const tx=new THREE.CanvasTexture(cv);tx.colorSpace=THREE.SRGBColorSpace;tx.anisotropy=8;const mt=new THREE.MeshStandardMaterial({map:tx,transparent:true,roughness:.4,envMap:env||null,depthWrite:false}),m=new THREE.Mesh(keep(b,new THREE.CylinderGeometry(.0361,.0361,.045,48,1,true,0)),mt);const e=O.clone().addScaledVector(U,.098);m.quaternion.setFromUnitVectors(V(0,1,0),U);m.position.copy(e);m.rotateY(0);if(bt.k==='aero')m.scale.set(.6,1,1.14);b.lean.add(m);m.renderOrder=3;b.ms.push([mt,1]);keep(b,tx);keep(b,mt);}}
  const kd=fit.bolts?.k||'stock',bc=on(fit.bolts)?fit.bolts.c:kd==='ti'?'ti':kd==='rainbow'?'oil':kd==='gold'?'gold':kd==='alu'?'silver':'black';
- if((F.sh.xcKit||fit.brakes?.k)&&(on(fit.bolts)||kd!=='stock'))fj.unshift([boltSteel,bc==='ti'?'#b3aca0':hex(bc),[.95,.24]]);
+ if((factoryPart('brakes',k)||fit.brakes?.k)&&(on(fit.bolts)||kd!=='stock'))fj.unshift([boltSteel,bc==='ti'?'#b3aca0':hex(bc),[.95,.24]]);
  if(fj.length)swap(b,b.fp,fj);
  const B=geo.BAR||V(0,.903,.532);
  if(wing){const p=b.fp.geometry.attributes.position,c=b.fp.geometry.attributes.color.array,q=lin('#0f1012');for(let i=0;i<p.count;i++){const x=Math.abs(p.getX(i));if(x>.021&&x<.2&&same(c,i*3,q)&&Math.abs(p.getZ(i)-B.z)<.02){const e=Math.min(1,(x-.021)/.03);p.setZ(i,B.z-.006*e+(p.getZ(i)-B.z)*(1+1.35*e));p.setY(i,B.y+(p.getY(i)-B.y)*(1-.42*e));}}p.needsUpdate=true;b.fp.geometry.computeVertexNormals();}
@@ -216,6 +239,8 @@ export function dressParts(b,k,wid,fit,env){b.ms??=[];const F=G.FRAMES[k],geo=BK
     if(Math.abs(p.getX(j)-x)>.012||d<.024||d>r+.006)continue;
     const f=1+ovalScale(y,z)*Math.min(1,(d-.024)/.02);
     p.setXYZ(j,p.getX(j),y*f,z*f);
+    const mr=g.attributes.mr,mark=mr.getX(j);
+    if(mark>2&&mark<3)mr.setX(j,2+(mark-2)*f);
    }
    g.computeVertexNormals();
   }else if(crank==='watts'){
@@ -227,7 +252,7 @@ export function dressParts(b,k,wid,fit,env){b.ms??=[];const F=G.FRAMES[k],geo=BK
    bolt(b.ck,V(x-.003,Math.cos(a)*(r-.009),Math.sin(a)*(r-.009)),X,.0048,i++);
   }
  }
- if(b.ck&&!F.sh.xcKit){if(crank!=='ringbolts')for(let j=0;j<4;j++)bolt(b.ck,V((F.sh.chainline??-.045)-.0075,Math.cos(j*1.571)*rr,Math.sin(j*1.571)*rr),X,.0062,i++);bolt(b.ck,V(-.0885,0,0),X,.0095,i++);}
+ if(b.ck&&F.t!=='mtb'){if(crank!=='ringbolts')for(let j=0;j<4;j++)bolt(b.ck,V(F.sh.chainline-.0075,Math.cos(j*1.571)*rr,Math.sin(j*1.571)*rr),X,.0062,i++);bolt(b.ck,V(-.0885,0,0),X,.0095,i++);}
  bolt(b.wf,V(-.0535,0,0),X,.0085,i++,.007);bolt(b.lean,V(-.071-(geo.dx||0),geo.REAR.y-.016,geo.REAR.z-.016),X,.0065,i++);
  if(!F.sh.xcKit&&!F.sh.quill&&!F.sh.bar&&!F.sh.vstem)for(const x of[-1,1])for(const y of[-1,1])bolt(b.lean,V(x*.0125,B.y+y*.0095,B.z+.0165),V(0,0,1),.0046,i++,.005);
  for(const [par,[mh,sh]] of batches){mergeInto(b,par,mh,metalM);mergeInto(b,par,sh,sockM);}

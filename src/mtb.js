@@ -267,7 +267,15 @@ export function mtbFrame(L,t){const {l,p,loft,pl,rl,fin,plate,blobby,cyl,rod,bal
  // how far out a stay has to be to miss the tire, for a point on its middle line and its half width
  const rear=L.REAR?.z??REAR;
  const clear=(v,w)=>{const tw=t.tw,d=Math.hypot(v.y-.34,v.z-rear)-(.342-tw),q=(tw+.0045)**2-d*d;if(q<=0)return v;const n=Math.sqrt(q)+w;if(Math.abs(v.x)<n)v.x=Math.sign(v.x)*n;return v;};
- const wide=.0585+(L.fat||0),xs=L.fat?z=>{const u=Math.min(1,Math.max(0,(-.03-z)/.07));return .04+(wide-.04)*u*u*(3-2*u);}:z=>{const u=Math.min(1,Math.max(0,(-.06-z)/.3));return .0365+(wide-.0365)*u*u*(3-2*u);},stay=(P,role,col)=>{for(const s of[-1,1]){const q=[...P.map(c=>{const v=T(c[0],c[1]);v.x=s*(L.hard&&c[0]>-.12?(P===L.cs?L.fat?xs(c[0]):.026:.012):xs(c[0]));return v;}),V(s*wide,.342,rear)],[qq,cc]=bend(q,[...P.map(c=>[c[2],L.round||L.e<2.5?c[2]:Math.min(.0105,c[2]*.72)]),[P.at(-1)[2],.0065]],L.k||.42),n=(qq.forEach((v,i)=>clear(v,cc[i][1])),qq.length),o={w:cc.map((v,i)=>[i/(n-1),v[1]]),f:cc.map((v,i)=>[i/(n-1),v[0]]),e:L.e<2.5||L.round?2:3,n:n-1,s:14};col?p.push(pl(qq,o,col,CARB)):l.push(rl(loft(qq,o),role));}};
+ const wide=.0585+(L.fat||0),xs=L.fat?z=>{const u=Math.min(1,Math.max(0,(-.03-z)/.07));return .04+(wide-.04)*u*u*(3-2*u);}:z=>{const u=Math.min(1,Math.max(0,(-.06-z)/.3));return .0365+(wide-.0365)*u*u*(3-2*u);};
+ const stay=(P,role,col)=>{for(const s of[-1,1]){
+  const q=[...P.map(c=>{const v=T(c[0],c[1]);v.x=s*(L.hard&&c[0]>-.12?(P===L.cs?L.fat?xs(c[0]):.026:.012):xs(c[0]));return v;}),V(s*wide,.342,rear)];
+  const [qq,cc]=bend(q,[...P.map(c=>[c[2],L.round||L.e<2.5?c[2]:Math.min(.0105,c[2]*.72)]),[P.at(-1)[2],.0065]],L.k||.42);
+  qq.forEach((v,i)=>clear(v,cc[i][1]));
+  const n=qq.length,o={w:cc.map((v,i)=>[i/(n-1),v[1]]),f:cc.map((v,i)=>[i/(n-1),v[0]]),e:L.e<2.5||L.round?2:3,n:n-1,s:14};
+  if(P===L.cs){o.yoke=t.yoke;o.n=Math.max(32,o.n);}
+  col?p.push(pl(qq,o,col,CARB)):l.push(rl(loft(qq,o),role));
+ }};
  if(L.rd){for(const s of[-1,1]){const q=roadStays(L,V),[qq,cc]=bend(q.map(([v,,x])=>V(s*x,v.y,v.z)),q.map(c=>[c[1],Math.min(.0095,c[1]*.8)]),.4),n=(qq.forEach((v,i)=>clear(v,cc[i][1])),qq.length);l.push(rl(loft(qq,{w:cc.map((v,i)=>[i/(n-1),v[1]]),f:cc.map((v,i)=>[i/(n-1),v[0]]),e:2.6,n:n-1,s:14}),L.sbk?1:0));}}else if(!L.space)stay(L.ss,L.dark?.includes('ss')?1:L.sbk?1:0);
  if(L.base){
   // A narrow yoke between the tyre and rings, flaring only after the

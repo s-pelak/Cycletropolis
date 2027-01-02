@@ -45,9 +45,15 @@ From the repository root, with Node.js 22.13+ or 24+:
     npm run package      # build the game and dist/SHA256SUMS
     npm run check        # run syntax, lint, types, tests and packaging in sequence
     npm run test:smoke   # Playwright menu smoke test against dist/GrandCyclissimo.html
+    npm run test:fleet   # stock geometry, wheelsets and individual Tune fits (Chrome)
     npm run test:browser # test a mixed-device ride and the first bike purchase
 
 The browser checks use Chrome at `/usr/bin/google-chrome` (or `CHROME` if set). They need no physical devices. Further checks in `test/` include `devices.mjs`, `ble.mjs` and `opts.mjs`.
+
+`test:fleet` runs from source and writes `shots/fleet.csv` and `shots/fleet-upgrades.json`.
+Clearance flags in the CSV are conservative sweep estimates for visual inspection.
+The three measured layouts have separate clearance assertions. Upgrade checks compare
+mesh and decal data for one option at a time, plus selected chain and pulley combinations.
 
 For new files, use the defaults in `.editorconfig`: UTF-8, LF line endings, a final newline, and two-space indentation for JavaScript and JSON. Follow the surrounding style when editing existing files.
 

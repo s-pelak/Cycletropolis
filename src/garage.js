@@ -2275,6 +2275,11 @@ const F0={
 
 export const FRAMES={};
 for(const k in F0){const{pro,...f}=F0[k];FRAMES[k]=f;if(pro){const{id,...o}=pro;FRAMES[id]={...f,kg:+(f.kg-.09).toFixed(2),price:f.price*4,repainted:undefined,...o,top:k};}}
+// Outer ring plane in metres. Twin rings sit 8.5 mm apart. The hub-gear
+// folder and the singlespeed have a straight chain to their rear sprocket.
+for(const f of Object.values(FRAMES)){
+ f.sh.chainline??=f.one||f.sh.fold?-.0425:f.fat?-.065:f.t==='mtb'?-.055:f.t==='gravel'?-.052:-.051;
+}
 // wheels: price in Spare Change (none: comes with every bike). kg and a are differences from the reference pair.
 // d = rim depth in meters, sp = spokes, hub = how it sounds
 export const WHEELS={
@@ -2933,9 +2938,20 @@ export const PAINTS=2;
 export function repaint(S){if((S.ptv||1)>=PAINTS)return false;for(const k in S.pt||{}){const r=FRAMES[k]?.repainted,i=S.pt[k];if(typeof i==='number')S.pt[k]=r?r[i]??0:FRAMES[k]?.paint[i]?i:0;}S.ptv=PAINTS;return true;}
 const OLD={aero:'five',climb:'superSaga',endure:'spectre',gravel:'gist',xc:'meh'}; // bikes saved by the first version
 export const fixFrame=k=>FRAMES[k]?k:OLD[k]||'spectre';
-export const wheelFor=(k,w)=>WHEELS[w]&&WHEELS[w].t===FRAMES[k].t?w:DEFW[FRAMES[k].t];
+// The included sets reuse the existing discipline-specific wheel profiles.
+export const CARBON_START=1500;
+for(const t of Object.keys(STOCK))for(const mat of ['Alloy','Carbon']){
+ const base=WHEELS[(mat==='Alloy'?STOCK:DEFW)[t]];
+ WHEELS[t+mat]={...base,b:0,n:'Factory '+mat,mat,factory:true,price:0,hub:'quiet',
+  kg:0,a:0,sm:1,ro:1,
+  bl:`Unmarked ${mat.toLowerCase()} wheels supplied with this bike.`};
+}
+export const factoryWheel=k=>FRAMES[k].t+(priceOf(k)>=CARBON_START?'Carbon':'Alloy');
+export const wheelFor=(k,w)=>WHEELS[w]?.t===FRAMES[k].t&&!WHEELS[w].factory?w:factoryWheel(k);
+// Saves predating individual wheel fits have only the three discipline keys.
+export const fittedWheel=(k,wh)=>wheelFor(k,wh?.[k]??wh?.[FRAMES[k].t]);
 export const full=k=>BRANDS[FRAMES[k].b].name+' '+FRAMES[k].n;
-export const wfull=k=>BRANDS[WHEELS[k].b].name+' '+WHEELS[k].n;
+export const wfull=k=>WHEELS[k].factory?WHEELS[k].n:BRANDS[WHEELS[k].b].name+' '+WHEELS[k].n;
 // ---- tires. Each kind of bike has its own list. use: what a road or gravel tire is made for, grade: the same for a mountain bike tire. See terrain.js
 // kg = weight, sm / ro = rolling on smooth and rough ground, a = air, life = how fast it wears, w and g = what rain costs, where it isn't the usual
 const ti=(b,n,t,u,p,bl,o)=>({b,n:(b?BRANDS[b].name+' ':'')+n,t,...(u==='xc'||u==='trail'||u==='enduro'||u==='fat'?{grade:u}:{use:u}),p,bl,...o}),R_='road',V_='gravel',M_='mtb';
@@ -2998,8 +3014,17 @@ const JUNK=['winn','puff'];
 for(const k in FRAMES){const f=FRAMES[k];f.spec??=JUNK.includes(f.b)?'fun':f.t==='road'?f.a<=-.009?'aero':f.kg<=-.3?'climb':'endure':f.t==='gravel'?f.ro<=.97&&f.kg>0?'adventure':'race':travel(f);}
 // ---- the drivetrain each bike is sold with: by price, and by who tends to build with whom. Italians are loyal to Champagnolo
 const ITALY=['willy','col','bat','bia'],SHIM=['schlep','med','sph','scoot','ditch','oy','decaf','good','rib','bs','prov','neon','snz','fallout','closed'];
-const GROUPS={road:[['SCRAM Rouge','Shimmyno Durable-Ace','Champagnolo Super Wretched'],['SCRAM Farce','Shimmyno Ultimato','Champagnolo Chorus Line'],['SCRAM Rivalry','Shimmyno One-Oh-Fine']],gravel:[['SCRAM Rouge Exploréish','Shimmyno GRRX','Champagnolo Eek-ar'],0,['SCRAM Rivalry','Shimmyno One-Oh-Fine']],mtb:[['SCRAM Double-X Seagull','Shimmyno XTRA'],['SCRAM G-Whiz Seagull','Shimmyno SLEX'],['Shimmyno Deorly']]};GROUPS.gravel[1]=GROUPS.gravel[0];
-export function stockGroup(k){const f=FRAMES[k],p=priceOf(k),L=GROUPS[f.t][p>6000?0:p>=1500?1:2],i=ITALY.includes(f.b)?2:SHIM.includes(f.b)?1:0;return f.group||(p<500?f.t==='road'?'Shimmyno Sorry':f.t==='gravel'?'Shimmyno Clarice':'Shimmyno Tourmeh':L[i]||L.at(-1));}
+const GROUPS={road:[['SCRAM Rouge','Shimmyno Durable-Ace','Champagnolo Super Wretched'],['SCRAM Farce','Shimmyno Ultimato','Champagnolo Chorus Line'],['SCRAM Rivalry','Shimmyno One-Oh-Fine']],gravel:[['SCRAM Rouge Exploréish','Shimmyno GRRX','Champagnolo Eek-ar'],['SCRAM Farce Exploréish','Shimmyno GRRX','Shimmyno GRRX'],['SCRAM Rivalry','Shimmyno One-Oh-Fine']],mtb:[['SCRAM Double-X Seagull','Shimmyno XTRA'],['SCRAM G-Whiz Seagull','Shimmyno SLEX'],['Shimmyno Deorly']]};
+// Force XPLR and GRX occupy the middle gravel builds. Keep the catalog's
+// original ratios: group names select the hardware and finish.
+const team=new Set(['lore71','tinfoilRc','spectreBeyond']);
+export function stockGroup(k){
+ const f=FRAMES[k],p=priceOf(k),top=p>=6000||team.has(k);
+ if(f.group)return f.group;
+ if(p<500)return f.t==='road'?'Shimmyno Sorry':f.t==='gravel'?'Shimmyno Clarice':'Shimmyno Tourmeh';
+ const L=GROUPS[f.t][top?0:p>=1500?1:2],i=ITALY.includes(f.b)?2:SHIM.includes(f.b)?1:0;
+ return L[i]||L.at(-1);
+}
 // one rideable bike from a frame and a pair of wheels, in the form bikes.js works with
 export function build(fk,wk){fk=fixFrame(fk);wk=wheelFor(fk,wk);const f=FRAMES[fk],w=WHEELS[wk],b=BASE[f.t],c=b.crr,sm=f.sm*w.sm,ro=f.ro*w.ro,r=(v,n)=>+v.toFixed(n);
  return{id:fk,wheels:wk,name:full(fk),type:f.t,group:stockGroup(fk),one:f.one||0,few:f.few||0,spec:f.spec,rub:rubber(fk),rings:f.rings||b.rings,cas:f.cas||b.cas,kg:r(b.kg+f.kg+w.kg,2),cda:r(b.cda+f.a+w.a,4),circ:b.circ,tire:b.tire,eff:f.eff||1,hub:w.hub,crr:{road:c.road*sm,gravel:c.gravel*ro,cobble:c.cobble*ro,trail:c.trail*ro}};}

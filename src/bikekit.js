@@ -17,7 +17,8 @@ const kf=(k,t)=>{if(typeof k==='number')return k;if(typeof k==='function')return
 // loft. o: w half width, f depth toward the wind, b depth behind, e roundness (2 round, 4 boxy), cut flat back (0 to 1), ref width direction, n rings, s sides
 function loft(P,o){const n=n_(o.n||(P.length>2?16:5)),s=n_(o.s||18),C=P.length>2?new THREE.CatmullRomCurve3(P,false,'centripetal'):null,ref=o.ref||V(1,0,0),pos=[],ix=[];
  for(let i=0;i<=n;i++){const t=i/n,c=C?C.getPoint(t):lp(P[0],P[1],t),T=C?C.getTangent(t):P[1].clone().sub(P[0]).normalize(),X=ref.clone().addScaledVector(T,-ref.dot(T)).normalize(),Z=X.clone().cross(T),w=kf(o.w,t),f=kf(o.f??o.w,t),b=o.b!==undefined?(typeof o.b==='function'?o.b(t,c):kf(o.b,t)):f,e=2/kf(o.e??2.2,t),cut=kf(o.cut??0,t);
-  for(let j=0;j<=s;j++){const a=j/s*Math.PI*2,cs=Math.cos(a),sn=Math.sin(a);const fl=o.star?1-o.star*(.5-.5*Math.cos(a*8))*Math.min(1,8*t,8*(1-t)):1;const wr=o.wrap?1+.07*(((t*o.wrap+a/6.28319)%1+1)%1):1;let x=Math.sign(cs)*Math.abs(cs)**e*w*fl*wr,z=Math.sign(sn)*Math.abs(sn)**e*fl*wr;z=z>0?z*f:Math.max(z,-1+cut*.62)*b;if(o.dent&&z<0)z-=o.dent(t,x)*z;pos.push(c.x+X.x*x+Z.x*z,c.y+X.y*x+Z.y*z,c.z+X.z*x+Z.z*z);}}
+  const width=o.yoke?o.yoke(c,w):w;
+  for(let j=0;j<=s;j++){const a=j/s*Math.PI*2,cs=Math.cos(a),sn=Math.sin(a);const fl=o.star?1-o.star*(.5-.5*Math.cos(a*8))*Math.min(1,8*t,8*(1-t)):1;const wr=o.wrap?1+.07*(((t*o.wrap+a/6.28319)%1+1)%1):1;let x=Math.sign(cs)*Math.abs(cs)**e*width*fl*wr,z=Math.sign(sn)*Math.abs(sn)**e*fl*wr;z=z>0?z*f:Math.max(z,-1+cut*.62)*b;if(o.dent&&z<0)z-=o.dent(t,x)*z;pos.push(c.x+X.x*x+Z.x*z,c.y+X.y*x+Z.y*z,c.z+X.z*x+Z.z*z);}}
  for(let i=0;i<n;i++)for(let j=0;j<s;j++){const a=i*(s+1)+j,b=a+s+1;ix.push(a,b,a+1,b,b+1,a+1);}
  for(const [r,fl] of[[0,0],[n,1]]){if(o.open)break;const c=pos.length/3;let x=0,y=0,z=0;for(let j=0;j<s;j++){const k=(r*(s+1)+j)*3;x+=pos[k];y+=pos[k+1];z+=pos[k+2];}const base=c+1;pos.push(x/s,y/s,z/s);for(let j=0;j<=s;j++){const k=(r*(s+1)+j)*3;pos.push(pos[k],pos[k+1],pos[k+2]);}for(let j=0;j<s;j++)fl?ix.push(c,base+j+1,base+j):ix.push(c,base+j,base+j+1);}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(ix);g.computeVertexNormals();const N=g.attributes.normal;for(let i=0;i<=n;i++){const a=i*(s+1),b=a+s,x=N.getX(a)+N.getX(b),y=N.getY(a)+N.getY(b),z=N.getZ(a)+N.getZ(b),l=Math.hypot(x,y,z)||1;N.setXYZ(a,x/l,y/l,z/l);N.setXYZ(b,x/l,y/l,z/l);}
@@ -45,6 +46,19 @@ export function frame(id,tape=dk,lo=0,gs='shim',riding=false,electronic=electron
  if(xc)Q=lo?.48:riding?1:1.12;
  const kit={l,p,loft,pl,rl,fin,plate,blobby,cyl,rod,ball,K,n_,gs,ti:s.rawti,tw:tireOf(id),fitted:!!L?.base,xc,lo,show,electronic,geared:!F.one&&!s.single,mats:{CARB,RUB,ALU,BLK,GLO,LEA}};
  kit.brakes=brakes||(xc?'motif':'');
+ // Preserve the side profile of each stay. Flatten its section beside
+ // the tyre, then flare it out to the original dropout past the pedal.
+ const drive=DT.gearing(id),inner=-DT.ringX(drive,0),radius=DT.rOf(drive.rings[0]);
+ kit.yoke=(v,w)=>{
+  const r=Math.hypot(v.y-BB.y,v.z-BB.z),side=Math.sign(v.x);
+  const flare=sm(radius+.01,.195,r),end=sm(.185,.315,r);
+  const limit=lerp(lerp(Math.min(inner-.006,.055),.054,flare),.09,end);
+  const d=Math.hypot(v.y-REAR.y,v.z-REAR.z)-(.342-kit.tw);
+  const clearance=Math.sqrt(Math.max(0,(kit.tw+.003)**2-d*d));
+  const width=Math.min(w,Math.max(.0045,(limit-clearance)/2),lerp(.007,.015,flare));
+  v.x=side*Math.min(limit-width,Math.max(clearance+width,Math.abs(v.x)));
+  return width;
+ };
  const fitSeat=()=>saddle==='volt'?CO.saddle(kit,'volt'):XC.saddle(kit,saddle);
  if(s.fold){folder(kit,BB,tape);l.push(rl(K.at(K.cyl(.0205,.0205,.076,'#fff',n_(26)),.038,BB.y,BB.z,0,0,Math.PI/2)));p.push(cyl(.0165,.0165,.094,dk,22,.047,BB.y,BB.z));if(saddle)fitSeat();else CO.saddle(kit,'long');Q=1;return[K.merge(l),K.merge(p)];}
  const up=HB.clone().sub(BB).normalize(),UP=up;
@@ -70,7 +84,7 @@ export function frame(id,tape=dk,lo=0,gs='shim',riding=false,electronic=electron
  if(s.mast){const mA=ST.clone().add(V(0,.01,-.004)),mB=SEAT.clone().add(V(0,-.03,.004));A([mA,mB],{w:s.st[0],f:s.st[1],e:2,n:3,s:20});A([lp(mA,mB,.62),mB],{w:s.st[0]*1.14,f:s.st[1]*1.14,e:2,n:2,s:20},1);}
  // air deflectors: a blade each side of the head tube with daylight behind it
  }
- const shell=L?.base ? .034 : .044+dx;
+ const shell=.034+dx;
  l.push(rl(K.at(K.cyl(.034,.034,shell*2,'#fff',n_(26)),shell,BB.y,BB.z,0,0,Math.PI/2)));p.push(cyl(.0245,.0245,(shell+.004)*2,dk,22,shell+.004,BB.y,BB.z));
  if(!L){
  // seat post, clamp, and saddle rails
@@ -80,7 +94,7 @@ export function frame(id,tape=dk,lo=0,gs='shim',riding=false,electronic=electron
  for(const x of[-1,1]){const dr=V(x*wide,REAR.y,REAR.z),cs=BB.clone().add(V(x*.03,s.csdrop?-.02:0,-.018));
   if(m&&s.rear!=='hard'){const piv=(s.rear==='high'||s.idler)?V(x*.033,.445,-.045):V(x*.036,.322,-.052),sag=V(x*.052,lerp(piv.y,dr.y,.45)-((s.rear==='high'||s.idler)?-.02:.008),-.2);A([piv,sag,dr],{w:[[0,.013],[.5,.0095],[1,.009]],f:[[0,.024],[.4,.018],[1,.0165]],e:3,n:14,s:14},1);
    const top=s.rear==='high'?V(x*.034,.6,-.12):V(x*.034,s.rear==='hidden'?.63:s.rear==='flex'?.665:.61,s.rear==='flex'?-.09:-.13);A([top,lp(top,dr,.5).add(V(x*.008,.012,-.004)),dr.clone().add(V(0,.012,.004))],{w:[[0,.0095],[1,.0075]],f:[[0,.016],[1,.0125]],e:3,n:12,s:12},1);if(s.rear==='high')A([V(x*.036,.3,-.05),dr.clone().add(V(0,-.02,.05))],{w:.009,f:.012,e:3},0);}
-  else{A([cs,V(x*.0405,s.csdrop?.262:.302,-.115),V(x*.052,s.csdrop?.268:.318,-.22),dr.clone().add(V(0,-.002,0))],{w:[[0,.014],[.25,s.csbig?.0125:.0095],[1,.0082]],f:[[0,s.csdrop?.018:s.csbig?.031:s.round?.013:.024],[.35,s.csbig?.026:s.round?.0115:.017],[1,s.round?.009:.0125]],e:2.8,n:16,s:14},m||s.chr?1:0);
+  else{A([cs,V(x*.0405,s.csdrop?.262:.302,-.115),V(x*.052,s.csdrop?.268:.318,-.22),dr.clone().add(V(0,-.002,0))],{yoke:kit.yoke,w:[[0,.014],[.25,s.csbig?.0125:.0095],[1,.0082]],f:[[0,s.csdrop?.018:s.csbig?.031:s.round?.013:.024],[.35,s.csbig?.026:s.round?.0115:.017],[1,s.round?.009:.0125]],e:2.8,n:32,s:14},m||s.chr?1:0);
    A([V(x*.006,ss.y+.004,ss.z+.006),V(x*.03,ss.y-.026,ss.z-.034),lp(ss,dr,.5).setX(x*.046),dr.clone().add(V(0,.014,.004))],{w:[[0,.012],[.2,.0088],[1,.007]],f:[[0,.015],[.25,.0115],[1,.0105]],e:2.5,n:16,s:12},1);}
   // dropout and axle
   const P=blobby([V(0,.02,-.002),V(0,.004,-.015),V(0,-.015,-.009),V(0,-.013,.014),V(0,.004,.03),V(0,.017,.016)]);l.push(rl(plate(P,.0075).translate(x*wide,REAR.y,REAR.z),1));p.push(cyl(.0105,.0105,.006,dk,14,x*(wide+.007)+.003,REAR.y,REAR.z,ALU));}
@@ -181,7 +195,7 @@ export function frame(id,tape=dk,lo=0,gs='shim',riding=false,electronic=electron
  // Up close the chain, cassette and derailleur are live pieces that turn and shift: see drivetrain.js. Far away one still copy of them is part of the frame
  {const G=DT.gearing(id),rr=DT.rOf(G.rings.at(-1)),seat=y=>L?L.T(...L.st.at(-1)).z+(L.T(...L.st[0]).z-L.T(...L.st.at(-1)).z)*(y-L.T(...L.st.at(-1)).y)/(L.T(...L.st[0]).y-L.T(...L.st.at(-1)).y):lp(BB,ST,(y-BB.y)/(ST.y-BB.y)).z;
   if(!lo){if(!G.one){
-   p.push(...DT.hanger(REAR,L?.base&&F.t,riding,electronic,gs).map(g=>g.translate(-dx,0,0)));
+   p.push(...DT.hanger(REAR,F.t,riding,electronic,gs).map(g=>g.translate(-dx,0,0)));
    if(!electronic)BP.shiftHousing(kit,REAR,dx);
    if(G.rings.length>1)BP.frontMech(kit,BB,rr,G.outer,seat);
   }}
@@ -201,17 +215,17 @@ export function displayPhase(id){
 }
 export function crank(type='road',lo=0,rings=type==='mtb'?[32]:type==='gravel'?[42]:[35,48],dx=0,gs='shim',x=DT.RX,tier='mid'){Q=lo?.42:1;const p=[],m=type==='mtb',g=type==='gravel',r=m?.066:g?.083:.098,n=rings.at(-1),R=DT.rOf(n),fitted=x!==DT.RX;
  if(m&&fitted){
-  const ring=K.paint(DT.xcRing(n,x,lo,gs),tier==='low'?'#787e84':'#35393e');
-  if(tier==='high'){
-   const {position:v,color:c}=ring.attributes,silver=K.C('#d6d7d5');
-   for(let i=0;i<v.count;i++)if(Math.hypot(v.getY(i),v.getZ(i))>R-.01)c.setXYZ(i,silver.r,silver.g,silver.b);
-  }
-  p.push(fin(ring,[.87,tier==='high'?.21:.31]));
+  const ring=K.paint(DT.xcRing(n,x,lo,gs),tier==='low'?'#787e84':'#141619');
+  p.push(fin(ring,[tier==='high'?2+R:.87,tier==='high'?.29:.31]));
   XC.crank({p,pl,cyl,rod,lo},x,CR,tier);
   Q=1;return K.merge(p);
  }
- p.push(fin(K.paint(lo?new THREE.TorusGeometry(R-.006,.007,4,18).rotateY(Math.PI/2).translate(x,0,0):DT.ringShape(n,0,Math.min(R-.012,fitted?r*.68:r*.74+(m?-.002:.004)),.0021,m?12:16).translate(x,0,0),'#aeb5b9'),[.95,.26]));
- if(rings.length>1)p.push(fin(K.paint(lo?new THREE.TorusGeometry(DT.rOf(rings[0])-.005,.005,4,16).rotateY(Math.PI/2).translate(x+.0085,0,0):DT.ringShape(rings[0],x+.0085,DT.rOf(rings[0])-.0125,.002),'#8c9498'),[.95,.3]));
+ const machined=tier!=='low';
+ p.push(fin(K.paint(lo?new THREE.TorusGeometry(R-.006,.007,4,18).rotateY(Math.PI/2).translate(x,0,0):DT.ringShape(n,0,Math.min(R-.012,fitted?r*.68:r*.74+(m?-.002:.004)),.0021,m?12:16).translate(x,0,0),machined?'#17191d':'#aeb5b9'),[machined?2+R:.95,.26]));
+ if(rings.length>1){
+  const small=DT.rOf(rings[0]);
+  p.push(fin(K.paint(lo?new THREE.TorusGeometry(small-.005,.005,4,16).rotateY(Math.PI/2).translate(x+.0085,0,0):DT.ringShape(rings[0],x+.0085,small-.0125,.002),machined?'#212329':'#8c9498'),[machined?2+small:.95,.3]));
+ }
  // the spider. SCRAM bolts a flat star right to the crank, Shimmyno has four wide arms set in two close pairs, Champagnolo four thin ones
  const SA=gs==='shim'?[-.5,.5,2.64,3.64]:gs==='champ'?[.36,1.93,3.5,5.07]:[0,1.571,3.142,4.712];
  if(fitted)for(const a of SA){
@@ -252,7 +266,8 @@ export function decals(id,pal,skin,group){const F=FRAMES[id],s=F.sh,cv=document.
  let stFlSk=null,stBgSk=null,stA,stB,stD,stFw,stE;
  if(ls&&(FL||['willy','rib','prov','old'].includes(F.b))){stA=ls[0].y<ls[1].y?ls[0]:ls[1];stB=stA===ls[0]?ls[1]:ls[0];stD=stB.clone().sub(stA).normalize();const u=V(0,stD.z,-stD.y);stFw=u.z>0?u:u.clone().negate();stE=Math.min(.03,ls[3]*1.7);if(FL)stFlSk=subSkin(lpv(stA,stB,.5),stD,X,stFw,.03,ls[2],ls[3]);if(!(FL&&F.b==='bia'))stBgSk=subSkin(lpv(stA,stB,FL?.72:.6),stD,X,stFw,stE,ls[2],ls[3]);}
  const brandUV=[0,1-(20+H*k+22)/512,(w*k+16)/1024,(H*k+30)/512],modelUV=[8/1024,1-455/512,mw/1024,110/512];
- if(L?.base&&group){
+ if(group&&!DT.gearing(id).one){
+  const axle=geoOf(id).REAR;
   // Use spare space in the frame atlas for the fixed derailleur cover.
   const road=F.t==='road',xc=F.t==='mtb',P=[],U=[];
   const text=group.split(' ').slice(1).join(' ').replace(/ Seagull$/,'').toUpperCase();
@@ -261,7 +276,7 @@ export function decals(id,pal,skin,group){const F=FRAMES[id],s=F.sh,cv=document.
   const angle=road?1.28:1.49,cs=Math.cos(angle),sn=Math.sin(angle);
   for(const [u,v] of[[0,0],[1,0],[1,1],[0,1]]){
    const a=(u-.5)*(road?.026:xc?.021:.023),b=(v-.5)*(road?.006:.008);
-   P.push(-.08415,L.REAR.y-(road?.034:.027)+sn*a+cs*b,L.REAR.z-(road?.039:.014)+cs*a-sn*b);
+   P.push(-.08415,axle.y-(road?.034:.027)+sn*a+cs*b,axle.z-(road?.039:.014)+cs*a-sn*b);
    U.push((12+u*504)/1024,1-(322-v*112)/512);
   }
   J.push({P,U,I:[0,1,2,0,2,3]});
@@ -384,7 +399,8 @@ function barrel(x,{brand,model,ink}){
   mark(brand,9,88,211,48);
   x.fillStyle=ink;x.font='italic 800 46px Barlow,sans-serif';x.fillText('PRO 5',235,129,141);
  }else if(model==='ceramic'){
-  mark(brand,66,78,252,33);mark('cspd',73,123,238,20);
+  if(brand)mark(brand,66,78,252,33);
+  mark('cspd',73,brand?123:97,238,brand?20:30);
  }else if(model==='hush'){
   x.fillStyle=ink==='#23262a'?'#912832':ink;
   x.font='italic bold 60px Georgia,serif';x.textAlign='center';x.fillText('Phil Would',192,131,352);
@@ -396,7 +412,9 @@ function barrel(x,{brand,model,ink}){
 }
 // lettering around the rim, both sides
 export function rimDecal(wk,tw,front,wr=.342,hub){const fat=tw>.045,W=WHEELS[wk],D=wr<.3||fat?Math.min(.024,W.d):front&&W.df||W.d,R=wr-tw*1.5,d=D*.74,r1=R-D*.1,r0=r1-d,hw=rimWidth(W,tw)+.0012,c=document.createElement('canvas');c.width=1024;c.height=160;const x=c.getContext('2d'),col=W.dc?W.dc:W.rim==='#aeb6ba'?'#2b3136':W.str?'#8fb4f0':W.b==='karen'?'#f3a6d8':W.b==='ind'?W.sc:'#f1efe6',k=(r0+r1)*Math.PI/3/d/16; // one label covers a third of the wheel
- x.save();x.scale(1/k,1);const h=W.b==='champ'?46:34,w=wordW(W.b,h);x.translate(40,W.b==='champ'?4:15);word(x,W.b,h,col);x.translate(w+44,W.b==='champ'?11:0);x.font='600 26px Barlow,sans-serif';x.textBaseline='middle';x.fillStyle=col;x.globalAlpha=.8;x.fillText(W.n,0,18);x.restore();
+ if(!W.factory){
+  x.save();x.scale(1/k,1);const h=W.b==='champ'?46:34,w=wordW(W.b,h);x.translate(40,W.b==='champ'?4:15);word(x,W.b,h,col);x.translate(w+44,W.b==='champ'?11:0);x.font='600 26px Barlow,sans-serif';x.textBaseline='middle';x.fillStyle=col;x.globalAlpha=.8;x.fillText(W.n,0,18);x.restore();
+ }
  const n=W.wave?96:72,P=[],Q=[],ix=[];for(const s of[-1,1]){const o=P.length/3;for(let i=0;i<=n;i++){const a=-s*i/n*Math.PI*2,u=i/n*3;for(const [r,v,q] of[[r1,1,1.02],[R-D*.4,.595,1.03],[r0,0,.64]]){const radius=r+wave(W,a)*(R-r)/D;P.push(s*hw*q,Math.cos(a)*radius,Math.sin(a)*radius);Q.push(u,v);}}for(let i=0;i<n;i++)for(const j of[0,1]){const a=o+i*3+j;ix.push(a,a+1,a+3,a+3,a+1,a+4);}}
  const normals=[];
  for(let i=0;i<P.length;i+=3)normals.push(Math.sign(P[i]),0,0);

@@ -33,9 +33,11 @@ try {
     GC.room.run(4, .1);
   });
   assert.deepEqual(await purse(), [START_CHANGE - priceOf('spectre'), ['spectre']]);
+  assert.equal(await page.evaluate(()=>GC.S.wh.spectre),'roadAlloy');
   await page.keyboard.press('Escape');
   await simulate();
   assert.equal(await page.evaluate(() => !!GC.ride && !GC.room.open), true);
+  assert.equal(await page.evaluate(()=>GC.bike.wheels),'roadAlloy');
   assert.deepEqual(errors, []);
   console.log('First bike purchase and simulated ride passed');
 } finally {

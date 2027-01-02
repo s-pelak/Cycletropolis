@@ -5,10 +5,26 @@
 - `task/bike-prototypes` from `origin/main` at `5de2db9`. Local review:
   `shots/review.html` (ignored, keep the PNGs alongside it). Preview:
   `dist/GrandCyclissimo.html`, SHA-256
-  `c45a6be00c87a79c23432411dd82832b40c966d76f0d2eb60cda5aa45340bf51`.
+  `72be63741859df4ad0c08ffbe9ff772d360af960794b668e99792075e37d91fe`.
   Tracked download unchanged. `shots/Bike-Catalog.html` is a standalone
-  review of 112 builds and 147 entries including stock across 16 categories.
+  review of 112 builds and the Tune categories, predating the latest
+  drivetrain changes. Current: `shots/ring-review.png`, `shots/cass-review.png`.
   Regenerate with `shots/catalog.mjs` then `shots/pack-catalog.mjs` (Chrome).
+- `npm run test:fleet` (set CHROME) checks 112 builds and 38 wheelsets.
+  `shots/fleet.csv` records factory equipment, cockpit, crank, derailleur
+  and clearance review. Updated chainlines, BB shells and stay sections
+  cleared all 85 pitch-circle crossings. Zero sampled clearance flags.
+  Check tyre envelopes, oval rings, pivot hardware and actual ride GPU
+  cost separately. The sweep checks painted frame geometry only.
+  `shots/fleet-upgrades.json`: 7,027 individual fits passed. Tea Line's
+  hub gear excludes cassette, derailleur and pulley options.
+- Factory alloy below 1,500 Spare Change, carbon from 1,500 (upper Mid).
+  Both unmarked, neutral stats. New purchases store the wheel by bike
+  in `settings.wh`. Legacy discipline entries remain fallbacks. Factory
+  sets stay specific to each bike; purchased wheels remain reusable.
+  Group, brake and saddle choices include inferred tier matches. S5,
+  Áspero, Epic World Cup and Tarmac specs informed the selection. No
+  complete manufacturer-by-manufacturer verification or economy rebalance.
 - Tune now offers 5 disc brake kits and 3 saddles. Prices are provisional,
   ride stats neutral. Uses existing part ownership and fit save fields.
   Motif is standard on Meh. Drop-bar kits retain the groupset controls.
@@ -19,12 +35,16 @@
   112 and both wheels of 32 sets. Rim widths estimated by family. Wavy
   profiles align with spoke ends, valves and lettering. Check real GPU
   performance and individual tube shapes before promoting.
-- Hub prints share the rim atlas on both wheels. Stock uses the wheel maker
+- Hub prints share the rim atlas on both wheels. Branded sets use the wheel maker
   as a proxy. Ceramic bearings retain that shell and add a bearing mark.
   See `shots/brands.png`. Tune centers the camera on the front axle.
   Of 37 MTB builds only Meh and C-Works Meh use the integrated cockpit.
-  Detailed crank arms remain specific to those two; the three prototypes
-  and their premium versions have the new derailleur geometry.
+  All geared derailleur builds now use the detailed linkage. MTB cranks
+  use direct mounts; road and gravel use maker-specific spiders. The
+  shared parts material has a transmission variant for machined teeth and
+  view-dependent oil-slick metal. Check individual era and group matches.
+  Next: Five and Loin fork, tubes and cockpit distinctions, then remaining
+  photo comparisons and decal placement. No individual sign-off yet.
 - Asphalt, Cumference and Meh use measured stack, reach and wheelbase with
   shared rider crank height and wheel radius. Original Capitalized and Sirvélo
   artwork is shared across their ranges. Fork and stay printing is opt-in
@@ -48,10 +68,10 @@
 - Meh has Motif levers and calipers, hose boots, a top cap and socket
   heads that follow bolt colors. Measured frames now carry the down tube
   into the head tube. See `shots/joints.png` for the three junctions.
-- `node test/bike-upgrades.mjs` (set CHROME) checks 161 part fits across
+- `node test/bike-upgrades.mjs` (set CHROME) checks part fits across
   the prototypes for distinct mesh/material or decal data and restoration
-  of stock, plus oval chain animation with upgraded cages. Wheelsets are
-  separate. A data difference does not prove visibility from every view.
+  of stock, plus oval chain animation with upgraded cages and wheel changes.
+  A data difference does not prove visibility from every view.
   Hub and cup finishes are inferred. Oval wrap is a visual approximation;
   gearing and existing prices and stats are unchanged.
 - Shared changes: RockSocks/Wolv lettering, straight conventional MTB fork
@@ -60,7 +80,7 @@
   generation choices are in `electronicGroup` and `componentTier` in
   `src/garage.js`. Dream stock groups all resolve to high. C-Works Meh
   uses the silver/graphite Double-X finish. Frame paint sheen matching
-  remains open. No changes to tire stats or save format.
+  remains open. No changes to tire stats.
 - Display staging: `displayPhase` aligns the forward drive arm with the
   rear axle to pivot/BB line. Tire lettering centers on the valve on both
   faces and spins with the wheel. See `shots/valves.png` and `shots/xc-side.png`.
@@ -69,7 +89,7 @@
   `shots/sidewall-fix.png` compares black and cream Thunder Blurt tires.
 - Garage test passed preview, purchase, reload and fitting options across
   three disciplines. A missing tire grade now leaves the tread label blank.
-  Save and persistence tests passed. Chrome decoded all 259 gallery images.
+  Save and persistence tests passed.
 - Build, syntax, lint, fast tests, Chrome menu, Showcase and a Meh ride
   render passed. Meh display / ride / distant: 145408 / 119526 / 17034
   triangles, 27 / 27 / 7 draws (main near 118208). Asphalt and Cumference
