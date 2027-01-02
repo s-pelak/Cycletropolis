@@ -1,5 +1,84 @@
 # Current handoff
 
+## Bike prototypes
+
+- `task/bike-prototypes` from `origin/main` at `5de2db9`. Local review:
+  `shots/review.html` (ignored, keep the PNGs alongside it). Preview:
+  `dist/GrandCyclissimo.html`, SHA-256
+  `c45a6be00c87a79c23432411dd82832b40c966d76f0d2eb60cda5aa45340bf51`.
+  Tracked download unchanged. `shots/Bike-Catalog.html` is a standalone
+  review of 112 builds and 147 entries including stock across 16 categories.
+  Regenerate with `shots/catalog.mjs` then `shots/pack-catalog.mjs` (Chrome).
+- Tune now offers 5 disc brake kits and 3 saddles. Prices are provisional,
+  ride stats neutral. Uses existing part ownership and fit save fields.
+  Motif is standard on Meh. Drop-bar kits retain the groupset controls.
+  References for saddle profiles: Volt, Tempo Argo and Power. Brake families:
+  Dura-Ace, Red HRD, XTR Trail, Motive Ultimate and Tech 4 V4. Dimensions
+  and finishes are approximations. Individual reference review remains open.
+- 85 builds use the continuous down tube. Checked frame attributes for all
+  112 and both wheels of 32 sets. Rim widths estimated by family. Wavy
+  profiles align with spoke ends, valves and lettering. Check real GPU
+  performance and individual tube shapes before promoting.
+- Hub prints share the rim atlas on both wheels. Stock uses the wheel maker
+  as a proxy. Ceramic bearings retain that shell and add a bearing mark.
+  See `shots/brands.png`. Tune centers the camera on the front axle.
+  Of 37 MTB builds only Meh and C-Works Meh use the integrated cockpit.
+  Detailed crank arms remain specific to those two; the three prototypes
+  and their premium versions have the new derailleur geometry.
+- Asphalt, Cumference and Meh use measured stack, reach and wheelbase with
+  shared rider crank height and wheel radius. Original Capitalized and Sirvélo
+  artwork is shared across their ranges. Fork and stay printing is opt-in
+  per frame. Only Asphalt gets a frame brand on its fork. Meh uses the
+  recessed World Cup shock layout and a seatstay inscription. Cumference's
+  model label on top is an inference; its side profile shows only the brand.
+  Prioritize showroom realism, accurate silhouettes, finishes and decal
+  locations over tiny controls and fasteners. Other frames remain for later.
+- The three rear mechanisms have distinct housings, guards and linkage
+  profiles. Upgrades share the frame's linkage, with maker-specific covers,
+  finishes, model lettering and pulley options. Pulley sizes are estimates.
+  `node test/bike-clearance.mjs`
+  samples frame clearance against crank/ring sweeps, chain length and
+  layout dimensions. All three passed; this is not an all-parts collision test.
+- MTB refinement: `src/xc.js` supplies the integrated cockpit, computer,
+  short saddle, cage, bottle and cranks. Meh uses a rigid post and external
+  binder, revised seat junction, direct-mount ring and distinct finishes.
+  Preserve riding detail near main; spend extra geometry in the showroom.
+  The close-up gallery starts on Meh. Its display shader adds brushed
+  steel and rubber.
+- Meh has Motif levers and calipers, hose boots, a top cap and socket
+  heads that follow bolt colors. Measured frames now carry the down tube
+  into the head tube. See `shots/joints.png` for the three junctions.
+- `node test/bike-upgrades.mjs` (set CHROME) checks 161 part fits across
+  the prototypes for distinct mesh/material or decal data and restoration
+  of stock, plus oval chain animation with upgraded cages. Wheelsets are
+  separate. A data difference does not prove visibility from every view.
+  Hub and cup finishes are inferred. Oval wrap is a visual approximation;
+  gearing and existing prices and stats are unchanged.
+- Shared changes: RockSocks/Wolv lettering, straight conventional MTB fork
+  lowers, tire printing, three MTB and three gravel tread patterns, cable
+  routing by fitted group, and three drivetrain finish tiers. The current
+  generation choices are in `electronicGroup` and `componentTier` in
+  `src/garage.js`. Dream stock groups all resolve to high. C-Works Meh
+  uses the silver/graphite Double-X finish. Frame paint sheen matching
+  remains open. No changes to tire stats or save format.
+- Display staging: `displayPhase` aligns the forward drive arm with the
+  rear axle to pivot/BB line. Tire lettering centers on the valve on both
+  faces and spins with the wheel. See `shots/valves.png` and `shots/xc-side.png`.
+- Sidewall colors use a dedicated casing marker. `test/bike-clearance.mjs`
+  checks both wheels for unintended changes outside the cream sidewalls;
+  `shots/sidewall-fix.png` compares black and cream Thunder Blurt tires.
+- Garage test passed preview, purchase, reload and fitting options across
+  three disciplines. A missing tire grade now leaves the tread label blank.
+  Save and persistence tests passed. Chrome decoded all 259 gallery images.
+- Build, syntax, lint, fast tests, Chrome menu, Showcase and a Meh ride
+  render passed. Meh display / ride / distant: 145408 / 119526 / 17034
+  triangles, 27 / 27 / 7 draws (main near 118208). Asphalt and Cumference
+  are at 108–114k / 90–97k / ~14k, 25 / 25 / 7 draws.
+  Software rendering; hardware FPS unverified.
+  `npm test` passed the fast suite, then failed Tipping Point Classic;
+  repeated with `node test/race.mjs 3` and reproduced with unmodified
+  baseline sources on Node 26. No race changes.
+
 ## Showcase on current main
 
 - Worktree `showcase-current`, `task/showcase-current` from remote main

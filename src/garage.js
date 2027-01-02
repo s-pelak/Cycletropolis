@@ -58,7 +58,7 @@ const F0={
   ro:1.04,
   rings:[37,50],
   bl:'Does everything well and will tell you so. A curved fin of a seat tube hugs the back wheel.',
-  sh:{lay:'asphalt',dn:[.0235,.026],tt:[.0165,.015],st:[.0145,.018],ss:.2,fk:[.012,.02],ht:.03},
+  sh:{lay:'asphalt',chainline:-.052,modelOn:'seatBack',forkMark:true,stayMark:true,dn:[.0235,.026],tt:[.0165,.015],st:[.0145,.018],ss:.2,fk:[.012,.02],ht:.03},
   paint:[
    pt('#f4f4f1','#d8dbde','#17191c',{n:'Gloss Ego',f:'gloss'}),
    pt('#9aa2aa','#6d757d','#17191c',{n:'Satin Shareholder',f:'satin'}),
@@ -405,7 +405,7 @@ const F0={
   ro:1.05,
   rings:[46],
   bl:'Very round wheels, very wide roads. Nobody at the table has ever ridden all the way around.',
-  sh:{lay:'cumference',dn:[.0235,.026],tt:[.0165,.015],st:[.0145,.018],ss:.2,fk:[.012,.02],ht:.03},
+  sh:{lay:'cumference',chainline:-.052,modelOn:'top',topMark:true,flipChip:true,dn:[.0235,.026],tt:[.0165,.015],st:[.0145,.018],ss:.2,fk:[.012,.02],ht:.03},
   paint:[
    pt('#e9ecef','#c3ced6','#a3b02a',{n:'Morning Frost',f:'gloss',s:'speck',c:'#d7dee3'}),
    pt('#6fa52c','#2c4a20','#f3f1e2',{n:'Dragon Scale',f:'glitter',s:'rise',c:'#d9ec7a'}),
@@ -571,7 +571,7 @@ const F0={
   sm:.97,
   ro:.99,
   bl:'A race bike with a cupboard in the frame. Light, quick and only a little smug.',
-  sh:{lay:'meh',dn:[.03,.036],tt:[.017,.02],st:[.017,.02],ss:.1,rear:'flex',trav:.12},
+  sh:{lay:'meh',xcKit:true,chainline:-.055,modelOn:'seatStay',stayMark:true,dn:[.03,.036],tt:[.017,.02],st:[.017,.02],ss:.1,rear:'flex',trav:.12},
   paint:[
    pt('#5a6d88','#46566e','#dfe5ea',{n:'Overcast',f:'pearl',sh:['#5a6d88','#7088a8','#4d5a78']}),
    pt('#d23f7f','#a82a62','#ffe3ee',{n:'Pink Slip',f:'metal'}),
@@ -2985,6 +2985,11 @@ export const TIRES={
 // the tires a bike leaves the shop on: mountain bikes get them by how much travel they have
 const travel=f=>{const t=f.sh.trav??.13;return t<.13?'xc':t<=.16?'trail':'enduro';};
 export const HOUSE={road:['House Rubber','all'],gravel:['House Rubber Knobbly','mixed'],mtb:['House Rubber Trail',''],fat:['House Rubber Balloon','fat']};
+// Visual specification of the fitted generation. A single speed has no
+// shifter; this flag only controls the shift housing on geared bikes.
+export const electronicGroup=name=>/^SCRAM |^Shimmyno (Durable-Ace|Ultimato|XTRA)$|^Champagnolo Super Wretched$/.test(name);
+export const componentTier=name=>/Double-X Seagull|XTRA|Rouge|Durable-Ace|Super Wretched|Eek-ar/.test(name)?'high':
+ /G-Whiz Seagull|SLEX|Farce|Ultimato|Chorus Line|GRRX/.test(name)?'mid':'low';
 export const houseTire=k=>{const f=FRAMES[k],h=HOUSE[f.fat?'fat':f.t],u=f.fat?'fat':f.t==='mtb'?travel(f):h[1];return{...TIRES.stock,n:h[0],use:undefined,...(f.t==='mtb'?{grade:u}:{use:u})};};
 // what the ride physics needs to know about the tires that are on
 export function rubber(k,kind='stock'){const m=FRAMES[k].t==='mtb',t=kind!=='stock'&&TIRES[kind]||houseTire(k),grade=t.grade||(m?t.grade2:0),use=t.use||(m?0:'mixed'),[w,g]=WET[m&&grade||use||grade];return{use:use||0,grade:m&&grade||0,w:t.w??w,g:t.g??g};}

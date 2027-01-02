@@ -73,9 +73,12 @@ export const LAY={
   more:[[[-.055,.478,.022,.019],[.01,.462,.015,.018],[.065,.45,.013,.019],[.13,.462,.024,.022]],[[.21,.61,.02,.02],[.168,.617,.012,.018]]],sh:[[.165,.62],[-.018,.532]],coil:'#ff6a1f',res:-1,yoke:[-.018,.532,-.078,.506],rk:[{p:[[-.078,.512],[-.018,.53]],r:2,piv:[[-.078,.512],[-.022,.529]]},{p:[[-.082,.474],[-.02,.468]],r:0,piv:[[-.082,.474]]}],
   ss:[[-.08,.505,.015],[-.17,.462,.015],[-.36,.38,.013],[-.42,.35,.014]],cs:[[-.09,.312,.021],[-.16,.31,.016],[-.39,.306,.0145]],post:'#17191c',fork:['#b8823a','#ff6a1f'],lowers:1},
  // shock tucked up under a slim top tube, bent seat tube, whisker-thin stays that flex instead of pivoting
- meh:{bb:[-.03,.305],f:.687,ht:[[.42,.858],[.465,.785]],tt:[[-.07,.632,.026,.018],[-.02,.638,.018,.019],[.1,.698,.0185,.021],[.25,.768,.019,.022],[.36,.818,.026,.023],[.425,.826,.032,.022]],dt:[[0.43,0.83,0.034],[0.357,0.767,0.031],[0.12,0.381,0.031],[0.03,0.325,0.025],[-0.02,0.312,0.028]],st:[[-.085,.69,.019,.0175],[-.055,.62,.021,.018],[-.03,.555,.021,.018],[-.008,.49,.0195,.018],[-.01,.42,.0185,.019],[-.022,.335,.026,.028]],
-  web:[[[.1,.697],[.128,.692],[.143,.678],[.16,.7],[.2,.733],[.19,.75]]],wt:.022,sh:[[.138,.69],[-.005,.592]],slim:1,yoke:[-.005,.592,-.07,.553],rk:[{p:[[-.085,.556],[-.05,.552],[-.01,.545]],r:2,piv:[[-.085,.556],[-.01,.545]]}],
-  ss:[[-.085,.556,.0085],[-.2,.5,.0068],[-.36,.41,.0085],[-.42,.36,.014]],cs:[[-.07,.336,.02],[-.14,.335,.014],[-.39,.342,.012]],post:'#17191c',fork:['#1b1d20','#141619'],bottle:1},
+ meh:{bb:[-.02,.285],base:1.15,f:.704,ht:[[.42,.885],[.4579,.7979]],
+  tt:[[-.124,.656,.019,.019],[-.059,.659,.021,.021],[.13,.744,.019,.021],[.285,.812,.017,.021],[.365,.848,.022,.023],[.42,.864,.027,.023]],
+  dt:[[.42,.84,.031],[.372,.76,.029],[.081,.325,.029],[.052,.307,.025],[-.02,.285,.029]],
+  st:[[-.136,.7,.018,.0175],[-.095,.554,.017,.017],[-.049,.393,.017,.018],[-.02,.285,.027,.028]],
+  sh:[[.158,.744],[-.014,.659]],slim:1,shc:'#383f45',rk:[{p:[[-.077,.598],[-.014,.659]],r:2,piv:[[-.077,.598],[-.014,.659]]}],
+  ss:[[-.077,.598,.01],[-.158,.551,.008],[-.382,.408,.009]],cs:[[-.024,.332,.015],[-.112,.332,.018],[-.29,.336,.016],[-.41,.34,.013]],piv:[-.024,.332],post:'#17191c',fork:['#363a40','#141619'],bottle:1},
  // nowhere to be seen: the shock hides in a swollen seat tube over the cranks
  fizzle:{bb:[-.03,.305],f:.656,ht:[[.4,.845],[.438,.775]],tt:[[-.05,.625,.022,.018],[0,.65,.0125,.02],[.12,.712,.0105,.021],[.26,.782,.0125,.022],[.35,.818,.021,.023],[.4,.82,.03,.022]],dt:[[0.43,0.83,0.034],[0.33,0.76,0.034],[0.078,0.41,0.036],[-0.02,0.315,0.036]],st:[[-.088,.69,.019,.0185],[-.062,.625,.022,.019],[-.03,.555,.024,.024],[.0,.485,.029,.031],[.012,.42,.036,.035],[-.005,.345,.036,.035]],
   web:[[[.0,.45],[.05,.42],[.12,.42],[.06,.34],[-.02,.33]]],wt:.056,rk:[{p:[[-.08,.472],[-.043,.452]],r:0,piv:[[-.08,.472]],big:[-.043,.452]}],
@@ -186,12 +189,14 @@ export const LAY={
  steel:{bb:[-.025,.3],f:.65,ht:[[.415,.862],[.448,.76]],tt:[[-.13,.72,.015,.0145],[.15,.775,.0145,.0145],[.425,.83,.0165,.016]],dt:[[.44,.78,.0185,.018],[.2,.52,.018,.018],[-.02,.305,.019,.022]],st:[[-.145,.775,.0145,.0145],[-.09,.56,.0145,.0145],[-.028,.32,.017,.02]],hard:1,round:1,ss:[[-.1195,.7315,.0082],[-.18,.66,.0078],[-.36,.42,.0072],[-.42,.355,.009]],cs:[[-.04,.302,.0115],[-.13,.31,.0105],[-.39,.336,.0088]],post:'#c9ced1',fork:['#c9ced1','#17191c'],bottle:1},...RLAY};
 // measured bikes sit a little differently over their cranks. This slides each one so the feet and the back wheel line up with ours
 const REAR=-.43,B0=[-.02,.285];
-// A real down tube is one dead straight run with at most one bend, low down. The curve you see up at the head is a molded corner, so it gets its own piece
+// Carry the down tube into the head tube before blending the molded corner.
 const cross=(a,b,c,d)=>{const u=[b[0]-a[0],b[1]-a[1]],v=[d[0]-c[0],d[1]-c[1]],w=u[0]*v[1]-u[1]*v[0];if(Math.abs(w)<1e-6)return null;const t=((c[0]-a[0])*v[1]-(c[1]-a[1])*v[0])/w;return[a[0]+u[0]*t,a[1]+u[1]*t];};
 function straight(L,h,b){const d=L.dt;if(L.hard&&!L.rd){const e=d.at(-1),t=h(.3),w=d[1];L.dt=[[...t,w[2],w[3]],[e[0]+(t[0]-e[0])*.2,e[1]+(t[1]-e[1])*.2,w[2],w[3]],e];return;}let m=1,q=0;for(let i=2;i<d.length;i++){const l=Math.hypot(d[i][0]-d[i-1][0],d[i][1]-d[i-1][1]);if(l>q){q=l;m=i;}if(i===2&&l>.15)break;}const A=d[m],B=d[m-1],n=d.length,hw=B[3],t=L.tt.at(-3),T=L.tt.at(-1),H=cross(A,B,h(0),h(1)),J=cross(A,B,t,T),up=!H||(J&&J[1]<H[1])?J:H,k=.9,E=[A[0]+(up[0]-A[0])*k,A[1]+(up[1]-A[1])*k,B[2],hw];
  const low=d.slice(m);let kink=L.keep?null:cross(A,B,d[n-2],d[n-1]);if(kink&&(kink[1]>A[1]+.02||kink[1]<d[n-1][1]-.01||kink[0]<d[n-1][0]))kink=null;
- const at=k=>[A[0]+(E[0]-A[0])*k,A[1]+(E[1]-A[1])*k,B[2],hw];L.neck=[[...h(.24),.03*b,.0235],[...at(.8).slice(0,2),B[2],hw*.98],[...at(.45).slice(0,2),B[2]*.96,hw*.96]];
- L.dt=[E,...(kink?[[kink[0],kink[1],(A[2]+d[n-1][2])/2,A[3]],d[n-1]]:low)];if(L.dt.length<3)L.dt.splice(1,0,at(.2));}
+ const at=k=>[A[0]+(E[0]-A[0])*k,A[1]+(E[1]-A[1])*k,B[2],hw];
+ L.dt=[E,...(kink?[[kink[0],kink[1],(A[2]+d[n-1][2])/2,A[3]],d[n-1]]:low)];if(L.dt.length<3)L.dt.splice(1,0,at(.2));
+ L.dt.unshift([...h(.24),.03*b,.0235]);
+ L.continuousHead=true;}
 // head angle in degrees, and how far the front axle sits ahead of the steering line in metres. Road bikes are 73 unless they say so
 const HEAD={fatbike:69,mcDone:73.5,five:73.5,loin:73.2,superSaga:72.8,aerodent:73.5,rehabRc:72.5,spectre:72.8,drip:72.3,supreme:73.5,macrell:72.5,crawlspace:73.5,alibi:72,division:72.7,thunderer:73.3,adorca:73.4,yTho:73.2,improper:73.4,nda9:73,sourGrapes:73.2,
  gist:71,tollBooth:71.5,cumference:72,runestone:70,chzl:71.5,remainder:72,crust:71.8,peacepigeon:70.8,wraith:70.5,waitlist:69.5,nodOff:69.8,queso:71,sardeen:71.3,biscuit:69.6,cowPie:70.5,latte:71.2,bank:71,down:71.7,basement:70.5,hallPass:69.7,objection:71.5,gnocchi:70.3,roundTrip:71,grillo:71.4,terramisu:70.6,
@@ -207,7 +212,16 @@ export function layout(id){const L=LAY[id];if(!L)return null;if(L.T)return L;con
  // The rider and the wheels stay put, so the head tube goes where a real one would be: on a line at the right angle, the right distance behind the axle
  {const T0=L.T,A=T0(...L.ht[0]),B=T0(...L.ht[1]),r=(HEAD[id]||73)*Math.PI/180,o=OFF[id]||(L.rd?HEAD[id]<72?.049:.045:.044),m=(A.z-B.z)/(A.y-B.y),zo=y=>B.z+(y-B.y)*m,zn=y=>L.FRONT.z-o/Math.sin(r)-(y-.34)/Math.tan(r);
   L.T=(z,y,x=0)=>{const v=T0(z,y,x),h=Math.min(A.y+.03,Math.max(B.y-.06,v.y)),q=zo(h);v.z+=(zn(h)-q)*Math.min(1,Math.max(0,(v.z+.05)/(q+.05)));return v;};}
- L.HT=L.T(...L.ht[0]);L.HB=L.T(...L.ht[1]);L.ST=L.T(L.st[0][0],L.st[0][1]);const a=L.HT.clone().sub(L.HB).normalize();L.ax=a;L.BAR=L.rd?V(0,.903,.532):L.HT.clone().addScaledVector(a,.05).add(V(0,.012,.045));return L;}
+ // Measured drawings already use the rider's crank origin. Keep their stack,
+ // reach and wheelbase instead of stretching them to the generic axle pair.
+ if(L.base){
+  L.T=(z,y,x=0)=>V(x,y,z);
+  L.FRONT=V(0,.34,L.f);
+  L.REAR=V(0,.34,L.f-L.base);
+ }
+ L.HT=L.T(...L.ht[0]);L.HB=L.T(...L.ht[1]);L.ST=L.T(L.st[0][0],L.st[0][1]);const a=L.HT.clone().sub(L.HB).normalize();L.ax=a;L.BAR=L.rd?V(0,.903,.532):L.HT.clone().addScaledVector(a,.05).add(V(0,.012,.045));
+ if(id==='meh')L.BAR=L.HT.clone().addScaledVector(a,.029).add(V(0,.009,.069));
+ return L;}
 // the straight part of a tube, for lettering
 export const line=(L,k)=>{let q=[0,0,0];const P=L[k];const a=1,e=k==='tt'?P.length-1:P.length;for(let i=a;i<e;i++){const d=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);if(d>q[0])q=[d,i-1,i];}const at=p=>L.T(p[0],p[1]);return[at(P[q[1]]),at(P[q[2]]),(P[q[1]][3]+P[q[2]][3])/2,(P[q[1]][2]+P[q[2]][2])/2];};
 // Excalibutter: half a fork, on purpose. One fat tube on the left, clamped at the crown, with a thin shiny leg sliding out of the bottom
@@ -222,7 +236,16 @@ export function lefty(t,F,HB,a,[gc,lc],r=.03){const {p,pl,rod,cyl,mats:{RUB,ALU,
  p.push(pl([at(0),at(.1),at(.4),at(.6)],{w:[[0,r*.86],[.2,r],[.7,r],[1,r*.8]],f:[[0,r*.9],[.2,r*1.05],[.7,r],[1,r*.8]],e:2.1,n:12,s:26},lc,GLO),rod(at(0),at(-.03),r*.78,'#2b2f33',{seg:24},ALU),rod(at(-.03),at(-.038),r*.42,'#2f86e0',{seg:18},ALU),rod(at(.6),at(.625),r*.84,'#2b2f33',{seg:24},RUB),rod(at(.62),at(.93),r*.6,gc,{seg:24},[1,.12]));
  p.push(pl([at(.9),at(.97),V(X-.004,F.y,F.z-.004),V(X-.004,F.y-.012,F.z+.008)],{w:[[0,.017],[1,.016]],f:[[0,.021],[.6,.024],[1,.014]],e:2.6,n:10,s:18},lc,GLO),rod(V(X+.012,F.y,F.z),V(-.03,F.y,F.z),.0105,'#c9ced1',{seg:18},ALU),rod(V(X+.012,F.y,F.z),V(X+.02,F.y,F.z),.0145,'#2b2f33',{seg:18},ALU));}
 // a suspension fork, in numbers: the middle of its crown, and where each leg starts and ends. Right (drive side) leg first
-export function forkOf(L){const a=L.ax,F=L.FRONT,cz=L.HB.clone().addScaledVector(a,-.03),fo=F.clone().sub(cz).dot(V(0,-a.z,a.y))-.018,R=L.round?.0135:L.sus?.0152:L.dc?.0195:.0172;return{cz,fo,legs:[-1,1].map(s=>{const top=V(s*.0635,cz.y-a.z*fo,cz.z+a.y*fo),end=V(s*.061,F.y+a.z*.018,F.z-a.y*.018);return{s,R,top,end,mid:top.clone().lerp(end,L.sus?.2:.36)};})};}
+export function forkOf(L){
+ const a=L.ax,F=L.FRONT,cz=L.HB.clone().addScaledVector(a,-.03);
+ const straight=!L.rd&&!L.rigid&&!L.round&&!L.lefty&&!L.truss&&!L.rfork;
+ const offset=straight?.006:.018,fo=F.clone().sub(cz).dot(V(0,-a.z,a.y))-offset;
+ const R=L.round?.0135:L.sus?.0152:L.dc?.0195:.0172;
+ return{cz,fo,straight,legs:[-1,1].map(s=>{
+  const top=V(s*.0635,cz.y-a.z*fo,cz.z+a.y*fo),end=V(s*(straight?.0635:.061),F.y+a.z*offset,F.z-a.y*offset);
+  return{s,R,top,end,mid:top.clone().lerp(end,L.sus?.2:.36)};
+ })};
+}
 // t is the frame kit from bikekit.js
 export function mtbFrame(L,t){const {l,p,loft,pl,rl,fin,plate,blobby,cyl,rod,ball,K,mats:{CARB,RUB,ALU,BLK,GLO},n_}=t,E=L.e||(L.round?2:2.9),T=L.T,dk='#17191c',mt='#c9ced1',T2=(z,y)=>{const v=T(z,y);return[v.y,v.z];},fr=k=>L.dark?.includes(k)?1:0,J={},molded=E>2.5;
  const run=P=>bend(P.map(([z,y])=>T(z,y)),P.map(c=>[c[2],c[3]]),L.k||.42),tube=(P,role,o={})=>{const [q,c]=run(P),n=q.length,key=j=>c.map((v,i)=>[i/(n-1),v[j]]);l.push(rl(loft(q,{w:key(1),f:key(0),e:o.e||E,n:o.n||Math.max(8,n-1),s:20}),role));};
@@ -232,17 +255,34 @@ export function mtbFrame(L,t){const {l,p,loft,pl,rl,fin,plate,blobby,cyl,rod,bal
  // webs: solid molded corners
  for(const W of L.web||[])if(!molded||W.some(c=>c[1]>=.5))l.push(rl(plate(blobby(W.map(c=>T(...c)),5),L.wt||.034,.005),0));
  // smooth joints at the head tube, the seat and the cranks
- if(molded){const cell=.006/Math.max(.42,n_(100)/100),X=run(L.dt),Y=run(L.tt),Z=run(L.st),hd=[[L.HB,L.HT],L.hd?[[L.hd,.0265],[L.hd*.94,.0255]]:[[.031,.0265],[.027,.0255]],.0032,L.rd?.03:.02],nk=L.neck?[[...run(L.neck),0,.001]]:[],w=(L.web||[]).length;
-  l.push(rl(joint(L.HB.clone().lerp(L.HT,.5).add(V(0,-.015,-.05)),.15,[X,...nk,Y,hd],L.fil||.05,cell,[[L.HT.clone().addScaledVector(a,-.001),a],[L.HB.clone().addScaledVector(a,.001),a.clone().negate()]],E),0));
-  l.push(rl(joint(Y[0][0].clone().add(V(0,0,.01)),.1,[Z,[[Y[0][0].clone().lerp(Y[0].at(-1),.07),...Y[0].slice(2)],Y[1].slice(1)]],L.sk||.04,cell,null,E),fr('st')));l.push(rl(joint(Z[0].at(-1).clone().add(V(0,.03,.02)),w?.17:.12,[X,fr('st')!==fr('dt')?[...Z,.004]:Z,...(L.web||[]).filter(W=>W.every(c=>c[1]<.5)).map(W=>[W.map(c=>T(...c)),0,(L.wt||.034)/2,.02])],.045,cell,null,E),fr('dt')));}
+ if(molded){const cell=.006/Math.max(.42,n_(100)/100),X=run(L.dt),Y=run(L.tt),Z=run(L.st),hd=[[L.HB,L.HT],L.hd?[[L.hd,.0265],[L.hd*.94,.0255]]:[[.031,.0265],[.027,.0255]],.0032,L.rd?.03:.02],w=(L.web||[]).length;
+  const ends=[[L.HT.clone().addScaledVector(a,-.001),a]];
+  if(!L.base&&!L.continuousHead)ends.push([L.HB.clone().addScaledVector(a,.001),a.clone().negate()]);
+  else hd[0][0]=L.HB.clone().addScaledVector(a,.03);
+  l.push(rl(joint(L.HB.clone().lerp(L.HT,.5).add(V(0,-.015,-.05)),.15,[X,Y,hd],L.fil||.05,cell,ends,E),0));
+  const top=t.xc?Y:[[Y[0][0].clone().lerp(Y[0].at(-1),.07),...Y[0].slice(2)],Y[1].slice(1)];
+  l.push(rl(joint(Y[0][0].clone().add(V(0,0,.01)),.1,[Z,top],t.xc?.022:L.sk||.04,cell,null,E),fr('st')));l.push(rl(joint(Z[0].at(-1).clone().add(V(0,.03,.02)),w?.17:.12,[X,fr('st')!==fr('dt')?[...Z,.004]:Z,...(L.web||[]).filter(W=>W.every(c=>c[1]<.5)).map(W=>[W.map(c=>T(...c)),0,(L.wt||.034)/2,.02])],.045,cell,null,E),fr('dt')));}
  if(L.brk)p.push(fin(K.paint(plate(blobby(L.brk.map(c=>T(...c)),5),.03,.003),'#17191c'),CARB));
  // stays
  // how far out a stay has to be to miss the tire, for a point on its middle line and its half width
- const clear=(v,w)=>{const tw=t.tw,d=Math.hypot(v.y-.34,v.z-REAR)-(.342-tw),q=(tw+.0045)**2-d*d;if(q<=0)return v;const n=Math.sqrt(q)+w;if(Math.abs(v.x)<n)v.x=Math.sign(v.x)*n;return v;};
- const wide=.0585+(L.fat||0),xs=L.fat?z=>{const u=Math.min(1,Math.max(0,(-.03-z)/.07));return .04+(wide-.04)*u*u*(3-2*u);}:z=>{const u=Math.min(1,Math.max(0,(-.06-z)/.3));return .0365+(wide-.0365)*u*u*(3-2*u);},stay=(P,role,col)=>{for(const s of[-1,1]){const q=[...P.map(c=>{const v=T(c[0],c[1]);v.x=s*(L.hard&&c[0]>-.12?(P===L.cs?L.fat?xs(c[0]):.026:.012):xs(c[0]));return v;}),V(s*wide,.342,-.43)],[qq,cc]=bend(q,[...P.map(c=>[c[2],L.round||L.e<2.5?c[2]:Math.min(.0105,c[2]*.72)]),[P.at(-1)[2],.0065]],L.k||.42),n=(qq.forEach((v,i)=>clear(v,cc[i][1])),qq.length),o={w:cc.map((v,i)=>[i/(n-1),v[1]]),f:cc.map((v,i)=>[i/(n-1),v[0]]),e:L.e<2.5||L.round?2:3,n:n-1,s:14};col?p.push(pl(qq,o,col,CARB)):l.push(rl(loft(qq,o),role));}};
- if(L.rd){for(const s of[-1,1]){const q=roadStays(L,V),[qq,cc]=bend(q.map(([v,,x])=>V(s*x,v.y,v.z)),q.map(c=>[c[1],Math.min(.0095,c[1]*.8)]),.4),n=(qq.forEach((v,i)=>clear(v,cc[i][1])),qq.length);l.push(rl(loft(qq,{w:cc.map((v,i)=>[i/(n-1),v[1]]),f:cc.map((v,i)=>[i/(n-1),v[0]]),e:2.6,n:n-1,s:14}),L.sbk?1:0));}}else if(!L.space)stay(L.ss,L.dark?.includes('ss')?1:L.sbk?1:0);stay(L.cs,L.sbk||L.dark?.includes('cs')?1:0,L.csx);
+ const rear=L.REAR?.z??REAR;
+ const clear=(v,w)=>{const tw=t.tw,d=Math.hypot(v.y-.34,v.z-rear)-(.342-tw),q=(tw+.0045)**2-d*d;if(q<=0)return v;const n=Math.sqrt(q)+w;if(Math.abs(v.x)<n)v.x=Math.sign(v.x)*n;return v;};
+ const wide=.0585+(L.fat||0),xs=L.fat?z=>{const u=Math.min(1,Math.max(0,(-.03-z)/.07));return .04+(wide-.04)*u*u*(3-2*u);}:z=>{const u=Math.min(1,Math.max(0,(-.06-z)/.3));return .0365+(wide-.0365)*u*u*(3-2*u);},stay=(P,role,col)=>{for(const s of[-1,1]){const q=[...P.map(c=>{const v=T(c[0],c[1]);v.x=s*(L.hard&&c[0]>-.12?(P===L.cs?L.fat?xs(c[0]):.026:.012):xs(c[0]));return v;}),V(s*wide,.342,rear)],[qq,cc]=bend(q,[...P.map(c=>[c[2],L.round||L.e<2.5?c[2]:Math.min(.0105,c[2]*.72)]),[P.at(-1)[2],.0065]],L.k||.42),n=(qq.forEach((v,i)=>clear(v,cc[i][1])),qq.length),o={w:cc.map((v,i)=>[i/(n-1),v[1]]),f:cc.map((v,i)=>[i/(n-1),v[0]]),e:L.e<2.5||L.round?2:3,n:n-1,s:14};col?p.push(pl(qq,o,col,CARB)):l.push(rl(loft(qq,o),role));}};
+ if(L.rd){for(const s of[-1,1]){const q=roadStays(L,V),[qq,cc]=bend(q.map(([v,,x])=>V(s*x,v.y,v.z)),q.map(c=>[c[1],Math.min(.0095,c[1]*.8)]),.4),n=(qq.forEach((v,i)=>clear(v,cc[i][1])),qq.length);l.push(rl(loft(qq,{w:cc.map((v,i)=>[i/(n-1),v[1]]),f:cc.map((v,i)=>[i/(n-1),v[0]]),e:2.6,n:n-1,s:14}),L.sbk?1:0));}}else if(!L.space)stay(L.ss,L.dark?.includes('ss')?1:L.sbk?1:0);
+ if(L.base){
+  // A narrow yoke between the tyre and rings, flaring only after the
+  // crank sweep. Each root enters the BB shell or the suspension pivot.
+  const gravel=L.rd&&t.tw>.017,xc=!L.rd;
+  const path=xc?[[.025,.332,-.024],[.034,.332,-.076],[.039,.333,-.111],[.043,.334,-.14],[.046,.335,-.18],[.053,.337,-.29]]:
+   [[.022,.285,-.03],[.025,gravel?.269:.291,-.063],[gravel?.03:.027,gravel?.268:.298,-.098],[gravel?.034:.031,gravel?.28:.302,-.13],[.041,gravel?.294:.31,-.186],[.052,.323,-.305]];
+  for(const s of[-1,1]){
+   const pts=path.map(([x,y,z])=>V(s*x,y,z));
+   pts.push(V(s*wide,.34,rear));
+   l.push(rl(loft(pts,{w:[[0,.009],[.34,.006],[.52,xc?.0065:.007],[.8,.009],[1,.007]],f:[[0,.017],[.35,gravel?.019:.015],[.85,xc?.014:.011],[1,.012]],e:2.8,n:24,s:12}),0));
+  }
+ }else stay(L.cs,L.sbk||L.dark?.includes('cs')?1:0,L.csx);
  for(const s of[-1,1]){if(L.up){const q=L.up.map(c=>{const v=T(c[0],c[1]);v.x=s*xs(c[0]);return v;});l.push(rl(loft(q,{w:.0085,f:L.up.map((c,i)=>[i/(L.up.length-1),c[2]]),e:3,n:10,s:14}),L.sbk?1:0));}
-  const D=blobby([V(0,.024,.004),V(0,.004,-.016),V(0,-.018,-.008),V(0,-.016,.016),V(0,.004,.034),V(0,.022,.026)]);l.push(rl(plate(D,.0085).translate(s*wide,.34,-.43),L.sbk?1:0));p.push(cyl(.0105,.0105,.006,dk,14,s*(wide+.007)+.003,.34,-.43,ALU));}
+  const D=blobby([V(0,.024,.004),V(0,.004,-.016),V(0,-.018,-.008),V(0,-.016,.016),V(0,.004,.034),V(0,.022,.026)]);l.push(rl(plate(D,.0085).translate(s*wide,.34,rear),L.sbk?1:0));p.push(cyl(.0105,.0105,.006,dk,14,s*(wide+.007)+.003,.34,rear,ALU));}
  if(L.upw){const O=blobby(L.upw.map(c=>T(...c)),4);for(const s of[-1,1])l.push(rl(plate(O,.014,.003).translate(s*.0385,0,0),L.sbk?1:0));}
  // black rubber strips where rocks and tailgates hit
  if(L.guard){const strip=(a,b,o,h,w)=>{const A=T(...a),B=T(...b),d=B.clone().sub(A).normalize(),n=V(0,d.z,-d.y).multiplyScalar(o);p.push(pl([A.clone().add(n),A.clone().lerp(B,.08).add(n),A.clone().lerp(B,.92).add(n),B.clone().add(n)],{w:[[0,w*.7],[.1,w],[.9,w],[1,w*.7]],f:[[0,h*.4],[.12,h],[.88,h],[1,h*.4]],e:3,n:10,s:14},'#17191c',RUB));};for(const g of L.guard)strip(...g);}
@@ -262,9 +302,28 @@ export function mtbFrame(L,t){const {l,p,loft,pl,rl,fin,plate,blobby,cyl,rod,bal
  // seat collar and dropper post: fat black outer tube, then the polished part that moves
  const s0=T(L.st[0][0],L.st[0][1]),s1=V(0,.888,-.194),q=k=>s0.clone().lerp(s1,k),ux=s1.clone().sub(s0).normalize(),drop=L.sus||!L.round&&!L.rigid;if(!L.rd||!L.pd)p.push(rod(s0.clone().addScaledVector(ux,-.008),s0.clone().addScaledVector(ux,.012),L.st[0][3]+.0035,'#1b1d20',{seg:22},ALU));
  if(L.sus){const P=[];for(let i=0;i<=8;i++){const an=.18+i*.1;P.push(V(0,.34+Math.cos(an)*.37,REAR+Math.sin(an)*.37));}p.push(pl(P,{w:[[0,.02],[.4,.03],[1,.026]],f:.002,b:.009,e:2.6,n:12,s:12},'#1b1d20',RUB));}
- if(L.rd&&!L.sus){const d=L.pd||.0138,g={w:L.pd?.0118:.0138,f:d,b:d,e:L.pd?2.5:2,n:4,s:18},P=[q(-.12),q(.5),s1];L.pp?l.push(rl(loft(P,g),L.pp-1)):p.push(pl(P,g,L.post,CARB));}else if(drop)p.push(rod(q(0),q(.36),.0162,'#1a1c1f',{seg:20},CARB),rod(q(.35),q(.39),.0182,'#26292d',{seg:20},ALU),rod(q(.38),s1,.0128,L.post,{seg:20},L.post==='#17191c'?[.8,.16]:[1,.16]));else p.push(rod(q(0),s1,.0138,L.post,{seg:18},L.rigid?[.12,.4]:[1,.18]));
+ t.dropper=drop&&!t.xc;
+ if(t.xc){
+  p.push(rod(q(0),V(0,.862,-.187),.01545,'#23252a',{seg:28},CARB),
+   cyl(.006,.006,.02,'#30343a',14,.01,s0.y,s0.z-.019,ALU));
+ }else if(L.rd&&!L.sus){const d=L.pd||.0138,g={w:L.pd?.0118:.0138,f:d,b:d,e:L.pd?2.5:2,n:4,s:18},P=[q(-.12),q(.5),s1];L.pp?l.push(rl(loft(P,g),L.pp-1)):p.push(pl(P,g,L.post,CARB));}else if(drop)p.push(rod(q(0),q(.36),.0162,'#1a1c1f',{seg:20},CARB),rod(q(.35),q(.39),.0182,'#26292d',{seg:20},ALU),rod(q(.38),s1,.0128,L.post,{seg:20},L.post==='#17191c'?[.8,.16]:[1,.16]));else p.push(rod(q(0),s1,.0138,L.post,{seg:18},L.rigid?[.12,.4]:[1,.18]));
  // fork
- if(L.truss)truss(L,{...t,V},a);else if(L.lefty)lefty(t,L.FRONT,L.HB,a,L.fork,L.rd?.0255:.0315);else if(L.rfork||L.rd&&!L.sus)roadFork(L,{...t,V});else{const F=L.FRONT,[gc,lc]=L.fork,dn=V(0,F.y,F.z),{cz,fo,legs}=forkOf(L),low=(P,o)=>t.ti?l.push(rl(loft(P,o),1)):p.push(pl(P,o,lc,GLO));for(const {s,R,top,end,mid} of legs){const st=[1,.14];low([mid,top.clone().lerp(end,.62),top.clone().lerp(end,.9),V(s*.059,F.y-.012,F.z)],{w:[[0,R*1.38],[.6,R*1.2],[1,.0135]],f:[[0,R*1.38],[.6,R*1.24],[1,.0175]],e:2.1,n:12,s:20});p.push(rod(top,mid.clone().lerp(end,.06),R,gc,{seg:20},st),rod(mid.clone().lerp(top,.01),mid.clone().lerp(top,.06),R*1.44,'#2b2f33',{seg:20},RUB),cyl(.0115,.0115,.012,dk,14,s*.066+.006,F.y,F.z,ALU));
+ if(L.truss)truss(L,{...t,V},a);else if(L.lefty)lefty(t,L.FRONT,L.HB,a,L.fork,L.rd?.0255:.0315);else if(L.rfork||L.rd&&!L.sus)roadFork(L,{...t,V});else{const F=L.FRONT,[gc,lc]=L.fork,dn=V(0,F.y,F.z),{cz,fo,legs,straight}=forkOf(L),low=(P,o)=>t.ti?l.push(rl(loft(P,o),1)):p.push(pl(P,o,lc,GLO));for(const {s,R,top,end,mid} of legs){const st=[1,.14];
+   const foot=straight?end:V(s*.059,F.y-.012,F.z);
+   if(straight){
+    const body=R*1.22;
+    low([mid,foot],{w:body,f:body,e:2,n:5,s:32});
+    // The cylindrical casting ends in a transverse axle boss, with the
+    // bearing bore a few mm ahead of the centre of the lower leg.
+    p.push(cyl(body,body,.036,lc,32,s*.0635+.018,foot.y,foot.z,GLO),
+     cyl(.013,.013,.004,'#292d32',26,s*.082+.002,F.y,F.z,ALU),
+     cyl(.008,.008,.005,'#111317',20,s*.083+.0025,F.y,F.z,BLK));
+   }else low([mid,top.clone().lerp(end,.62),top.clone().lerp(end,.9),foot],{w:[[0,R*1.38],[.6,R*1.2],[1,.0135]],f:[[0,R*1.38],[.6,R*1.24],[1,.0175]],e:2.1,n:12,s:20});
+   p.push(rod(top,mid.clone().lerp(end,.06),R,gc,{seg:20},st),rod(mid.clone().lerp(top,.01),mid.clone().lerp(top,.06),R*1.44,'#2b2f33',{seg:20},RUB),cyl(.0115,.0115,.012,dk,14,s*.066+.006,F.y,F.z,ALU));
+   if(L.base){
+    const cap=top.clone().addScaledVector(a,.014);
+    p.push(rod(top,cap,.019,dk,{seg:14},ALU),rod(cap,cap.clone().addScaledVector(a,.005),.012,s>0?'#292e36':'#2373ad',{seg:10},ALU));
+   }
    if(L.dc)p.push(rod(top,top.clone().addScaledVector(a,.155),R,gc,{seg:20},st));}
   const cr=(c,w,h)=>p.push(pl([V(-w,c.y,c.z+fo),V(0,c.y+.01,c.z+.004),V(w,c.y,c.z+fo)],{ref:V(0,1,0),w:[[0,h*.8],[.5,h],[1,h*.8]],f:[[0,.022],[.5,.027],[1,.022]],e:2.8,n:12,s:18},'#141619',GLO));cr(cz,.081,.02);if(L.dc){cr(cz.clone().addScaledVector(a,.142),.081,.015);cr(cz.clone().addScaledVector(a,.02),.081,.014);}
   // brace, and the little fender that goes with it
