@@ -1,7 +1,7 @@
 // rides past every shop in the valley, stops at one, and carries on: node test/stop.mjs [picture folder]
 import {chromium} from 'playwright-core';
 const out=process.argv[2],b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const p=await b.newPage({viewport:{width:1280,height:720}});let bad=0;const ok=(v,t)=>{if(!v){bad++;console.log('NOT OK',t);}};p.on('pageerror',e=>{bad++;console.log('ERR',e.stack.slice(0,600));});
-await p.goto(`file://${process.cwd()}/dist/GrandCyclissimo.html?q=low`);await p.waitForFunction('window.GC?.home',null,{timeout:90000});await p.mouse.click(5,300);
+await p.goto(`file://${process.cwd()}/dist/GrandCyclismo.html?q=low`);await p.waitForFunction('window.GC?.home',null,{timeout:90000});await p.mouse.click(5,300);
 await p.evaluate(()=>{GC.hold(true);GC.setDemo(true);GC.startRide();window.shot=()=>GC.frame(performance.now());
  window.near=k=>{const c=GC.world.cafes[k],e=GC.M.EMAP[c.id];const at=d=>d>0?c.s:e.len-c.s,d=at(1)>at(-1)?1:-1;GC.setPath(new GC.Path([[c.id,d]],false),Math.max(5,at(d)-70));GC.PH.v=8;};
  window.run=n=>{for(let i=0;i<n;i++)GC.tickOnly(.1);};window.on=()=>document.querySelector('#stop').classList.contains('on')?document.querySelector('#stop b').textContent:null;});

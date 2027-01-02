@@ -1,6 +1,6 @@
 // Who is signed in, and keeping their progress the same on every device. The game never waits for this: offline, everything still works.
 import {collect,apply,merge,ahead,clean} from '../save.js';import {publish,readStats} from './compare.js';import {cleanLook,cleanName} from './protocol.js';
-const OWNER='cyclissimo.owner'; // whose progress is in this browser
+const OWNER='cyclismo.owner'; // whose progress is in this browser
 export class Account{
  // o: {backend, isDur(id), start() -> {name,look}, changed()}
  constructor(o){this.o=o;this.b=o.backend;this.user=null;this.email='';this.step='out';this.hint='';this.sync={state:'off',at:null,msg:''};}

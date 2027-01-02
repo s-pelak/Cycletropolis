@@ -12,7 +12,7 @@ try {
   const page = await browser.newPage();
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
-  await page.goto('file://' + process.cwd() + '/dist/GrandCyclissimo.html?q=low&still');
+  await page.goto('file://' + process.cwd() + '/dist/GrandCyclismo.html?q=low&still');
   await page.waitForFunction(() => window.GC, null, { timeout: 90000 });
   const simulate = () => page.evaluate(() => {
     GC.go('set');

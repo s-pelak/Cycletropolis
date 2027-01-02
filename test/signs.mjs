@@ -1,6 +1,6 @@
 // pictures of the big map and each town's welcome sign. node test/signs.mjs ; writes shots/map.png and shots/sign-*.png
 import {chromium} from 'playwright-core';const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const p=await b.newPage({viewport:{width:1100,height:700}});p.on('pageerror',e=>console.log(e.stack));
-await p.goto(`file://${process.cwd()}/dist/GrandCyclissimo.html?q=low`);await p.waitForFunction('window.GC',null,{timeout:60000});await p.evaluate(()=>GC.hold(true));
+await p.goto(`file://${process.cwd()}/dist/GrandCyclismo.html?q=low`);await p.waitForFunction('window.GC',null,{timeout:60000});await p.evaluate(()=>GC.hold(true));
 console.log(await p.evaluate(()=>{const f=[];GC.scene.traverse(o=>{if(o.isMesh&&o.material?.map?.image?.width===768)f.push(o);});window.SG=f;return f.length;}));
 for(const n of process.argv.slice(2).map(Number)){await p.evaluate(n=>{const o=SG[n];o.updateWorldMatrix(true,false);const c=GC.camera,v=c.position.clone().set(0,.6,9).applyMatrix4(o.matrixWorld),t=c.position.clone().set(0,0,0).applyMatrix4(o.matrixWorld);c.position.copy(v);c.lookAt(t);GC.renderer.render(GC.scene,c);document.querySelectorAll('body>*:not(canvas)').forEach(e=>e.style.visibility='hidden');},n);await p.screenshot({path:`shots/sign-${n}.png`});}
 await b.close();

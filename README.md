@@ -1,10 +1,19 @@
-<p align="center"><img src="assets/logo/logo-on-light.svg" alt="Grand Cyclismo" width="420"></p>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: light)" srcset="assets/logo/logo-on-light.svg">
+    <img src="assets/logo/logo-on-dark.svg" alt="Grand Cyclismo" width="420">
+  </picture>
+</p>
 
 # Grand Cyclismo
 
+[![Build and test](https://github.com/s-pelak/GCycle_App/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/s-pelak/GCycle_App/actions/workflows/ci.yml)
+
 A 3D riding game for smart trainers. It runs in one HTML file in Google Chrome or Microsoft Edge, with nothing to install.
 
-**Play:** download [`play/GrandCyclissimo.html`](play/GrandCyclissimo.html) and open it in desktop Chrome or Edge. Wake your trainer and choose **Connect** under **Options → Devices** (over Bluetooth or ANT+ USB), or choose **Ride with the keyboard**. New riders start with 750 Spare Change to buy their first bike in the Bike Shop.
+**[Play in your browser](https://s-pelak.github.io/GCycle_App/)** · **[Download the rolling preview](https://github.com/s-pelak/GCycle_App/releases/tag/preview)** · **[Versioned releases](https://github.com/s-pelak/GCycle_App/releases)**
+
+For offline play, download `GrandCyclismo.html` from a release or use the [copy on `main`](play/GrandCyclismo.html) and open it in desktop Chrome or Edge. New riders start with 750 Spare Change. Buy your first bike in the Bike Shop, then connect a trainer under **Options → Devices**, or choose **Ride with the keyboard**.
 
 **[Device setup and troubleshooting](docs/devices.md)** covers the Wattbike Atom, Garmin heart rate, Zwift controllers, platform limits and testing.
 
@@ -20,12 +29,15 @@ A 3D riding game for smart trainers. It runs in one HTML file in Google Chrome o
 - Switch between virtual gears, ERG and heart rate ERG while you ride; the shift buttons move the target
 - Earn levels and Spare Change from real rides. Spend Spare Change on bikes in the Bike Shop, and on wheels, parts and servicing in the Garage
 - Export completed rides as `.fit` or `.tcx` files
+- Cinematic Showcase views in the Bike Shop and Garage, plus fitted brake kits and saddles in Tune
 
 In **Races**, each world shows the categories it has events for: **Crits**, **Short Course**, **Mid Course**, **Long Course**, **Endurance**, and **Climbs**. The course brackets are based on typical ride time; the preview shows your estimated time. Move over a category to expand it, or over a race to preview it. Press A (✕ on PlayStation) or click a race to move into its options. Back returns to the same race in the list. Controller hints are shown on the map and in menus.
 
 ## Saves and privacy
 
-Progress is stored in your browser (with an automatic IndexedDB/OPFS mirror). For a portable backup across builds or computers, open **Options → Save file** in Chrome and choose a folder outside this repository, or click **Download backup**. With folder access granted, the game writes `Grand Cyclissimo save.json` after rides and when you leave the Bike Shop or Garage with changes. Use **Load a save file** (or drag and drop a `.json` save) to restore or merge progress.
+Progress is stored in your browser (with an automatic IndexedDB/OPFS mirror). For a portable backup across builds or computers, open **Options → Save file** in Chrome and choose a folder outside this repository, or click **Download backup**. With folder access granted, the game writes `Grand Cyclismo save.json` after rides and when you leave the Bike Shop or Garage with changes. Use **Load a save file** (or drag and drop a `.json` save) to restore or merge progress. Backups from older versions still import.
+
+The hosted game and the downloaded file have separate browser storage. Export and import a portable backup when moving between them.
 
 Save files can contain rider settings, personal records and recent ride history. Keep personal saves, backups and ride exports outside this public repository. Git ignores the game's standard save and backup names; a renamed copy may still show up in `git status`.
 
@@ -33,7 +45,7 @@ Save files can contain rider settings, personal records and recent ride history.
 
 Use a separate task worktree for development. See [Development and release candidates](docs/development.md) for the worktree, validation, promotion, and rollback workflow.
 
-From the repository root, with Node.js 22.13+ or 24+:
+From the repository root, use Node.js 22.13 or newer in the 22.x series to match CI:
 
     npm ci               # install the locked dependencies
     npm run check:syntax # parse JavaScript in src/, test/, tools/
@@ -41,10 +53,10 @@ From the repository root, with Node.js 22.13+ or 24+:
     npm run check:types  # run TypeScript in no-emit mode on src/util.js
     npm run test:fast    # saves, physics, workouts, bikes, controllers, and core logic
     npm test             # core checks, then the longer race simulation
-    npm run build        # write dist/GrandCyclissimo.html
+    npm run build        # write dist/GrandCyclismo.html
     npm run package      # build the game and dist/SHA256SUMS
     npm run check        # run syntax, lint, types, tests and packaging in sequence
-    npm run test:smoke   # Playwright menu smoke test against dist/GrandCyclissimo.html
+    npm run test:smoke   # Playwright menu smoke test against dist/GrandCyclismo.html
     npm run test:fleet   # stock geometry, wheelsets and individual Tune fits (Chrome)
     npm run test:browser # test a mixed-device ride and the first bike purchase
 
@@ -58,6 +70,14 @@ mesh and decal data for one option at a time, plus selected chain and pulley com
 For new files, use the defaults in `.editorconfig`: UTF-8, LF line endings, a final newline, and two-space indentation for JavaScript and JSON. Follow the surrounding style when editing existing files.
 
 ESLint applies its recommended JavaScript rules. The [baseline](eslint-suppressions.json) tracks existing unused variables and redundant assignments by file and rule. Increases fail lint. When you remove an existing violation, run `npx eslint . --prune-suppressions` and commit the reduced baseline.
+
+## Builds and releases
+
+[GitHub Actions](.github/workflows/ci.yml) runs syntax, lint, types, logic tests, and Chrome checks with simulated inputs. It also compares the build with the tracked download and keeps the tested HTML and its checksum as a workflow artifact for 14 days.
+
+A passing build of `main` updates the [rolling preview](https://github.com/s-pelak/GCycle_App/releases/tag/preview) and publishes the same game to [GitHub Pages](https://s-pelak.github.io/GCycle_App/). For a fixed download with release notes, choose a version from [GitHub Releases](https://github.com/s-pelak/GCycle_App/releases). To verify a download, save `GrandCyclismo.html` and `SHA256SUMS` together and run `shasum -a 256 -c SHA256SUMS` (or `sha256sum -c SHA256SUMS`).
+
+Version tags match the package version, for example `v0.4.1-alpha`. The pipeline checks tagged builds; versioned releases are drafted and published separately after approval. See [the release procedure](docs/development.md).
 
 ## Where things are
 
@@ -93,3 +113,5 @@ All models, textures and maps are made by the code. The music is original, and t
 ## License
 
 Original project code, artwork, and audio are available under the [MIT License](LICENSE). Outside images and sounds must be public domain, including material dedicated to the public domain under CC0. See the [historical image credits](assets/history/SOURCES.md). Third-party libraries and fonts retain their own licenses; see the [logo font sources](assets/fonts/README.md).
+
+The standalone HTML includes the project and third-party notices.

@@ -334,7 +334,7 @@ def stop2(out):
     s.line('piano',8,V,78,0,.98);s.line('cello',8,V,78,-12,1.02)
     for b in range(8,16):s.swell('cello',b*4,3.75,*((80,102) if b%2==0 else (102,78)) if b<15 else (96,54))
     s.finish(None,out=out,rt=1.5,shelf=5);return s
-# ================= Main theme, for the menu and the film: Grand Cyclissimo. Live drums, bass, piano, strings, brass.
+# ================= Main theme, for the menu and the film: Grand Cyclismo. Live drums, bass, piano, strings, brass.
 def theme(out,film=False):
     s=Song('main-theme-film' if film else 'main-theme',126,51 if film else 48,7)
     C={'Dm9':('F3 A3 C4 E4','D2'),'Bb9':('A3 C4 D4 F4','Bb1'),'Gm9':('Bb3 D4 F4 G4','G1'),'C13':('Bb3 D4 E4 G4','C2'),'Am7':('G3 C4 D4 E4','A1'),'A7':('G3 C#4 E4 A4','A1'),'C9s':('Bb3 D4 F4 G4','C2'),'Fm9':('A3 C4 E4 G4','F2'),'As':('G3 B3 D4 E4','A1')}

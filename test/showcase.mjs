@@ -9,7 +9,7 @@ try{
  const errors=[];
  p.on('pageerror',e=>errors.push(e.message));
  await own(p);
- await p.goto(`file://${process.cwd()}/dist/GrandCyclissimo.html?q=low&still`);
+ await p.goto(`file://${process.cwd()}/dist/GrandCyclismo.html?q=low&still`);
  await p.waitForFunction('window.GC',null,{timeout:60000});
  await p.evaluate(()=>{GC.hold(true);GC.openRoom('shop');});
  await p.waitForSelector('.shr.ready');

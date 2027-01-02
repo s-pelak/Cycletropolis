@@ -1,6 +1,6 @@
 // the bike in the game's own light. node test/bikelook.mjs [frame] [paint] [time]
 import {chromium} from 'playwright-core';const [f='five',pt='0',tm='day']=process.argv.slice(2);const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const p=await b.newPage({viewport:{width:1280,height:720}});p.on('pageerror',e=>console.log(e.stack));p.on('console',m=>m.type()==='error'&&console.log(m.text().slice(0,900)));
-await p.goto(`file://${process.cwd()}/dist/GrandCyclissimo.html`);await p.waitForFunction('window.GC',null,{timeout:60000});
+await p.goto(`file://${process.cwd()}/dist/GrandCyclismo.html`);await p.waitForFunction('window.GC',null,{timeout:60000});
 await p.evaluate(([f,pt,tm])=>{GC.hold(true);GC.S.bike=f;GC.S.pt={[f]:+pt};GC.pick('both-bridges',tm);GC.setDemo(true);GC.startRide();for(let i=0;i<60;i++)GC.tickOnly(.1);document.querySelector('#hud').style.display='none';for(const b of GC.bots)b.r.g.visible=false;},[f,pt,tm]);
 await p.evaluate(()=>{const g=GC.me.g;GC.tickOnly(.016);g.updateMatrixWorld(true);const m=g.matrixWorld;const at=(x,y,z)=>{const v=GC.camera.position.clone().set(x,y,z).applyMatrix4(m);return v;};const c=GC.camera;const o=c.updateProjectionMatrix;c.fov=32;c.updateProjectionMatrix();c.position.copy(at(-3.1,1.15,1.5));c.lookAt(at(0,.75,.1));GC.renderer.render(GC.scene,c);GC.post?.();});
 await p.screenshot({path:`shots/bl-${f}-${tm}.png`});await b.close();

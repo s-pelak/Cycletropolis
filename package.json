@@ -1,6 +1,6 @@
 {
-  "name": "grand-cyclissimo",
-  "version": "0.4.0",
+  "name": "grand-cyclismo",
+  "version": "0.4.1-alpha",
   "description": "An original 3D indoor-trainer riding game that runs in one HTML file",
   "private": true,
   "type": "module",

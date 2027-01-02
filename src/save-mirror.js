@@ -1,10 +1,11 @@
-// Durable local shadow backup for rider progress: IndexedDB rolling mirror (in the existing 'cyclissimo' kv store)
+// Durable local shadow backup for rider progress: IndexedDB rolling mirror (in the existing 'cyclismo' kv store)
 // plus best-effort Origin Private File System (OPFS) mirror and Persistent Storage request.
 // Keeps progress recoverable if localStorage is partially or completely lost, without touching file-picker folder state.
 import {KEYS,PREFIX,collect,parse,apply,ahead,hasProgress} from './save.js';
+import {LEGACY_MIRROR_FILES} from './renames.js';
 
-export const DB_NAME='cyclissimo',STORE_NAME='kv';
-export const MIRROR_KEY='mirror',PREV_KEY='mirror_prev',RESET_KEY='mirror_reset',OPFS_FILE='cyclissimo-mirror.json',OLD_OPFS_FILE='cycletropolis-mirror.json';
+export const DB_NAME='cyclismo',STORE_NAME='kv';
+export const MIRROR_KEY='mirror',PREV_KEY='mirror_prev',RESET_KEY='mirror_reset',OPFS_FILE='cyclismo-mirror.json';
 
 export function kvOp(mode,fn,idb=globalThis.indexedDB,name=DB_NAME){
  if(!idb)return Promise.resolve(undefined);
@@ -39,7 +40,7 @@ async function readOPFS(storage=globalThis.navigator?.storage){
  if(!storage?.getDirectory)return null;
  try{
   const root=await storage.getDirectory();
-  for(const n of[OPFS_FILE,OLD_OPFS_FILE]){
+  for(const n of[OPFS_FILE,...LEGACY_MIRROR_FILES]){
    try{const h=await root.getFileHandle(n);return await(await h.getFile()).text();}catch{}
   }
   return null;
@@ -57,7 +58,7 @@ export class SaveMirror{
   this.storage=o.storage!==undefined?o.storage:globalThis.navigator?.storage;
   this.isDur=o.isDur||(()=>false);
   this.debounceMs=o.debounceMs??400;
-  this.undoKey=o.undoKey||'cyclissimo.before-load';
+  this.undoKey=o.undoKey||'cyclismo.before-load';
   this.timer=null;
   this.busy=Promise.resolve();
   this.last=null;

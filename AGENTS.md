@@ -9,10 +9,10 @@ The owner's private reference bundle is outside the clone. Ask for its location 
 ## Commands
 
     npm install
-    npm run build    # writes dist/GrandCyclissimo.html
+    npm run build    # writes dist/GrandCyclismo.html
     npm test         # about 10 minutes
 
-- `play/GrandCyclissimo.html` is the committed download. For a game change, build and test the candidate in the task worktree. Replace the tracked playable there only after the owner approves, using the exact tested HTML and confirming its checksum. See [Development and release candidates](docs/development.md).
+- `play/GrandCyclismo.html` is the committed download. For a game change, build and test the candidate in the task worktree. Replace the tracked playable there only after the owner approves, using the exact tested HTML and confirming its checksum. See [Development and release candidates](docs/development.md).
 - Browser checks in `test/` need a build and Chrome. Set `CHROME` to its path if it is not `/usr/bin/google-chrome`. On a Mac:
   `export CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"`
 - While fixing a failure, re-run only the test that failed.

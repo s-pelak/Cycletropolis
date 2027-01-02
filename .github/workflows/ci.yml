@@ -1,6 +1,9 @@
 name: Build and test
 
 on:
+  push:
+    branches: [main]
+    tags: ['v*']
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -10,12 +13,12 @@ permissions:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build-and-test:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - name: Check out source
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
@@ -24,8 +27,11 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
-          node-version: '24'
+          node-version: '22'
           package-manager-cache: false
+      - name: Check the release tag matches the package version
+        if: github.ref_type == 'tag'
+        run: test "$GITHUB_REF_NAME" = "v$(node -p "require('./package.json').version")"
       - name: Install locked dependencies
         run: npm ci --no-audit --no-fund
       - name: Check syntax, lint, and types
@@ -35,5 +41,99 @@ jobs:
           npm run check:types
       - name: Run the logic tests
         run: npm test
-      - name: Build the playable
-        run: npm run build
+      - name: Build and verify the downloadable game
+        run: |
+          npm run package
+          cmp dist/GrandCyclismo.html play/GrandCyclismo.html
+          cd dist
+          sha256sum -c SHA256SUMS
+      - name: Run Chrome checks with simulated inputs
+        env:
+          CHROME: /usr/bin/google-chrome
+        run: |
+          npm run test:smoke
+          npm run test:browser
+          node test/saveui.mjs save
+          npm run test:fleet
+      - name: Store the tested playable and checksum
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: game-${{ github.sha }}
+          path: |
+            dist/GrandCyclismo.html
+            dist/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 14
+
+  preview:
+    name: Update rolling preview
+    needs: build-and-test
+    if: github.repository == 's-pelak/GCycle_App' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    concurrency: rolling-preview
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: game-${{ github.sha }}
+      - name: Publish the tested game as a rolling prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          sha256sum -c SHA256SUMS
+          if [[ "$(gh api "repos/$GH_REPO/commits/main" --jq .sha)" != "$GITHUB_SHA" ]]; then
+            echo 'main has advanced; skipping this preview.'
+            exit 0
+          fi
+          title='Grand Cyclismo preview'
+          notes="Tested build of [$GITHUB_SHA]($GITHUB_SERVER_URL/$GH_REPO/commit/$GITHUB_SHA). Download GrandCyclismo.html and open it in desktop Chrome or Edge. This preview changes with each successful main build."
+          if gh release view preview --json isPrerelease,isDraft > preview.json; then
+            jq -e '.isPrerelease and (.isDraft | not)' preview.json > /dev/null
+            gh release upload preview GrandCyclismo.html SHA256SUMS --clobber
+            gh api --method PATCH "repos/$GH_REPO/git/refs/tags/preview" -f sha="$GITHUB_SHA" -F force=true
+            gh release edit preview --title "$title" --notes "$notes" --prerelease --latest=false
+          else
+            gh release create preview GrandCyclismo.html SHA256SUMS --target "$GITHUB_SHA" \
+              --title "$title" --notes "$notes" --prerelease --latest=false
+          fi
+
+  pages:
+    name: Deploy playable to GitHub Pages
+    needs: build-and-test
+    if: github.repository == 's-pelak/GCycle_App' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    concurrency: github-pages
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: game-${{ github.sha }}
+      - name: Stage only the verified game for Pages
+        run: |
+          sha256sum -c SHA256SUMS
+          mkdir site
+          cp GrandCyclismo.html site/index.html
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: site
+      - name: Check that this build is still current
+        id: current
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          head=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+          echo "sha=$head" >> "$GITHUB_OUTPUT"
+      - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+        if: steps.current.outputs.sha == github.sha
+        id: deploy

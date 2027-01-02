@@ -25,7 +25,7 @@ export function makeOnline(c){
   add:()=>c.backend.addFriend(F.friend).then(()=>{F.friend='';}),accept:id=>c.backend.acceptFriend(id),unfriend:id=>{if(vs===id)vs=null;return c.backend.removeFriend(id);},vs:id=>{vs=vs===id?null:id;},
   make:()=>{const h=c.here();return c.backend.createGroup({name:`${cleanName(A.user.name)}\u2019s ride`,world:h.world,route:h.route,start:Date.now()+F.when*60000}).then(()=>{});},join:()=>c.backend.joinGroup(F.group).then(()=>{F.group='';}),leave:async id=>{if(G.g?.id===id)await G.leave();await c.backend.leaveGroup(id);},
   ride:async id=>{const g=(await c.backend.groups()).find(g=>g.id===id);if(!g)throw Error('That group ride has ended.');await G.join(g);c.ride(g,Math.max(0,g.members.findIndex(m=>m.id===A.user.id)));},
-  sure:()=>{F.sure=1;},erase:async()=>{await G.leave();await c.backend.deleteAccount();localStorage.removeItem('cyclissimo.owner');await A.out();friends=[];groups=[];F.sure=0;}};
+  sure:()=>{F.sure=1;},erase:async()=>{await G.leave();await c.backend.deleteAccount();localStorage.removeItem('cyclismo.owner');await A.out();friends=[];groups=[];F.sure=0;}};
  return{A,G,html,ready,input:e=>{const k=e.dataset?.of;if(k)F[k]=e.value;return!!k;},click:(k,id)=>run(()=>DO[k]?.(id)),
   tick:dt=>{G.tick(dt);},
   // a ride ended: tell the group, then put the new progress in the cloud. A reload is never forced here

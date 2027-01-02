@@ -1,7 +1,7 @@
 // every Cloud County route from end to end, and one ridden to the finish: node test/cloud.mjs
 import {chromium} from 'playwright-core';
 const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const p=await b.newPage({viewport:{width:640,height:360}});let bad=0;p.on('pageerror',e=>{bad++;console.log('ERR',e.stack.slice(0,900));});
-await p.goto(`file://${process.cwd()}/dist/GrandCyclissimo.html?q=low`);await p.waitForFunction('window.GC',null,{timeout:90000});
+await p.goto(`file://${process.cwd()}/dist/GrandCyclismo.html?q=low`);await p.waitForFunction('window.GC',null,{timeout:90000});
 const r=await p.evaluate(async()=>{GC.hold(true);await GC.travel('cloud');const o=[],M=GC.M,used=new Set();let mg=0,bur=0,gap=0,where='';
  for(const r of M.ROUTES){const P=new GC.Path(r.legs,true),q={};let l=null;for(const x of P.L)used.add(x.e.id);for(let s=0;s<P.total;s+=4){P.at(s,q);const g=Math.abs(q.grade);if(g>mg)mg=g;const e=q.edge;if(!GC.world.spans[e.id]&&GC.world.h(q.x,q.z)>q.y+.35){bur++;where=e.id+' '+Math.round(q.ls);}if(l&&Math.hypot(q.x-l[0],q.y-l[1],q.z-l[2])>7){gap++;where='gap '+r.id+' '+Math.round(s);}l=[q.x,q.y,q.z];}}
  const ok=(n,c,v='')=>o.push([c?'ok  ':'FAIL',n,v].join(' '));ok(`${M.ROUTES.length} routes`,M.ROUTES.length>=50);ok('nothing steeper than 15%',(mg>1?mg/100:mg)<=.1505,mg.toFixed(3));ok('no road is buried or broken',!bur&&!gap,`${bur} buried ${gap} gaps ${where}`);const un=M.EDGES.filter(e=>!e.portal&&!used.has(e.id)).map(e=>e.id);ok('every road is on a route',!un.length,un.join(' '));
