@@ -7,6 +7,7 @@ import {menuControls} from './pads.js';
 import * as G from './garage.js';import {Rider} from './rider.js';import {partsMat,chip} from './paint.js';import {logoURL} from './logos.js';import {Cloth} from './cloth.js';import {COVER,tagTex} from './covers.js';import {PARTS,COL,kinds,label,mods,tuned,wheelKey} from './parts.js';import {JOBS,LIFE,loss,needs} from './wear.js';import {SPEC,USE,fitOf as suits} from './terrain.js';import {garageRoom,studioEnv,HOOKS,WALL,LIFT,CASE} from './studio.js';import {houseScene} from './house.js';import {medal} from './medal.js';
 const V=(x,y,z)=>new THREE.Vector3(x,y,z),cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),ez=(a,b,k,dt)=>a+(b-a)*(1-Math.exp(-dt*k)),fmt=n=>Math.floor(n).toLocaleString('en-US');
 const TPL=`<div class="s-stage"></div><div class="s-load">Turning the lights on</div><div class="s-ui"><header><div class="s-brand brand"></div><nav class="s-tabs"></nav><div class="s-bank"><div class="s-coins"></div></div><div class="s-back menu-heading"><div class="mh"><button class="tx" data-do="back">Back</button><b class="s-title"></b></div>${menuControls()}</div></header><section class="s-name" aria-live="polite"></section><section class="s-right"><div class="s-stats"></div></section><section class="s-bar"><div class="s-paint"></div><div class="s-wheels"></div><div class="s-views"></div><div class="s-act"></div></section><button class="s-home" data-do="in"><b>Home</b></button><nav class="s-rail" aria-label="Every bike, cheapest first"></nav></div><button class="s-nav s-prev" aria-label="Previous bike"></button><button class="s-nav s-next" aria-label="Next bike"></button>`;
+import {showcase} from './showcase.js';
 export function makeRoom(A_){
 const root=document.createElement('div');root.className='shr';root.setAttribute('role','dialog');root.setAttribute('aria-label','Bike Shop');root.innerHTML=TPL;document.body.append(root);const $=s=>root.querySelector(s);
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches,P0=A_.S,snd=A_.audio;
@@ -35,7 +36,7 @@ const spot=(x,y,z,i,c)=>{const l=new THREE.SpotLight(c,i,14,.3,.7,1.6);l.positio
 let back;
 // overhead lamps you can see, and the soft glow on the back wall
 const lampM=new THREE.MeshBasicMaterial({color:'#fff3df',toneMapped:false});const lamps=[];for(const [x,y,l] of[[6,1.5,5.4]]){const m=new THREE.Mesh(new THREE.BoxGeometry(.05,.035,l),lampM.clone());m.position.set(x,y,0);scene.add(m);lamps.push(m);}
-{const g=new THREE.CylinderGeometry(13,13,9,64,1,true),m=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,vertexShader:'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 p;void main(){float y=p.y+4.5;float a=exp(-y*1.05)*(.35+.65*smoothstep(-.5,1.,p.x/13.));vec3 c=mix(vec3(.016,.024,.03),vec3(.105,.155,.18),a);float d=fract(sin(dot(gl_FragCoord.xy,vec2(12.98,78.23)))*43758.5);gl_FragColor=vec4(c+(d-.5)/200.,1.);}'});const o=new THREE.Mesh(g,m);o.position.y=4.5;scene.add(o);back=o;}
+{const g=new THREE.CylinderGeometry(13,13,9,64,1,true),m=new THREE.ShaderMaterial({uniforms:{lit:{value:1}},side:THREE.BackSide,depthWrite:false,vertexShader:'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform float lit;varying vec3 p;void main(){float y=p.y+4.5;float a=exp(-y*1.05)*(.35+.65*smoothstep(-.5,1.,p.x/13.));vec3 c=mix(vec3(.016,.024,.03),vec3(.105,.155,.18),a);float d=fract(sin(dot(gl_FragCoord.xy,vec2(12.98,78.23)))*43758.5);gl_FragColor=vec4(c*lit+(d-.5)/200.,1.);}'});const o=new THREE.Mesh(g,m);o.position.y=4.5;scene.add(o);back=o;}
 const floor=new Reflector(new THREE.CircleGeometry(13,64),{textureWidth:1024,textureHeight:576,clipBias:.002,multisample:4,shader:{name:'floor',uniforms:{color:{value:null},tDiffuse:{value:null},textureMatrix:{value:null},lit:{value:1}},
  vertexShader:'uniform mat4 textureMatrix;varying vec4 vU;varying vec3 vP;void main(){vU=textureMatrix*vec4(position,1.);vP=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
  fragmentShader:`uniform sampler2D tDiffuse;uniform float lit;varying vec4 vU;varying vec3 vP;
@@ -48,6 +49,64 @@ const floor=new Reflector(new THREE.CircleGeometry(13,64),{textureWidth:1024,tex
  }`}});floor.rotation.x=-Math.PI/2;scene.add(floor);
 // everything so far belongs to the shop, and goes dark in the garage
 const studio=[...scene.children];
+const film=showcase(root,floor,back,key,rim,sun);
+let idle=0,lastActivity=performance.now();
+function resetIdle(){idle=0;lastActivity=performance.now();}
+const available=()=>!arrive&&!reveal&&!S.part&&!S.care&&!S.cs&&drag===null;
+function startShowcase(){
+ if(!available()||film.active)return;
+ const s=shop()?slot(idx()):slotNow();
+ if(!s)return;
+ spin=0;from=null;resetIdle();film.start(s,shop()?null:garageShowcase(s));
+}
+function garageShowcase(s){
+ const stand=room.userData.stand,colors=new Map();
+ // Garage bikes have their own material copies. Keep the selected bike and
+ // stand at normal exposure while the wall bays and their contents recede.
+ for(const child of room.children){
+  if(child===s.g||child===stand)continue;
+  child.traverse(o=>{
+   const color=o.material?.color;
+   if(color&&!colors.has(color))colors.set(color,color.clone());
+  });
+ }
+ const edge=rim.clone();
+ edge.angle=.32;edge.target.position.set(0,LIFT+.53,.08);
+ room.add(edge,edge.target);
+ return {
+  align(angle){
+   if(s.g.rotation.y!==angle){s.g.rotation.y=stand.rotation.y=angle;shDirty=true;}
+  },
+  light(amount,progress){
+   for(const [color,base] of colors)color.copy(base).multiplyScalar(1-.65*amount);
+   room.userData.light(lit,amount);
+   edge.position.set(1.38,2.85,-1.05+2.1*progress);
+   edge.intensity=9*amount;
+  },
+  restore(){
+   for(const [color,base] of colors)color.copy(base);
+   room.remove(edge,edge.target);room.userData.light(lit);
+   shDirty=true;
+  }
+ };
+}
+function activity(){
+ resetIdle();
+ return film.wake(cam.aspect,angle=>{
+  const s=slotNow();
+  if(S.view!=='bike'){S.view='bike';ui();}
+  turn=s.g.rotation.y=angle;
+  if(!shop()){room.userData.stand.rotation.y=angle;shDirty=true;}
+  goal();cp.copy(A);ct.copy(B);cam.position.copy(cp);cam.lookAt(ct);
+ });
+}
+document.addEventListener('visibilitychange',resetIdle);
+for(const type of ['pointerdown','pointermove','pointerup','wheel','keydown','click','contextmenu']){
+ addEventListener(type,e=>{
+  if(!api.open||!activity())return;
+  e.preventDefault();e.stopImmediatePropagation();
+ },{capture:true,passive:false});
+}
 const shTex=(()=>{const c=document.createElement('canvas');c.width=128;c.height=256;const x=c.getContext('2d');x.filter='blur(13px)';x.fillStyle='rgba(0,0,0,.85)';x.beginPath();x.ellipse(64,128,15,88,0,0,7);x.fill();x.filter='blur(4px)';for(const y of[62,195]){x.beginPath();x.ellipse(64,y,5,20,0,0,7);x.fill();}return new THREE.CanvasTexture(c);})();
 const shM=new THREE.MeshBasicMaterial({map:shTex,transparent:true,depthWrite:false,toneMapped:false});
 /* ---- a bike with nobody on it. The game's own materials stay as they are: these are copies lit by the studio ---- */
@@ -93,20 +152,33 @@ function goal(){const a=innerWidth/innerHeight;if(S.cs){const t=Math.tan(cam.fov
 let hubT=0;
 function rowTick(dt){const n=row_().length,I=idx();pos=ez(pos,I,5.5,dt);if(Math.abs(pos-I)<.001)pos=I;for(let i=Math.max(0,I-2);i<=Math.min(n-1,I+2);i++)slot(i);
  for(const [i,s] of slots){const d=i-pos,ad=Math.abs(d);if(ad>3||(ad>2.6&&Math.abs(i-I)>2)){drop(s);slots.delete(i);continue;}const c=1-cl(ad),e=c*c*(3-2*c),z=Math.sign(d)*(Math.min(ad,1)*2.75+Math.max(0,ad-1)*2.1),x=Math.min(ad,1)*2.5+Math.max(0,ad-1)*1.2;s.g.position.set(x,0,z);
-  const here=i===I&&ad<.5,spinOk=s.bike&&!s.cover;let ry=spinOk?turn:Math.sin(hubT*.35)*.16-.2;s.g.rotation.y=ry*e+(1-e)*-.5*Math.sign(d||1);
+  const here=i===I&&ad<.5,spinOk=s.bike&&!s.cover;let ry=spinOk?turn:ez(s.g.rotation.y,Math.sin(hubT*.35)*.16-.2,1.5,dt);s.g.rotation.y=ry*e+(1-e)*-.5*Math.sign(d||1);
   const l=.1+.9*e;s.l=l*(here?lit:1);s.bike?.light(s.l);if(s.cover){s.cover.userData.m.envMapIntensity=.12+.68*e;s.cover.userData.tag.visible=!s.pulled&&!!s.cover.userData.tm.map;s.cover.userData.tag.rotation.x=Math.sin(hubT*1.1+i)*.05;}
   if(s.bike&&here){if(spin>.02){s.bike.w-=spin/.342*dt;s.bike.pose();}}}}
 let house=null,arrive=0;
-function tick(dt){if(arrive){arrive+=dt;house.aim(arrive);if(drawn)R.render(house.scene,house.cam);if(arrive>2.6&&!A_.test)inside();return;}if(shop())rowTick(dt);else tickShed(dt);
+function tick(dt){if(arrive){arrive+=dt;house.aim(arrive);if(drawn)R.render(house.scene,house.cam);if(arrive>2.6&&!A_.test)inside();return;}
+ if(!available()||document.hidden||film.active)resetIdle();
+ else if((idle+=dt)>=30||(!A_.test&&performance.now()-lastActivity>=30000))startShowcase();
+ film.tick(dt);
+ if(film.active){
+  if(film.opening){
+   if(shop())rowTick(dt);
+   else{lit=ez(lit,1,3,dt);hubT+=dt;tickShed(dt);}
+  }
+  if(drawn)film.draw(R,renderRoom,cam,cp,ct,shop()?0:LIFT);
+  return;
+ }
+ if(shop())rowTick(dt);else tickShed(dt);
  lit=ez(lit,reveal&&reveal.t<.55?.16:1,3,dt);floor.material.uniforms.lit.value=.35+.65*lit;key.intensity=70*lit;rim.intensity=60*lit;for(const m of lamps)m.material.color.set('#fff3df').multiplyScalar(.25+.75*lit);
  hubT+=dt;const mine=A_.own(cur());
  if(!S.part&&!S.care&&!S.cs&&mine&&!reveal&&(pgT+=dt)>=FLIP)turnPg(1-pg);
- if(S.view==='bike'&&!S.part&&!S.care){if(!shop()){if(drag===null)turn=ez(turn,-.24,2,dt);}else if(!drag&&mine&&!still&&!reveal)turn+=dt*.16;}else{const t=Math.round(turn/(Math.PI*2))*Math.PI*2;turn=ez(turn,t,4,dt);}
+ if(S.view==='bike'&&!S.part&&!S.care){if(!shop()){if(drag===null)turn=ez(turn,-.24,Math.min(2,.55/Math.abs(turn+.24)),dt);}else if(!drag&&mine&&!still&&!reveal)turn+=dt*.16;}else{const t=Math.round(turn/(Math.PI*2))*Math.PI*2;turn=ez(turn,t,4,dt);}
  spin*=Math.exp(-dt*.32);if(spin<.4)spin=0;if(spin&&mine)snd.coast(mods(fitOf(cur()),cur(),cw()).hub,spin,dt);
  if(reveal)step(dt);
  if(wash){wash.t+=dt;const b=shed.get(wash.k)?.bike,u=cl(wash.t/1.1);if(b)for(const [m] of b.ms)if(m.dirtU)m.dirtU.value=wash.d*(1-u);if(u>=1)wash=null;}
  goal();const q=1-Math.exp(-dt*4.2);cp.lerp(A,q);ct.lerp(B,q);cam.position.copy(cp);cam.lookAt(ct);
- {const w=innerWidth,h=innerHeight;lift=ez(lift,S.part&&w<721?.24:0,5,dt);if(lift>.002)cam.setViewOffset(w,h,0,h*lift,w,h);else if(cam.view?.enabled)cam.clearViewOffset();}if(drawn){if(!shop()&&shDirty){R.shadowMap.needsUpdate=true;shDirty=false;}R.render(scene,cam);}}
+ {const w=innerWidth,h=innerHeight;lift=ez(lift,S.part&&w<721?.24:0,5,dt);if(lift>.002)cam.setViewOffset(w,h,0,h*lift,w,h);else if(cam.view?.enabled)cam.clearViewOffset();}if(drawn)renderRoom(cam);}
+function renderRoom(camera){if(!shop()&&shDirty){R.shadowMap.needsUpdate=true;shDirty=false;}R.render(scene,camera);}
 /* ---- pulling the sheet ---- */
 function buy(){const k=cur(),p=G.priceOf(k);if(!shop()||A_.own(k)||A_.purse.spareChange<p||reveal)return;S.view='bike';const s=slot(idx()),kd=kindOf(k),c=new Cloth(kd);c.p.set(rest(kd).p);c.q.set(c.p);const g=rest(kd).geo.clone();s.cover.userData.s.geometry=g;s.cover.userData.s.frustumCulled=false;const from=A_.purse.spareChange;A_.purse.spareChange-=p;A_.purse.bikes.push(k);A_.bank();addBike(s);s.bike.light(.05);s.pulled=true;reveal={t:0,acc:0,c,g,s,hush:G.FRAMES[k].b==='bat'?1.15:0,from,to:A_.purse.spareChange};turn=-.36;s.g.rotation.y=turn;snd.play('spare-change');if(reveal.hush)snd.hush(2.1);root.classList.add('reveal');ui();}
 function step(dt){const r=reveal;r.t+=dt;shownChange=r.from+(r.to-r.from)*cl(r.t/.7);$('.s-coins b').textContent=fmt(shownChange);const go=.55+r.hush;if(r.t>go){if(!r.g_){r.g_=1;r.c.grab();snd.whoosh();}r.acc+=Math.min(dt,.05);while(r.acc>1/60){r.acc-=1/60;r.c.pull();}r.c.write(r.g);const u=cl((r.t-go-.95)/.5),m=r.s.cover.userData.m;m.transparent=true;m.opacity=1-u;m.depthWrite=u<.5;
@@ -135,6 +207,7 @@ function ui(){$('.s-brand').innerHTML=A_.brand();root.classList.toggle('tune',!!
  $('.s-paint').innerHTML=show&&!shop()?`<span><small>Paint</small>${pt==='own'?'My own color':pal.n}</span><div>${F.paint.map((c,i)=>`<button data-paint="${i}" aria-label="${c.n}" title="${c.n}" aria-pressed="${(pt||0)===i}" style="background:${chip(c)}"></button>`).join('')}<label class="s-own ${pt==='own'?'on':''}" title="My own color"><input type="color" value="${/^#[0-9a-f]{6}$/i.test(P0.look.bike)?P0.look.bike:'#ff6f59'}" aria-label="My own color"></label></div>`:'';
  $('.s-views').innerHTML=show?Object.entries(VIEWS).map(([a,v])=>`<button data-view="${a}" aria-pressed="${a===S.view}">${v[0]}</button>`).join('')+'<button data-do="spin">Spin the wheel</button>':'';
  $('.s-rail').innerHTML=!shop()?row_().map(q=>`<button class="mine ${q===k?'on':''}" data-go="${q}" ${q===k?'aria-current="true"':''}><i style="background:${paintOf(q)==='own'?P0.look.bike:chip(G.FRAMES[q].paint[paintOf(q)||0])}"></i>${G.full(q)}</button>`).join(''):TIERS.map(x=>{const L=LIST[T].filter(k=>tierOf(k)===x);return`<div style="flex:${L.length}"><span>${x[1]}</span><p>${L.map(q=>{const o=A_.own(q);return`<button data-go="${q}" class="${o?'own':''} ${q===k?'on':''}" aria-label="${o?G.full(q):`${G.BRANDS[G.FRAMES[q].b].name}, under a sheet, ${fmt(G.priceOf(q))} Spare Change`}" ${q===k?'aria-current="true"':''} ${o?`style="--c:${paintOf(q)==='own'?P0.look.bike:chip(G.FRAMES[q].paint[paintOf(q)||0])}"`:''}></button>`;}).join('')}</p></div>`;}).join('');
+ if(!reveal)$('.s-act').insertAdjacentHTML('afterbegin','<button class="tx s-show" data-do="showcase">Showcase</button>');
  const I=idx();$('.s-prev').disabled=I===0||!!reveal;$('.s-next').disabled=I===row_().length-1||!!reveal;
  if(!shop()){const r=$('.s-rail'),o=r.querySelector('.on');if(o)r.scrollLeft=o.offsetLeft-r.offsetLeft-r.clientWidth/2+o.offsetWidth/2;}}
 /* ---- tuning ---- */
@@ -195,6 +268,7 @@ const paint=i=>{const k=cur(),n=G.FRAMES[k].paint.length;if(shop()||!A_.own(k)||
 const ride=()=>{const k=cur();if(shop()||!A_.own(k)||reveal)return;S.mine[S.type]=k;P0.mine={...P0.mine,[S.type]:k};P0.bike=k;A_.apply();A_.save();ui();},prime=()=>S.care?(needs(A_.worn(cur())).length?DO.service():done()):S.part?(S.tr||S.tryW?buyPart():done()):!A_.own(cur())?buy():shop()?toGarage():ride(),types=Object.keys(G.TYPES),view=()=>{if(!A_.own(cur())||reveal)return;const L=Object.keys(VIEWS);S.view=L[(L.indexOf(S.view)+1)%L.length];ui();};
 const toGarage=()=>{if(reveal||!A_.own(cur()))return;enter('garage',cur());ui();goal();cp.copy(A).multiplyScalar(1.12);ct.copy(B);snd.clank();};
 const DO={ride,buy,buyp:buyPart,tune:()=>openPart('wheels'),care:()=>openCare(),cs:()=>openCase(),in:()=>inside(),service:()=>work(needs(A_.worn(cur()))),done,garage:toGarage,spin:doSpin,close:()=>close(),back:()=>S.cs||S.care||S.part?done():close()};
+DO.showcase=startShowcase;
 root.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset,f=document.activeElement===b;if(d.type)setType(d.type);else if(d.job)work([d.job]);else if(d.part)openPart(d.part);else if(d.opt)pick(d.opt);else if(d.pgTo)turnPg(+d.pgTo);else if(d.col)pick(null,d.col,d.q);else if(d.go)go(d.go);else if(d.paint)paint(+d.paint);else if(d.view){S.view=d.view;ui();}else if(d.do)DO[d.do]();else if(b.classList.contains('s-prev'))move(-1);else if(b.classList.contains('s-next'))move(1);
  if(f&&!b.isConnected){const a=['type','job','part','opt','col','go','paint','view','do'].find(a=>d[a]);if(a)$(`button[data-${a}="${d[a]}"]${d.q?`[data-q="${d.q}"]`:''}`)?.focus({preventScroll:true});}});
 // arrows and controllers: left and right walk the row, up and down change the paint, the shoulder buttons change the kind of bike
@@ -210,11 +284,11 @@ let sw=0;function size(){const w=innerWidth,h=innerHeight,d=A_.test||Math.min(de
 // walking into a room
 function enter(r,k){S.room=r;if(r==='shop')for(const t in S.at)if(G.FRAMES[S.at[t]].egg)S.at[t]=inShop(t);S.care=S.cs=false;S.part=S.tr=S.tryW=null;S.view='bike';spin=0;turn=-.42;lit=0;clear();if(r==='garage'){LAB??=studioEnv(R);ENV=LAB;if(!room){room=garageRoom(LAB);scene.add(room);}room.userData.trophies(TROPHIES());S.type=G.FRAMES[k].t;S.at[S.type]=k;for(const s of shed.values()){if(s.bike)addBike(s);s.fresh=1;}const old=S.stand,h=hooks.indexOf(k);if(old&&old!==k){if(h>=0)hooks[h]=old;else hooks[0]=old;}else if(h>=0)hooks[h]=undefined;S.stand=k;fillShed();for(const s of shed.values())s.fresh=1;}else ENV=DARK;
  if(room)room.visible=r==='garage';for(const o of studio)o.visible=r==='shop';scene.background.set(r==='shop'?'#05080a':'#0b0c0e');R.shadowMap.autoUpdate=false;if(r==='garage'){shDirty=true;lastTurn=-99;}pos=idx();}
-function close(){if(!api.open||reveal)return;S.tr=S.tryW=S.part=null;api.open=false;spin=0;root.classList.remove('ready','on','modal');api.live=false;if(houseBike){houseBike.free();houseBike=null;house?.slot.clear();}clear();A_.closed();}
+function close(){if(!api.open||reveal)return;film.reset();idle=0;S.tr=S.tryW=S.part=null;api.open=false;spin=0;root.classList.remove('ready','on','modal');api.live=false;if(houseBike){houseBike.free();houseBike=null;house?.slot.clear();}clear();A_.closed();}
 // if frames come slowly, draw fewer pixels
 let ft=0,fn=0,q=1;function pace(dt){ft+=dt;if(++fn<45)return;const f=fn/ft;ft=fn=0;if(f<40&&q>.55){q-=.15;R.setPixelRatio(Math.min(devicePixelRatio||1,A_.pr)*q);R.setSize(innerWidth,innerHeight);}}
-const api={open:false,root,S,openCase,inside,openPart,openCare,work,pick,buyPart,done,toGarage,nav,go,setType,paint,buy,ride,prime,view:v=>{S.view=v;ui();},spin:doSpin,close,get busy(){return!!reveal;},
- show(r='shop'){if(api.open)return;api.open=true;unit();range();shownChange=A_.purse.spareChange;S.type=G.FRAMES[P0.bike].t;for(const t in G.TYPES)S.at[t]=S.mine[t]=first(t);enter(r,P0.bike);root.classList.add('on','modal');if(r==='garage')homeShot();else arrive=0;ui();
+const api={open:false,root,S,openCase,inside,openPart,openCare,work,pick,buyPart,done,toGarage,nav:d=>activity()||!d||nav(d),go,setType,paint,buy,ride,prime,view:v=>{S.view=v;ui();},spin:doSpin,close,get busy(){return!!reveal;},
+ show(r='shop'){if(api.open)return;resetIdle();api.open=true;unit();range();shownChange=A_.purse.spareChange;S.type=G.FRAMES[P0.bike].t;for(const t in G.TYPES)S.at[t]=S.mine[t]=first(t);enter(r,P0.bike);root.classList.add('on','modal');if(r==='garage')homeShot();else arrive=0;ui();
   setTimeout(()=>{if(r==='shop')rest(kindOf(cur()));size();goal();cp.copy(A).multiplyScalar(1.25);ct.copy(B);tick(.016);root.classList.add('ready');$('.s-act .s-go:not([disabled])')?.focus({preventScroll:true});api.live=true;},40);},
  tick(dt){if(!api.live)return;size();if(!A_.test)pace(dt);tick(Math.min(.05,dt));},
  // for the tests: let time pass without drawing it
