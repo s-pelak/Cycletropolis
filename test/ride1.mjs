@@ -4,7 +4,7 @@ const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/goog
 const p=await b.newPage({viewport:{width:1280,height:760}});p.on('pageerror',e=>{console.log(e.stack.slice(0,600));bad=1;});
 const src=fs.readFileSync('test/ble.mjs','utf8');const init=src.slice(src.indexOf('addInitScript(()=>{')+19,src.indexOf('configurable:true});});')+20);
 await p.addInitScript(init.replace(/^\{?/,''));
-await p.goto(`file://${process.cwd()}/dist/GrandCyclissimo.html?q=low`);await p.waitForFunction('window.GC',null,{timeout:60000});
+await p.goto(`file://${process.cwd()}/dist/GrandCyclismo.html?q=low`);await p.waitForFunction('window.GC',null,{timeout:60000});
 await p.evaluate(()=>{GC.hold(true);window.pd={d:{name:'Zwift Play'},held:{},on:true};GC.pads.pads.push(pd);const vi=n=>{const o=[];do{o.push((n&127)|(n>127?128:0));n=Math.floor(n/128);}while(n);return o;};const M=(...B)=>new Uint8Array([0x23,8,...vi(B.reduce((v,b)=>v-2**b,0xffffffff))]);window.K={L:0,U:1,R:2,D:3,A:4,B:5,Y:6,Z:7,sl:8,sr:12,pw:11};window.tap=async(...k)=>{for(const q of k){await GC.pads.data(pd,M(K[q]));await GC.pads.data(pd,M());}const a=document.activeElement;return a.tagName+' '+(a.textContent||a.value||'').trim().slice(0,40)+' '+(a.dataset.a||'');};});
 const ev=(f,a)=>p.evaluate(f,a),tap=(...k)=>ev(k=>tap(...k),k),W=ms=>p.waitForTimeout(ms);
 await tap('D');ok('arrow lands on a button',/BUTTON/.test(await tap('R')),await tap('R'));

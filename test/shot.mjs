@@ -1,7 +1,7 @@
 import {chromium} from 'playwright-core';import fs from 'node:fs';
 const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
 const p=await b.newPage({viewport:{width:1280,height:720}});p.on('console',m=>['error','warning'].includes(m.type())&&!/ReadPixels/.test(m.text())&&console.log(m.type(),m.text().slice(0,600)));p.on('pageerror',e=>console.log('PAGEERR',e.stack.slice(0,600)));
-fs.mkdirSync('shots',{recursive:true});const t=Date.now();await p.goto(`file://${process.cwd()}/dist/GrandCyclissimo.html?q=`+(process.argv[2]||'medium'));await p.waitForFunction('window.GC',null,{timeout:240000});console.log('boot',Date.now()-t);
+fs.mkdirSync('shots',{recursive:true});const t=Date.now();await p.goto(`file://${process.cwd()}/dist/GrandCyclismo.html?q=`+(process.argv[2]||'medium'));await p.waitForFunction('window.GC',null,{timeout:240000});console.log('boot',Date.now()-t);
 await p.evaluate(()=>{GC.hold(true);});
 const shots=JSON.parse(process.argv[3]||'[["menu"]]');
 for(const [name,route,frac,cam,time] of shots){ if(name==='face'){await p.evaluate(()=>{GC.go('rider');GC.face=1;for(let i=0;i<2;i++)GC.frame(performance.now());});setTimeout(()=>p.evaluate(()=>GC.face=0),1500);}else if(name==='rider'){await p.evaluate(()=>{GC.go('rider');for(let i=0;i<3;i++)GC.frame(performance.now());});}else if(!route){await p.evaluate(()=>{for(let i=0;i<3;i++)GC.frame(performance.now());});}

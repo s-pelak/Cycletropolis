@@ -39,7 +39,7 @@ try{
   };
   Object.defineProperty(navigator,'usb',{value:{requestDevice:async()=>usb}});
  });
- await p.goto('file://'+process.cwd()+'/dist/GrandCyclissimo.html?q=low&still');
+ await p.goto('file://'+process.cwd()+'/dist/GrandCyclismo.html?q=low&still');
  await p.waitForFunction(()=>window.GC,null,{timeout:90000});
  await p.evaluate(()=>{GC.hold(true);GC.go('set');});
  const click=s=>p.evaluate(s=>document.querySelector(s).click(),s);

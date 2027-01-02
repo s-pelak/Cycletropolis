@@ -8,14 +8,14 @@ const ride=(d,o={})=>({name:'Front Street & "Co"',date:new Date(d).toISOString()
 const full={settings:{name:'Ann <3',kg:70,look:{jersey:'#ff6f59'},fit:{spectre:{bar:'x'}},panels:['ride']},purse:{xp:1234.5,spareChange:88.2,wheels:['aged50'],bikes:['spectre']},rides:[ride('2026-12-02'),ride('2026-12-01')],prs:{bigblue:{t:41.5,w:400,n:2,d:5}},pbs:{5:700},done:['a-b'],stamps:['port'],eggs:['e1'],kits:['musk'],wear:{spectre:{km:5,dirt:.2}},padmap:{up:[4]},trio:2,'rode-cloud':['g3'],serial:123,tricks:{"Bob's Big One2":900},trickn:3,medals:{'race:front-crit':{m:1,c:[2,0,1],d:5,l:9}},races:{'front-crit':{n:3,p:1,g:1.02,t:900}},training:{own:[{id:'my1',name:'Lunch <3',b:[[60,.5]]}],n:{wake:2},best:{one:3},got:['draft'],ftp:[{d:'2026-12-01',t:'ramp',ftp:210}]}};
 const a=LS({...full,trlog:'x'}),s=collect(a);assert(!('trlog'in s.data));const back=parse(JSON.stringify(s));assert.deepEqual(back.data,full,'a round trip changes nothing');
 assert.equal(verify(s),'ok','freshly collected save verifies ok');
-assert.equal(verify({app:'grand-cyclissimo',v:2,at:'2026-12-01T00:00:00.000Z',data:full}),'none','legacy save without meta hash reports none');
+assert.equal(verify({app:'grand-cyclismo',v:2,at:'2026-12-01T00:00:00.000Z',data:full}),'none','legacy save without meta hash reports none');
 assert.equal(verify({...s,data:{...s.data,trio:999}}),'mismatch','tampered save fails verification');
 assert.equal(fingerprint({b:2,a:1}),fingerprint({a:1,b:2}),'fingerprint is key-order independent');
 const b=LS({purse:{xp:1},eggs:['old'],trlog:'keep'});apply(b,parse(JSON.stringify(collect(LS({purse:{xp:5,spareChange:1}})))));assert.equal(b.getItem(PREFIX+'eggs'),null);assert.equal(JSON.parse(b.getItem(PREFIX+'trlog')),'keep');
 {const l=LS({purse:{xp:7}});let n=0;const o=l.setItem;l.setItem=(k,v)=>{if(++n===3)throw Error('full');o(k,v);};assert.throws(()=>apply(l,back));assert.equal(JSON.parse(l.getItem(PREFIX+'purse')).xp,7,'a failed load leaves the old progress');assert.equal(l.getItem(PREFIX+'settings'),null);}
-for(const t of['','[]','{"app":"other"}','{"app":"grand-cyclissimo","v":1}'])assert.throws(()=>parse(t),/not a Grand Cyclismo save/);assert.throws(()=>parse('{"app":"grand-cyclissimo","v":99,"data":{}}'),/newer/);
-const evil=parse(JSON.stringify({app:'grand-cyclissimo',v:2,at:'x',data:{prs:{bigblue:{t:1,w:'<img src=x>'},'<b>':{t:1,w:1}},pbs:{5:'<i>'},stamps:['ok','<script>'],settings:{own:'"><img>'},purse:{xp:'9',spareChange:-5},rides:'no',nope:1}}));assert(!/[<>]/.test(JSON.stringify(evil.data)));assert.equal(evil.data.purse.xp,0);assert.equal(evil.data.purse.spareChange,0);assert(!('nope'in evil.data));
-const S=(at,data)=>({app:'grand-cyclissimo',v:2,at,data}),dur=id=>id==='five',x=S('2026-12-01',{settings:{kg:70},purse:{xp:100,spareChange:50,wheels:['a'],bikes:['r']},prs:{hill:{t:100,w:200,n:3,d:1},five:{t:300,w:250,n:1,d:1}},pbs:{5:700,60:300},rides:[ride('2026-11-30')],stamps:['port']}),y=S('2026-12-05',{settings:{kg:69},purse:{xp:90,spareChange:10,wheels:['z'],bikes:['r']},prs:{hill:{t:110,w:190,n:5,d:2},five:{t:300,w:260,n:1,d:2}},pbs:{5:650,300:240},rides:[ride('2026-12-04'),ride('2026-11-30')],stamps:['moss']}),m=merge(x,y,dur).data;
+for(const t of['','[]','{"app":"other"}','{"app":"grand-cyclismo","v":1}'])assert.throws(()=>parse(t),/not a Grand Cyclismo save/);assert.throws(()=>parse('{"app":"grand-cyclismo","v":99,"data":{}}'),/newer/);
+const evil=parse(JSON.stringify({app:'grand-cyclismo',v:2,at:'x',data:{prs:{bigblue:{t:1,w:'<img src=x>'},'<b>':{t:1,w:1}},pbs:{5:'<i>'},stamps:['ok','<script>'],settings:{own:'"><img>'},purse:{xp:'9',spareChange:-5},rides:'no',nope:1}}));assert(!/[<>]/.test(JSON.stringify(evil.data)));assert.equal(evil.data.purse.xp,0);assert.equal(evil.data.purse.spareChange,0);assert(!('nope'in evil.data));
+const S=(at,data)=>({app:'grand-cyclismo',v:2,at,data}),dur=id=>id==='five',x=S('2026-12-01',{settings:{kg:70},purse:{xp:100,spareChange:50,wheels:['a'],bikes:['r']},prs:{hill:{t:100,w:200,n:3,d:1},five:{t:300,w:250,n:1,d:1}},pbs:{5:700,60:300},rides:[ride('2026-11-30')],stamps:['port']}),y=S('2026-12-05',{settings:{kg:69},purse:{xp:90,spareChange:10,wheels:['z'],bikes:['r']},prs:{hill:{t:110,w:190,n:5,d:2},five:{t:300,w:260,n:1,d:2}},pbs:{5:650,300:240},rides:[ride('2026-12-04'),ride('2026-11-30')],stamps:['moss']}),m=merge(x,y,dur).data;
 assert.deepEqual(m,merge(y,x,dur).data,'order does not matter');assert.equal(m.prs.hill.t,100);assert.equal(m.prs.hill.n,5);assert.equal(m.prs.five.w,260);assert.deepEqual(m.pbs,{5:700,60:300,300:240});assert.equal(m.purse.xp,100);assert.equal(m.purse.spareChange,10);assert.deepEqual([...m.purse.wheels].sort(),['a','z']);assert.equal(m.settings.kg,69);assert.equal(m.rides.length,2);assert.equal(m.stamps.length,2);
 assert(ahead(x,y)&&ahead(y,x)&&!ahead(x,merge(x,y,dur))&&!ahead(x,x));
 assert(!ahead(x,merge(x,y,dur),dur)&&!ahead(y,merge(x,y,dur),dur),'merge absorbs both sides cleanly');
@@ -47,9 +47,9 @@ const info=about(back);assert.equal(info.rides,2);assert.equal(info.bikes,1);ass
 }
 // Schema migration pipeline test (v1 -> v2 -> v3)
 {const migs={1:sv=>({...sv,v:2,data:{...sv.data,trio:(sv.data.trio||0)+1}}),2:sv=>({...sv,v:3,data:{...sv.data,stamps:[...(sv.data.stamps||[]),'migrated']}})};
- const out=migrate({app:'grand-cyclissimo',v:1,at:'2026-12-01T00:00:00.000Z',data:{trio:2}},migs,3);
+ const out=migrate({app:'grand-cyclismo',v:1,at:'2026-12-01T00:00:00.000Z',data:{trio:2}},migs,3);
  assert.equal(out.v,3);assert.equal(out.data.trio,3);assert.deepEqual(out.data.stamps,['migrated']);
- assert.throws(()=>migrate({app:'grand-cyclissimo',v:1,data:{}},{1:()=>null},2),/damaged/);
+ assert.throws(()=>migrate({app:'grand-cyclismo',v:1,data:{}},{1:()=>null},2),/damaged/);
 }
 // a save from before the IDs were renamed comes through whole
 {const old={app:'cycletropolis',v:1,at:'2026-12-01',data:{settings:{bike:'regular',mine:{road:'sfive'},wh:{road:'aged'},pt:{sixish:2},fit:{cling:{tires:{k:'race',c:'tan'}}},look:{fid:'ytho',wid:'foursure'}},purse:{xp:10,c:55,w:['aged','jamjar'],b:['regular','sixish'],p:['tires:race','bars:wing']},wear:{gravy:{km:3}},rides:[ride('2026-12-01',{bike:'gravy'})]}};
@@ -58,8 +58,9 @@ const info=about(back);assert.equal(info.rides,2);assert.equal(info.bikes,1);ass
  assert.deepEqual(modernize(d),d,'a second pass changes nothing');
  const l=LS(old.data);modernizeStore(l,PREFIX);assert.equal(JSON.parse(l.getItem(PREFIX+'purse')).spareChange,55);assert.deepEqual(Object.keys(JSON.parse(l.getItem(PREFIX+'wear'))),['trailmix']);
  // the browser's keys move to the new name, and what is already there wins
- const k=new Map([['rainshadow.purse','1'],['rainshadow.eggs','2'],['cyclissimo.eggs','3'],['other','4']]),ls={get length(){return k.size;},key:i=>[...k.keys()][i],getItem:n=>k.get(n)??null,setItem:(n,v)=>k.set(n,v),removeItem:n=>k.delete(n)};
- moveKeys(ls,PREFIX);assert.deepEqual(Object.fromEntries(k),{'cyclissimo.purse':'1','cyclissimo.eggs':'3',other:'4'});
+ const k=new Map([['rainshadow.purse','1'],['cyclissimo.purse','2'],['cyclismo.eggs','3'],['cyclissimo.eggs','4']]),ls={get length(){return k.size;},key:i=>[...k.keys()][i],getItem:n=>k.get(n)??null,setItem:(n,v)=>k.set(n,v),removeItem:n=>k.delete(n)};
+ moveKeys(ls,PREFIX);assert.deepEqual(Object.fromEntries(k),{'cyclismo.eggs':'3','cyclismo.purse':'2'});
+ assert.equal(parse(JSON.stringify({...old,app:'grand-cyclissimo',v:2})).app,'grand-cyclismo');
  // every renamed ID exists, and no new one is also an old one
  for(const[map,table]of[[BIKE_RENAMES,FRAMES],[WHEEL_RENAMES,WHEELS],[TIRE_RENAMES,TIRES]])for(const[was,now]of Object.entries(map)){assert(table[now],`no such ID ${now}`);assert(!table[was]&&!map[now],`${was} is still in use`);}}
 

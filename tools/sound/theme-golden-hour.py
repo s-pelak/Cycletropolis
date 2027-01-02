@@ -1,4 +1,4 @@
-# "Grand Cyclissimo theme, Golden Hour": original menu loop. Everything wraps, so the end runs into the start with no gap.
+# "Grand Cyclismo theme, Golden Hour": original menu loop. Everything wraps, so the end runs into the start with no gap.
 import numpy as np, wave
 SR=44100;BPM=112;B=60/BPM;BARS=24;N=int(round(BARS*4*B*SR));rng=np.random.default_rng(7)
 D=np.zeros((2,N));W=np.zeros((2,N))

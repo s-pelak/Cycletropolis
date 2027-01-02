@@ -12,7 +12,7 @@ try {
   const page = await browser.newPage();
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
-  await page.goto('file://' + process.cwd() + '/dist/GrandCyclissimo.html?q=low&still');
+  await page.goto('file://' + process.cwd() + '/dist/GrandCyclismo.html?q=low&still');
   await page.waitForFunction(() => window.GC, null, { timeout: 90000 });
   const simulate = () => page.evaluate(() => {
     GC.go('set');
@@ -33,9 +33,11 @@ try {
     GC.room.run(4, .1);
   });
   assert.deepEqual(await purse(), [START_CHANGE - priceOf('spectre'), ['spectre']]);
+  assert.equal(await page.evaluate(()=>GC.S.wh.spectre),'roadAlloy');
   await page.keyboard.press('Escape');
   await simulate();
   assert.equal(await page.evaluate(() => !!GC.ride && !GC.room.open), true);
+  assert.equal(await page.evaluate(()=>GC.bike.wheels),'roadAlloy');
   assert.deepEqual(errors, []);
   console.log('First bike purchase and simulated ride passed');
 } finally {

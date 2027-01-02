@@ -1,4 +1,5 @@
-Logo lettering is cut from open fonts under the SIL Open Font License 1.1, a few letters each:
+Logo lettering uses renamed, modified subsets of open fonts, a few letters
+each. The fonts use the SIL Open Font License 1.1 unless noted below.
 
 - `exl`: orbitron
 - `whinespace`: michroma
@@ -39,7 +40,7 @@ Logo lettering is cut from open fonts under the SIL Open Font License 1.1, a few
 - `argo`: syne
 - `neon`: tilt-neon
 - `zz`: dela-gothic-one
-- `puff`: chewy
+- `puff`: chewy (Apache License 2.0)
 - `winn`: shrikhand
 - `snz`: goldman
 - `grov`: playfair-display
@@ -54,7 +55,7 @@ Logo lettering is cut from open fonts under the SIL Open Font License 1.1, a few
 - `jone`: limelight
 - `stain`: rubik-wet-paint
 - `closed`: staatliches
-- `bs`: permanent-marker
+- `bs`: permanent-marker (Apache License 2.0)
 - `prov`: staatliches
 - `decaf`: lilita-one
 - `crump`: fredoka
@@ -72,8 +73,9 @@ Logo lettering is cut from open fonts under the SIL Open Font License 1.1, a few
 - `shwal`: saira
 - `maxx`: anton
 - `kinda`: bowlby-one
-- `wth`: syncopate
+- `wth`: syncopate (Apache License 2.0)
 - `pierogi`: oswald
 - `misch`: kanit
 
-License text: https://openfontlicense.org
+See [copyright and license notices](NOTICES.txt). If the source of a subset
+changes, review and update this list and its notices together.

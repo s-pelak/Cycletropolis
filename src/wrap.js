@@ -2,6 +2,42 @@
 // so a logo bends round any shape of tube at its true size instead of standing off it as a flat card.
 import * as THREE from 'three';
 const TAU=Math.PI*2;
+// Side printing on broad blades and tubes. Clip the actual triangles to
+// the ink rectangle so there is no stand-off, including at molded joints.
+export function printSide(skin,c,A,W,side,length,height,uv){
+ const src=skin.attributes.position.array,P=[],U=[],I=[];
+ function clip(poly,axis,bound,sign){
+  const out=[];
+  let a=poly.at(-1);
+  for(const b of poly){
+   const da=(a[axis]-bound)*sign,db=(b[axis]-bound)*sign;
+   if(da*db<0)out.push(a.map((v,i)=>v+(b[i]-v)*da/(da-db)));
+   if(db>=0)out.push(b);
+   a=b;
+  }
+  return out;
+ }
+ for(let i=0;i<src.length;i+=9){
+  if((src[i]+src[i+3]+src[i+6])*side<=0)continue;
+  // Reject the inside faces of paired fork blades and stays.
+  const nx=(src[i+4]-src[i+1])*(src[i+8]-src[i+2])-(src[i+5]-src[i+2])*(src[i+7]-src[i+1]);
+  if(nx*side<=0)continue;
+  const poly=[];
+  for(let j=i;j<i+9;j+=3){
+   const y=src[j+1]-c.y,z=src[j+2]-c.z;
+   poly.push([src[j],src[j+1],src[j+2],.5-side*(A.y*y+A.z*z)/length,.5+(W.y*y+W.z*z)/height]);
+  }
+  let q=clip(clip(poly,3,0,1),3,1,-1);
+  q=clip(clip(q,4,0,1),4,1,-1);
+  if(q.length<3)continue;
+  const start=P.length/3;
+  for(const [x,y,z,u,v] of q){
+   P.push(x,y,z);U.push(uv[0]+u*uv[2],uv[1]+v*uv[3]);
+  }
+  for(let j=2;j<q.length;j++)I.push(start,start+j-1,start+j);
+ }
+ return {P,U,I};
+}
 // skin: frame geometry. c: middle of the sticker on the tube's own axis. A: along the tube, N: out through the sticker, W: round the tube. la, lb: size along and around.
 // rn, rw: the tube's half size toward N and W, used to tell the tube from anything bolted near it. uv: [u0,v0,width,height] of the picture, turn: the picture's width goes round the tube, not along it
 export function wrap(skin,{c,A,N,W,la,lb,rn,rw,uv,turn=0,lift=.0005,n=Math.max(6,Math.round(la/.0085)),m=Math.max(8,Math.round(lb/.005))}){const p=skin.attributes.position.array,ix=skin.index?.array,T=(ix?ix.length:p.length/3)/3,R=Math.max(rn,rw)*1.5,cols=Array.from({length:n+1},()=>[]),q=[0,0,0,0,0,0,0,0,0],st=la/n;

@@ -84,7 +84,7 @@ const ride=(d,name='Crit')=>({name,date:new Date(d).toISOString(),t:600,dist:500
  const ok1=await mirror.mirror();
  assert.equal(ok1,true,'first mirror write succeeds');
  assert(storage._files.has(OPFS_FILE),'OPFS backup written');
- const kv=idb._dbs.get('cyclissimo').get('kv');
+ const kv=idb._dbs.get('cyclismo').get('kv');
  assert(typeof kv.get(MIRROR_KEY)==='string','IDB mirror stored');
  assert.equal(verify(JSON.parse(kv.get(MIRROR_KEY))),'ok','mirrored save passes integrity check');
 
@@ -150,7 +150,7 @@ const ride=(d,name='Crit')=>({name,date:new Date(d).toISOString(),t:600,dist:500
  mirror.schedule();
  mirror.schedule();
  await mirror.flush();
- const kv=idb._dbs.get('cyclissimo').get('kv');
+ const kv=idb._dbs.get('cyclismo').get('kv');
  assert.equal(parse(kv.get(MIRROR_KEY)).data.purse.bikes[0],'spectre');
 }
 
@@ -192,14 +192,14 @@ const ride=(d,name='Crit')=>({name,date:new Date(d).toISOString(),t:600,dist:500
  assert.equal(final.training.own.length,1,'custom workouts preserved');
 }
 
-// 9. Legacy v1 Cycletropolis backup migrates & merges cleanly into v2 Grand Cyclissimo build
+// 9. A legacy v1 backup migrates and merges into the current schema.
 {
  const legacyV1=JSON.stringify({
   app:'cycletropolis',v:1,at:'2026-12-01T12:00:00.000Z',
   data:{settings:{bike:'regular',wh:{road:'aged'}},purse:{xp:1500,c:820,b:['regular','sfive'],w:['aged']},rides:[ride('2026-12-01','Legacy Ride')]},
  });
  const upgraded=parse(legacyV1);
- assert.equal(upgraded.app,'grand-cyclissimo');
+ assert.equal(upgraded.app,'grand-cyclismo');
  assert.equal(upgraded.v,2);
  assert.deepEqual(upgraded.data.purse.bikes,['spectre','five']);
  assert.equal(upgraded.data.purse.spareChange,820);

@@ -2,7 +2,7 @@
 import {chromium} from 'playwright-core';import fs from 'node:fs';import assert from 'node:assert';
 const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const p=await b.newPage({viewport:{width:1280,height:760}});p.on('pageerror',e=>{console.log(e.stack.slice(0,600));process.exitCode=1;});
 const src=fs.readFileSync('test/ble.mjs','utf8');const init=src.slice(src.indexOf('addInitScript(()=>{')+19,src.indexOf('configurable:true});});')+20);await p.addInitScript(init.replace(/^\{?/,''));
-await p.goto(`file://${process.cwd()}/dist/GrandCyclissimo.html?q=low`);await p.waitForFunction('window.GC',null,{timeout:60000});const ev=(f,a)=>p.evaluate(f,a),W=ms=>p.waitForTimeout(ms);
+await p.goto(`file://${process.cwd()}/dist/GrandCyclismo.html?q=low`);await p.waitForFunction('window.GC',null,{timeout:60000});const ev=(f,a)=>p.evaluate(f,a),W=ms=>p.waitForTimeout(ms);
 await ev(()=>{GC.hold(true);window.run=setInterval(()=>GC.tickOnly(.1),100);KICKR.sim=1;KICKR.cad=75;window.mv=setInterval(()=>{const v=KICKR.cad*7.5/60;const w=KICKR.cw?Math.max(0,(85*9.81*(KICKR.grade/100+KICKR.crr)+.5*KICKR.cw*v*v)*v):60;KICKR.power=w;},100);});
 await ev(()=>GC.go('set'));await W(200);await ev(()=>document.querySelector('[data-do=conn]').click());await W(700);
 // pedals: power 7 W above the trainer, crank turns at 75

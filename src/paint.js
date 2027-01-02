@@ -74,5 +74,84 @@ export function paintMat(P){const f=FIN[P.f||'gloss'],m=new THREE.MeshPhysicalMa
  m.customProgramCacheKey=()=>'bikepaint';return m;}
 // parts carry their own metal and roughness per vertex
 export function partsMat(){const m=new THREE.MeshStandardMaterial({vertexColors:true,metalness:1,roughness:1,envMapIntensity:1.2});m.userData.dirt=0;m.onBeforeCompile=function(x){x.uniforms.pDirt=this.dirtU??={value:this.userData.dirt||0};x.vertexShader='attribute vec2 mr;varying vec2 vMr;varying vec3 vOp;\n'+x.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvMr=mr;vOp=position;\n#ifdef USE_INSTANCING\nvOp=(instanceMatrix*vec4(position,1.)).xyz;\n#endif');x.fragmentShader='varying vec2 vMr;varying vec3 vOp;uniform float pDirt;\n'+NOISE+MUD+x.fragmentShader.replace('#include <lights_physical_pars_fragment>','#include <lights_physical_pars_fragment>\n'+MUDLIT).replace('#include <metalnessmap_fragment>','float metalnessFactor=vMr.x;').replace('#include <roughnessmap_fragment>','float roughnessFactor=vMr.y;').replace('#include <opaque_fragment>','{float mu=mudAt(vOp,pDirt);outgoingLight=mix(outgoingLight,mudLit(irradiance,normal)*(.8+.5*pn(vOp*90.)),mu*.85);}\n#include <opaque_fragment>');};m.customProgramCacheKey=()=>'bikeparts';return m;}
+// The shared parts batch encodes the pitch radius after a finish code.
+// Evaluate the cut edge per fragment: interpolating a silver vertex color
+// across the long triangles of the spider turns the entire web grey.
+export function transmissionFinish(m){
+ const compile=m.onBeforeCompile;
+ m.customProgramCacheKey=()=>'bike-transmission';
+ m.onBeforeCompile=function(x){
+  compile.call(this,x);
+  x.fragmentShader=x.fragmentShader.replace('#include <lights_physical_fragment>',`
+   if(vMr.x>1.5){
+    float radius=length(vOp.yz);
+    float pitch=fract(vMr.x);
+    float cut=smoothstep(-.0021,-.00165,radius-pitch);
+    metalnessFactor=.97;
+    if(vMr.x>2.5){
+     // Thin oxide on polished metal: the hue shifts with viewing angle.
+     float facing=abs(dot(normal,normalize(vViewPosition)));
+     float film=7.4*sqrt(.45+.55*facing*facing)+pitch*9.+vOp.x*10.;
+     vec3 tint=.32+.22*cos(film*vec3(4.4,5.1,6.1));
+     float lip=smoothstep(-.005,-.003,radius-pitch);
+     diffuseColor.rgb*=mix(tint,vec3(.82),.06+.12*lip+.36*cut);
+     roughnessFactor=.15+.045*(1.-facing);
+    }else{
+     diffuseColor.rgb=mix(diffuseColor.rgb+vec3(.016,.018,.02),vec3(.69,.72,.74),cut);
+     roughnessFactor=mix(roughnessFactor,.19,cut);
+    }
+   }
+   #include <lights_physical_fragment>`);
+ };
+ return m;
+}
+// Display-only finishes in local coordinates. The machining and moulding
+// stay attached to the wheel as it spins. Fade fine patterns below pixel size.
+export function xcFinish(m,wheel){
+ const compile=m.onBeforeCompile;
+ m.customProgramCacheKey=()=>wheel?'xc-wheel':'xc-kit';
+ m.onBeforeCompile=function(x){
+  compile.call(this,x);
+  if(wheel){
+   // Project the radial brushing direction into view space. The highlight
+   // responds to the camera without spinning like a painted stripe.
+   x.vertexShader='varying vec3 vBrush;\n'+x.vertexShader.replace('#include <begin_vertex>',
+    '#include <begin_vertex>\nvBrush=normalMatrix*vec3(0.,position.yz);');
+   x.fragmentShader='varying vec3 vBrush;\n'+x.fragmentShader;
+  }
+  const finish=wheel?`
+   float radius=length(vOp.yz);
+   float band=1.-smoothstep(.00045,.0025,fwidth(radius));
+   float glint=0.;
+   if(radius>.29 && vMr.x<.1){
+    float wall=smoothstep(.019,.029,abs(vOp.x));
+    float ribs=sin(radius*6200.);
+    float grain=pn(vOp*1250.);
+    diffuseColor.rgb*=1.+band*(.32*(grain-.5)+wall*.085*ribs);
+    roughnessFactor=mix(.69,.49,wall)+band*(grain-.5)*.15;
+   }else if(radius>.071 && radius<.102 && abs(vOp.x-.042)<.0011 && vMr.x>.85){
+    vec3 radial=normalize(vBrush);
+    float sheen=abs(dot(radial,normalize(vec3(.47,.88,.2)+normalize(vViewPosition)*.45)));
+    float brush=sin(radius*7400.)*.5+sin(radius*3100.)*.3+sin(radius*1470.)*.2;
+    glint=pow(sheen,12.)*.58+pow(sheen,3.)*.16;
+    diffuseColor.rgb*=.59+.26*sheen+brush*.14*band;
+    roughnessFactor=.18+brush*.055*band;
+   }`:`
+   if(abs(vOp.x)>.255 && vOp.y>.87 && vMr.x<.05){
+    vec3 p=vec3(abs(vOp.x),vOp.yz);
+    vec2 yz=p.yz-vec2(.936,.455)-vec2(.083,-.139)*(p.x-.255);
+    float a=atan(yz.y,yz.x)*26.;
+    float f=(p.x-.255)*1650.;
+    float fade=1.-smoothstep(.0007,.003,length(fwidth(vOp)));
+    float knurl=smoothstep(.15,.7,abs(sin(a+f)*sin(a-f)));
+    diffuseColor.rgb*=1.+fade*(knurl-.5)*.85;
+    roughnessFactor+=fade*(.5-knurl)*.23;
+   }`;
+  x.fragmentShader=x.fragmentShader.replace('#include <normal_fragment_begin>',finish+'\n#include <normal_fragment_begin>');
+  if(wheel)x.fragmentShader=x.fragmentShader.replace('#include <opaque_fragment>',
+   'outgoingLight+=glint*(1.-clamp(pDirt,0.,1.))*irradiance*.32;\n#include <opaque_fragment>');
+ };
+ return m;
+}
 // a flat picture of the paint for the menu
 export const chip=P=>{const c=P.sh||[P[0],P.c||P[0],P[1]];return P.sh||['fade','rise','pond','sunset'].includes(P.s)?`linear-gradient(135deg,${c[0]},${c[1]} 50%,${c[2]})`:P.s==='splat'||P.s==='speck'?`radial-gradient(circle at 30% 35%,${P[1]} 14%,transparent 16%),radial-gradient(circle at 68% 62%,${P.c||P[1]} 11%,transparent 13%),radial-gradient(circle at 72% 24%,${P[1]} 8%,transparent 10%),${P[0]}`:`linear-gradient(115deg,${P[0]} 62%,${P[1]} 62%)`;};

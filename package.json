@@ -1,6 +1,6 @@
 {
-  "name": "grand-cyclissimo",
-  "version": "0.4.0",
+  "name": "grand-cyclismo",
+  "version": "0.4.1-alpha",
   "description": "An original 3D indoor-trainer riding game that runs in one HTML file",
   "private": true,
   "type": "module",
@@ -9,6 +9,7 @@
     "test": "npm run test:fast && node test/race.mjs 3",
     "test:fast": "node test/cave.mjs && node test/purse.mjs && node test/save.mjs && node test/save-persistence.mjs && node test/online.mjs && node test/equipment.mjs && node test/pads.mjs && node test/bikes.mjs && node test/physics.mjs && node test/tricks.mjs",
     "test:smoke": "node test/menu.mjs",
+    "test:fleet": "node test/bike-clearance.mjs && node test/fleet.mjs && node test/bike-upgrades.mjs --fleet",
     "test:browser": "node test/controller-ride.mjs && node test/first-bike.mjs",
     "check:syntax": "node tools/check-syntax.mjs",
     "lint": "eslint . --max-warnings 0",

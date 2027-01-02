@@ -1,7 +1,7 @@
 // A pretend server inside this browser, so accounts and group rides can be built and tried before there is a real one.
 // Two windows of the game are two riders. NOT secure and not for players: anyone can sign in as anyone, with the code shown on screen.
 // The real one has to offer the same methods; docs/online.md lists them, and server/schema.sql has the same rules for a database.
-const DB='cyclissimo.pretend-server',ME='cyclissimo.pretend-session';
+const DB='cyclismo.pretend-server',ME='cyclismo.pretend-session';
 const uid=()=>crypto.randomUUID(),code=(n=8)=>Array.from(crypto.getRandomValues(new Uint8Array(n)),b=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[b%31]).join('');
 const PAL={id:'practice-partner',name:'Practice Partner',look:{jersey:'#8a5ac2',accent:'#f4b740',fid:'mcDone'},code:'PRACT2',email:null};
 const PAL_STATS={v:1,level:9,prs:{bigblue:{t:41.2,w:412},front:{t:33.5,w:438},park:{t:402,w:236},derailleur:{t:4210,w:221},five:{t:300,w:271},one:{t:60,w:452}},pbs:{5:801,15:655,60:452,300:271,1200:238},routes:14,stamps:9,recent:{rides:32,dist:912000,up:10400,t:118000,kj:20100}};
@@ -38,5 +38,5 @@ export class LocalBackend{
  async leaveGroup(gid){await this.tx(d=>{const id=this.me(d);if(d.groups[gid]?.host===id){delete d.groups[gid];d.members=d.members.filter(m=>m.group!==gid);}else d.members=d.members.filter(m=>!(m.group===gid&&m.user===id));});}
  async groups(){const d=this.db,id=this.me(d);return d.members.filter(m=>m.user===id).map(m=>({...d.groups[m.group],members:d.members.filter(q=>q.group===m.group).map(q=>this.pub(d,q.user)).filter(Boolean)}));}
  // the live line between the riders in a group: small messages, many times a minute, never stored
- async channel(gid,on){const id=this.me();if(!this.db.members.some(m=>m.group===gid&&m.user===id))throw fail('not-in','Join the group ride first.');const c=new BroadcastChannel('cyclissimo.group.'+gid);c.onmessage=e=>on(e.data.from,e.data.m);return{send:m=>c.postMessage({from:id,m}),close:()=>c.close()};}
+ async channel(gid,on){const id=this.me();if(!this.db.members.some(m=>m.group===gid&&m.user===id))throw fail('not-in','Join the group ride first.');const c=new BroadcastChannel('cyclismo.group.'+gid);c.onmessage=e=>on(e.data.from,e.data.m);return{send:m=>c.postMessage({from:id,m}),close:()=>c.close()};}
 }

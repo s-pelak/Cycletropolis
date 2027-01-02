@@ -1,5 +1,5 @@
 // 'worker:name' is src/name.js as one finished script, for running in the background
 import {build} from 'esbuild';
 // geoworker only runs pure geometry builders and never calls env/logos/wrap; stubbing them avoids bundling hubmap/net/routes (~176 KB) and prevents 3x redundant map grid init in workers
-const stub={name:'worker-stub',setup(b){b.onResolve({filter:/^\.\/(env|logos|wrap)\.js$/},a=>({path:a.path,namespace:'wstub'}));b.onLoad({filter:/.*/,namespace:'wstub'},()=>({contents:'export const mat=()=>{},word=()=>{},wordW=()=>0,badge=()=>{},otMark=()=>{},wrap=()=>{},join=()=>{};',loader:'js'}));}};
+const stub={name:'worker-stub',setup(b){b.onResolve({filter:/^\.\/(env|logos|wrap)\.js$/},a=>({path:a.path,namespace:'wstub'}));b.onLoad({filter:/.*/,namespace:'wstub'},()=>({contents:'export const mat=()=>{},word=()=>{},wordW=()=>0,badge=()=>{},otMark=()=>{},wrap=()=>{},printSide=()=>{},join=()=>{};',loader:'js'}));}};
 export const worker={name:'worker',setup(b){b.onResolve({filter:/^worker:/},a=>({path:a.path.slice(7),namespace:'worker'}));b.onLoad({filter:/.*/,namespace:'worker'},async a=>{const q=await build({entryPoints:[`src/${a.path}.js`],bundle:true,minify:true,format:'iife',write:false,plugins:[stub],target:'chrome110',legalComments:'none',loader:{'.svg':'text'}});return{contents:q.outputFiles[0].text,loader:'text'};});}};

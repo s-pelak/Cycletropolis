@@ -1,6 +1,6 @@
 // What a frame costs in a few busy places: draw calls, triangles, and the time the game's own code takes, with the graphics card left out.
 // node test/perf.mjs [quality] [file] [profile a place by name]
-import {chromium} from 'playwright-core';const [,,Q='medium',F='dist/GrandCyclissimo.html',PR]=process.argv;const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--js-flags=--expose-gc','--enable-precise-memory-info']});
+import {chromium} from 'playwright-core';const [,,Q='medium',F='dist/GrandCyclismo.html',PR]=process.argv;const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--js-flags=--expose-gc','--enable-precise-memory-info']});
 const p=await b.newPage({viewport:{width:640,height:360}});p.on('pageerror',e=>console.log(e.stack.slice(0,500)));const t0=Date.now();await p.goto(`file://${F[0]==='/'?'':process.cwd()+'/'}${F}?q=${Q}`);await p.waitForFunction('window.GC',null,{timeout:90000});console.log('loaded in',Date.now()-t0,'ms,',await p.evaluate(()=>typeof BOOT==='undefined'?'':BOOT.map((x,i)=>x[0]+' '+((BOOT[i+1]?.[1]??x[1])-x[1])).join(', ')));
 const c=await p.context().newCDPSession(p);await c.send('Profiler.enable');await c.send('Profiler.setSamplingInterval',{interval:200});
 // a place: world, route, how far along it

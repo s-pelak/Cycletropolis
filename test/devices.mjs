@@ -18,7 +18,7 @@ await p.addInitScript(()=>{const Z=n=>`0000000${n}-19ca-4651-86e5-fa29dcdd09d1`,
  const R=JSON.parse(localStorage.bt||'{}');if(R.recall)for(const k in K.D)K.D[k].name='';for(const k of R.down||[])K.D[k].up=false;
  const bt={requestDevice:async o=>{K.asks.push(o);if(!K.next)throw new DOMException('User cancelled','NotFoundError');return K.D[K.next];}};if(R.recall)bt.getDevices=async()=>Object.values(K.D);
  Object.defineProperty(navigator,'bluetooth',{value:bt,configurable:true});});
-const boot=async()=>{await p.goto(`file://${process.cwd()}/dist/GrandCyclissimo.html?q=low&still`);await p.waitForFunction('window.GC&&document.querySelector("#home [data-m]")',null,{timeout:60000});await p.waitForTimeout(300);await p.waitForFunction('window.GC&&document.querySelector("#home [data-m]")',null,{timeout:60000});await p.evaluate(()=>{GC.hold(true);});};
+const boot=async()=>{await p.goto(`file://${process.cwd()}/dist/GrandCyclismo.html?q=low&still`);await p.waitForFunction('window.GC&&document.querySelector("#home [data-m]")',null,{timeout:60000});await p.waitForTimeout(300);await p.waitForFunction('window.GC&&document.querySelector("#home [data-m]")',null,{timeout:60000});await p.evaluate(()=>{GC.hold(true);});};
 const ev=(f,a)=>p.evaluate(f,a),W=ms=>p.waitForTimeout(ms),click=s=>ev(s=>document.querySelector(s).click(),s),text=()=>ev(()=>document.querySelector('#menu').innerText);
 const open=async()=>{await ev(()=>{GC.go('set');document.querySelector('[data-o=dev]')?.click();});};
 const add=async k=>{await ev(k=>BT.next=k,k);await click('[data-do=conn]');await p.waitForFunction(()=>!document.querySelector('[data-do=conn]').disabled,null,{timeout:15000});};
@@ -34,7 +34,7 @@ await add('strap');assert.match(await text(),/already connected/);await open();a
 await click('[data-k=pwr] [data-v=trainer], [data-v=trainer]');assert.equal(await ev(()=>GC.S.pwr),'trainer');assert.match(await text(),/Connected, not used right now/);await click('[data-v=meter]');console.log('power source can be switched');
 await click('[data-off=heart]');assert.equal(await ev(()=>GC.hr.state),'off');const n0=await ev(()=>BT.asks.length);await click('[data-again]');await W(600);assert.deepEqual(await ev(()=>[GC.hr.state,BT.asks.length]),['on',n0]);console.log('disconnect, then back without the list');
 // next visit, browser does not hand devices back: one press each, list narrowed to its name
-await boot();await open();{const v=await ev(()=>[document.querySelectorAll('[data-again]').length,localStorage['cyclissimo.devices'],GC.known.list.length]);assert.equal(v[0],5,JSON.stringify(v));}await p.screenshot({path:'/tmp/dev2.png'});
+await boot();await open();{const v=await ev(()=>[document.querySelectorAll('[data-again]').length,localStorage['cyclismo.devices'],GC.known.list.length]);assert.equal(v[0],5,JSON.stringify(v));}await p.screenshot({path:'/tmp/dev2.png'});
 await ev(()=>{BT.D.assioma.id='new';BT.next='assioma';document.querySelector('[data-again="1"]').click();});await W(700);assert.equal(await ev(()=>GC.pedals.state),'on');assert.deepEqual(await ev(()=>[BT.asks[0].filters[0].name,GC.known.list.length]),['ASSIOMA 3',5]);
 await ev(()=>{BT.next='padR';document.querySelector('[data-again="4"]').click();});await W(700);assert.deepEqual(await ev(()=>[GC.pads.n,GC.known.list.length]),[1,5]);console.log('next visit without the flag: one press each, no doubles');
 // the browser hands them back: no presses. The trainer is asleep at first

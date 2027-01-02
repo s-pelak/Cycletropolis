@@ -1,11 +1,17 @@
 // IDs and saved-game fields that have been renamed. A saved game from before is brought up to date here, so nothing is lost.
 // Every ID is now its name from the game: 'superSaga' is the Loredale Super Saga. To rename one again, add the old ID here.
-// The game's earlier names. Apart from one check in keep.js, which runs before this, they are only written down here.
-export const OLD_APP='cycletropolis',OLD_PREFIX='rainshadow.',OLD_FILE='Cycletropolis save.json',OLD_DB='cycletropolis';
-const OLD_KEYS={'cycletropolis.owner':'cyclissimo.owner','cycletropolis.before-load':'cyclissimo.before-load'};
+// Aliases for progress created by older builds.
+export const LEGACY_APPS=['grand-cyclissimo','cycletropolis'];
+export const LEGACY_SAVE_FILES=['Grand Cyclissimo save.json','Cycletropolis save.json'];
+export const LEGACY_DBS=['cyclissimo','cycletropolis'];
+export const LEGACY_MIRROR_FILES=['cyclissimo-mirror.json','cycletropolis-mirror.json'];
+export const LEGACY_PREFIXES=['cyclissimo.','rainshadow.'];
+const OLD_KEYS={'cycletropolis.owner':'owner','cycletropolis.before-load':'before-load'};
 // moves everything the browser keeps to its new name. What is already under the new name is left alone
 export function moveKeys(ls,prefix){const names=Array.from({length:ls.length},(_,i)=>ls.key(i));
- for(const k of names){const now=k.startsWith(OLD_PREFIX)?prefix+k.slice(OLD_PREFIX.length):OLD_KEYS[k];if(!now)continue;try{if(ls.getItem(now)===null)ls.setItem(now,ls.getItem(k));ls.removeItem(k);}catch{}}}
+ const move=(old,key)=>{try{if(ls.getItem(prefix+key)===null)ls.setItem(prefix+key,ls.getItem(old));ls.removeItem(old);}catch{}};
+ for(const old of LEGACY_PREFIXES)for(const k of names)if(k.startsWith(old))move(k,k.slice(old.length));
+ for(const k of names)if(Object.hasOwn(OLD_KEYS,k))move(k,OLD_KEYS[k]);}
 
 const pairs=s=>Object.fromEntries(s.trim().split(/\s+/).map(p=>p.split(':')));
 export const BIKE_RENAMES=pairs(`
@@ -41,7 +47,7 @@ const moved=(o,old,now)=>{if(o[old]===undefined)return o;const{[old]:v,...r}=o;r
 const FIX={
  purse(p){if(!isO(p))return p;p=moved(moved(moved(moved(p,'c','spareChange'),'b','bikes'),'w','wheels'),'p','parts');p=field(p,'bikes',a=>list(a,bike));p=field(p,'wheels',a=>list(a,wheel));
   return field(p,'parts',a=>list(a,x=>typeof x==='string'&&x.startsWith('tires:')?'tires:'+tire(x.slice(6)):x));},
- settings(s){if(!isO(s))return s;s=field(s,'bike',bike);s=field(s,'mine',o=>values(o,bike));s=field(s,'wh',o=>values(o,wheel));s=field(s,'pt',keys);
+ settings(s){if(!isO(s))return s;s=field(s,'bike',bike);s=field(s,'mine',o=>values(o,bike));s=field(s,'wh',o=>values(keys(o),wheel));s=field(s,'pt',keys);
   s=field(s,'fit',o=>values(keys(o),f=>isO(f)&&isO(f.tires)?{...f,tires:field(f.tires,'k',tire)}:f));
   return field(s,'look',l=>isO(l)?field(field(l,'fid',bike),'wid',wheel):l);},
  wear:keys,

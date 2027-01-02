@@ -1,7 +1,7 @@
 // How many riders and walkers are near you in the city, the towns and the country, in each world. node test/crowd.mjs
 import {chromium} from 'playwright-core';
 const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const p=await b.newPage({viewport:{width:640,height:360}});let bad=0;p.on('pageerror',e=>{bad++;console.log('ERR',e.stack.slice(0,700));});
-await p.goto(`file://${process.cwd()}/dist/GrandCyclissimo.html?q=medium`);await p.waitForFunction('window.GC?.home',null,{timeout:90000});
+await p.goto(`file://${process.cwd()}/dist/GrandCyclismo.html?q=medium`);await p.waitForFunction('window.GC?.home',null,{timeout:90000});
 const PLACE=['city','town','edge of town','country','boonies'];
 for(const w of['hub','cloud']){const r=await p.evaluate(async w=>{GC.hold(true);if(GC.M.W!==w)await GC.travel(w);GC.setDemo(true);const N=[0,1,2,3,4].map(()=>({n:0,r:0,w:0,c:0,rm:0}));let pops=0;
   for(const id of GC.M.ROUTES.filter(r=>r.km>12).filter((r,i,a)=>i%Math.ceil(a.length/4)===0).map(r=>r.id).concat(GC.M.ROUTES[0].id)){GC.pick(id);GC.startRide();const L=GC.path.total;for(let k=0;k<5;k++){GC.me.s=L*k/5+40;GC.placeBots();const was=new Map();for(let i=0;i<700;i++){GC.tickOnly(.1);if(i<250)continue;const q=N[GC.crowd(GC.me.p.x,GC.me.p.z)],V=GC.bots.filter(b=>b.vis&&!b.sp).length;for(const b of GC.bots){if(b.sp)continue;if(was.get(b)&&!b.vis&&b.gap>1e5&&was.get(b)<120&&was.get(b)>0)pops++;was.set(b,b.vis?b.gap:0);}q.n++;q.r+=V;q.rm=Math.max(q.rm,V);q.w+=GC.life.peds.filter(p=>p.on).length;q.c+=GC.life.cars.filter(c=>c.s>=0).length;}}GC.endRide();}

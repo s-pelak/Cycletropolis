@@ -8,6 +8,10 @@ shots
 .env*
 
 # Personal game saves, numbered browser downloads, and dated backups
+Grand Cyclismo save.json
+Grand Cyclismo save ([0-9]*).json
+Grand Cyclismo save, kept *.json
+# Preserve ignores for backups created by older builds.
 Grand Cyclissimo save.json
 Grand Cyclissimo save ([0-9]*).json
 Grand Cyclissimo save, kept *.json

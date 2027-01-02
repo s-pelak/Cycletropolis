@@ -2,6 +2,9 @@
 import * as THREE from 'three';
 import * as K from './kit.js';
 import {mat} from './env.js';
+import {xcFinish,transmissionFinish} from './paint.js';
+import {electronicGroup,componentTier} from './garage.js';
+import {sidewall,goes,hubPrint,factoryPart} from './parts.js';
 import {get as geo,ask} from './geopool.js';import {clamp,lerp} from './util.js';import * as BKit from './bikekit.js';import {FRAMES,wheelFor,build} from './garage.js';import {paintMat,partsMat} from './paint.js';import {wheelKey,dressParts,tuned} from './parts.js';import {Drive,gearing} from './drivetrain.js';import * as BD from './body.js';import {head} from './head.js';import * as BR from './brenda.js';
 const V=(x,y,z)=>new THREE.Vector3(x,y,z);
 export const DEF={skin:'#e6b08a',hair:'#5a3524',style:'short',jersey:'#ff6f59',accent:'#fff3df',shorts:'#1f3d42',helmet:'#fff3df',bike:'#2f8a8a',socks:'#f4b740',pattern:'hoop',eyes:'#5a3b24',build:'mid',quirk:'coffee',kind:'endure'};
@@ -27,13 +30,49 @@ export class Rider{
   // others on the road start light, and their lettering and close up models come when you first get near them
   const lt=this.o.bot&&!L.fit&&L.dirt===undefined,late=this.late=lt?[]:null;
   const dec=(k,f,par)=>{const go=()=>{const [g,m]=memo(k,f),o=new THREE.Mesh(g,m);o.renderOrder=2;par.add(o);this.dec.push(o);};late?late.push(go):go();},B=(k,j,mt=BM,i)=>{const G=lo=>{const r=geo(k+lo,...j(lo));return i===undefined?r:r[i];},o=new THREE.Mesh(G(lt?1:0),mt);o.castShadow=true;o.receiveShadow=!this.o.bot;this.lean.add(o);this.lods.push([o,()=>G(1),()=>G(0),()=>ask(k+0,...j(0))]);return o;};
-  const tape=pal.t||(K.C(pal[0]).getHSL({}).l>.72&&T==='road'?'#f3f1ea':'#15171a'),gn_=L.fit?tuned(F,W0,L.fit).group:build(F,W0).group,gs=/^SCRAM/.test(gn_)?'scram':/^Champ/.test(gn_)?'champ':'shim',rs=BKit.rimStop(F),fk='f'+F+tape+gs,pair=lo=>['frame',F,tape,lo,gs],pk='p'+F+pal.join()+(pal.n||'')+(pal.f||'');
-  this.fr=B(fk,pair,memo(pk+(FS.rawti?'ti':''),()=>paintMat(FS.rawti?Object.assign(['#a8a297',pal[1],pal[2]],{f:'rawti'}):pal)),0);this.fp=B(fk,pair,BM,1);dec('d'+pk,()=>BKit.decals(F,pal,geo(fk+0,...pair(0))[0]),this.lean);if(memo('fm'+F,()=>BKit.fits(F)||0))dec('fm'+F,()=>0,this.lean);
-  this.wr=B('w'+W+tw+wk_,lo=>['wheel',W,tw,T,0,lo,G.wr,G.dx,rs]);this.wr.position.copy(G.REAR);this.wf=B('v'+W+tw+wk_,lo=>['wheel',W,tw,T,1,lo,G.wr,G.dx,rs]);this.wf.position.copy(G.FRONT);this.hd_=FS.fold?[.225,G.BAR.y+.068,G.BAR.z-.03]:G.BAR?[.315,G.BAR.y+.052,G.BAR.z-.018]:null;for(const w of[this.wr,this.wf])dec('r'+W+tw+wk_+(w===this.wf?'f':''),()=>BKit.rimDecal(W,tw,w===this.wf,G.wr),w);const tk=L.fit?.tires?.k||'stock';for(const w of[this.wr,this.wf])dec('tt'+tw+T+tk+wk_,()=>BKit.tireText(tw,T,tk,G.wr),w);
-  const GR=gearing(F);this.ck=B('c'+T+GR.rings+wk_+gs,lo=>['crank',T,lo,GR.rings,G.dx,gs]);this.F=F;this.ck.position.copy(BB);{const gn=gn_;if(/^(SCRAM|Shimmyno|Champ)/.test(gn))dec('ct'+gn.split(' ')[0],()=>BKit.crankText(gn),this.ck);}this.pd=[-1,1].map(x=>{const o=B('pd'+T,lo=>['pedal',T,lo]);o.userData.s=x;return o;});if(!this.o.bot)this.near(true);
+  // The decal mesh follows the frame's triangles and must share its detail key.
+  const riding=this.riding=!!(G.L?.base&&(this.o.riding||this.o.bot)),level=riding?':ride':'';
+  const spec=L.fit?tuned(F,W0,L.fit):build(F,W0),gn_=spec.group,electronic=electronicGroup(gn_);
+  const fitted=p=>{const k=L.fit?.[p]?.k;return k&&k!=='stock'&&goes(p,k,F,W0)?k:'';};
+  const brakes=fitted('brakes')||factoryPart('brakes',F),saddle=fitted('saddle')||factoryPart('saddle',F);
+  const tape=pal.t||(K.C(pal[0]).getHSL({}).l>.72&&T==='road'?'#f3f1ea':'#15171a'),gs=/^SCRAM/.test(gn_)?'scram':/^Champ/.test(gn_)?'champ':'shim',rs=BKit.rimStop(F),fk='f'+F+tape+gs+level+(electronic?':e':':m')+':'+brakes+':'+saddle,pair=lo=>['frame',F,tape,lo,gs,riding,electronic,brakes,saddle],pk='p'+F+pal.join()+(pal.n||'')+(pal.f||'')+level;
+  const groupMark=/^(SCRAM|Shimmyno|Champ)/.test(gn_)?gn_:'';
+  this.pulley=L.fit?.pulley?.k;
+  if(this.pulley&&!goes('pulley',this.pulley,F,W0))this.pulley=null;
+  this.fr=B(fk,pair,memo(pk+(FS.rawti?'ti':''),()=>paintMat(FS.rawti?Object.assign(['#a8a297',pal[1],pal[2]],{f:'rawti'}):pal)),0);this.fp=B(fk,pair,BM,1);dec('d'+pk+groupMark,()=>BKit.decals(F,pal,geo(fk+0,...pair(0))[0],groupMark),this.lean);if(memo('fm'+F,()=>BKit.fits(F)||0))dec('fm'+F,()=>0,this.lean);
+  const tire=L.fit?.tires,tk=tire?.k||'stock',rub=spec.rub;
+  const tread=T==='mtb'?rub.grade||'':T==='gravel'?rub.use||'':'';
+  const paintWall=sidewall(L.fit,F,W0),xc=FS.xcKit?(riding?1:2):0,wheelKey_=W+tw+wk_+(xc?'xc'+xc:'')+tread+(paintWall?':wall':'')+':'+brakes;
+  this.wr=B('w'+wheelKey_,lo=>['wheel',W,tw,T,0,lo,G.wr,G.dx,rs,xc,tread,!!paintWall,brakes]);this.wr.position.copy(G.REAR);
+  this.wf=B('v'+wheelKey_,lo=>['wheel',W,tw,T,1,lo,G.wr,G.dx,rs,xc,tread,!!paintWall,brakes]);this.wf.position.copy(G.FRONT);
+  this.hd_=FS.fold?[.225,G.BAR.y+.068,G.BAR.z-.03]:G.BAR?[.315,G.BAR.y+.052,G.BAR.z-.018]:null;
+  const hub=hubPrint(W0,L.fit);
+  if(hub.brand||hub.model)for(const w of[this.wr,this.wf])dec('r'+W0+tw+wk_+(w===this.wf?'f':'')+':'+hub.model+hub.ink,()=>BKit.rimDecal(W0,tw,w===this.wf,G.wr,hub),w);
+  const wall=paintWall||(T==='gravel'?'tan':'black');
+  for(const w of[this.wr,this.wf]){
+   const size=xc?(w===this.wf?200:180):0;
+   const valve=BKit.valveAngle(W);
+   dec('tt'+tw+T+tk+wk_+wall+tread+size+':'+valve,()=>BKit.tireText(tw,T,tk,G.wr,size,wall,tread,valve),w);
+  }
+  this.tier=componentTier(gn_);
+  const GR=gearing(F);this.ck=B('c'+T+GR.rings+wk_+gs+(FS.chainline||'')+this.tier,lo=>['crank',T,lo,GR.rings,G.dx,gs,GR.outer,this.tier]);this.F=F;this.ck.position.copy(BB);
+  if(/^(SCRAM|Shimmyno|Champ)/.test(gn_))dec('ct'+gn_+':'+G.dx,()=>BKit.crankText(gn_,G.dx),this.ck);
+  this.pd=[-1,1].map(x=>{const o=B('pd'+T,lo=>['pedal',T,lo]);o.userData.s=x;return o;});if(!this.o.bot)this.near(true);
   // parts from the garage: private copies, so the near and far models are the same from here on
   if(L.fit){this.drive();dressParts(this,F,W0,L.fit);const mine=[this.fp,this.wr,this.wf,this.ck];for(const l of this.lods)if(mine.includes(l[0])){const g=l[0].geometry;l[1]=l[2]=()=>g;}}
   if(L.dirt!==undefined){for(const m of this.mud||[])m.dispose();this.mud=[];const P=own(BM),Q=own(this.fr.material);this.mud=[P,Q];this.fr.material=Q;for(const o of[this.fp,this.wr,this.wf,this.ck])o.material=P;if(this.dv)this.dv.mat=P;this.setDirt(L.dirt);}
+  const transmission=L.dirt===undefined?memo('transmission',()=>transmissionFinish(partsMat())):transmissionFinish(own(this.ck.material));
+  if(L.dirt!==undefined)this.mud.push(transmission);
+  this.ck.material=transmission;
+  if(this.dv)this.dv.cs.material=transmission;
+  if(xc===2){
+   const finish=wheel=>{
+    if(L.dirt===undefined)return memo('xcFinish'+wheel,()=>xcFinish(partsMat(),wheel));
+    const m=xcFinish(own(this.fp.material),wheel);this.mud.push(m);return m;
+   };
+   this.wr.material=this.wf.material=finish(true);
+   this.fp.material=finish(false);
+  }
   this.body();}
  setDirt(d){this.dirt=d;for(const m of this.mud||[]){m.userData.dirt=d;if(m.dirtU)m.dirtU.value=d;}}
  // the rider: one skinned mesh for the body, one for the head
@@ -50,7 +89,12 @@ hk(m,lo=0){const L=this.look;return'h'+(lo?1:0)+[L.skin,L.hair,L.style,L.helmet,
   if(k===2&&this.o.bot&&this.nr!==2){let ok=true;for(const l of this.lods)if(l[3]&&!l[3]())ok=false;if(!ok)k=1;}
   if(this.nr!==k){this.nr=k;for(const o of this.dec)o.visible=v;for(const [o,a,b] of this.lods)o.geometry=k===2?b():a();if(!this.look.moto&&!this.look.fit){if(k===2)this.drive();if(this.dv)this.dv.g.visible=k===2;}}}
  // the live chain and derailleur, made the first time this bike is seen up close
- drive(){if(this.dv)return;const G=BKit.geoOf(this.F),i=G.L?.idler&&G.L.T(...G.L.idler);this.dv=new Drive(this.lean,this.F,this.mud?.[0]||BM,G,{bot:this.o.bot,idler:i&&[-.045,i.y,i.z]});if(this.ratio)this.dv.gear(this.ratio,1);this.dv.turn(this.phase);}
+ drive(){if(this.dv)return;const G=BKit.geoOf(this.F),i=G.L?.idler&&G.L.T(...G.L.idler);
+  const fit=this.look.fit;
+  this.dv=new Drive(this.lean,this.F,this.mud?.[0]||BM,G,{bot:this.o.bot,riding:this.riding,tier:this.tier,
+   pulley:this.pulley,style:fit?.chain?.k,oval:fit?.crank?.k==='oval',idler:i&&[-.045,i.y,i.z]});
+  this.dv.cs.material=this.ck.material;
+  if(this.ratio)this.dv.gear(this.ratio,1);this.dv.turn(this.phase);}
  setMood(m){if(this.mood===m)return;const lo=this.o.bot?this.nr!==2:this.nr!==undefined&&this.nr<2;if(this.o.bot&&!ask(this.hk(m,lo),'head',this.look,m,lo?1:0))return;this.mood=m;this.hd.geometry=this.hg(m,lo);}
  // which position the ride calls for, eased from one to the next
  update(dt,v,cad,lean=0,power=0,grade=0,draft=0){const W=this.W,mt=this.kind==='xc',ped=cad>20&&power>0,ftp=this.ftp||230;this.w+=v/(this.WR||.342)*dt;this.cad=cad;this.tm=(this.tm||0)+dt;

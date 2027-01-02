@@ -1,6 +1,6 @@
 // What a full race field costs: every rider packed around you, in each world. node tools/bikes/race.mjs [file.html] [quality]
 import {createRequire} from 'module';import path from 'node:path';const {chromium}=createRequire(import.meta.url)('playwright');
-const f=path.resolve(process.argv[2]||'dist/GrandCyclissimo.html'),b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']}),p=await b.newPage({viewport:{width:640,height:360}});p.on('pageerror',e=>console.log('ERR',e.stack.slice(0,500)));
+const f=path.resolve(process.argv[2]||'dist/GrandCyclismo.html'),b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']}),p=await b.newPage({viewport:{width:640,height:360}});p.on('pageerror',e=>console.log('ERR',e.stack.slice(0,500)));
 for(const Q of (process.argv[3]||'low,medium,high').split(',')){await p.goto('file://'+f+'?q='+Q);await p.waitForFunction('window.GC?.home',null,{timeout:90000});
  for(const w of['hub','trail','cloud'])console.log(Q,w,JSON.stringify(await p.evaluate(async w=>{GC.hold(true);if(GC.M.W!==w)await GC.travel(w);GC.setDemo(true);const r=GC.M.ROUTES.filter(r=>r.km>5)[0]||GC.M.ROUTES[0];GC.pick(r.id);GC.startRide();GC.me.s=GC.path.total*.3;GC.placeBots();GC.snap?.();
   let n=0;const T=[];for(let i=0;i<14;i++){const B=GC.bots.filter(b=>!b.sp);B.forEach((b,k)=>{b.s=GC.me.s+(k%2?1:-1)*(k>>1)*2.2;});const t=performance.now();GC.frame(performance.now()+i*33);if(i>5)T.push(performance.now()-t);}

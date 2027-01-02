@@ -1,8 +1,8 @@
 // The whole of a rider's progress as one save: what is in it, reading one back, schema migration, and joining two together.
 // Used by the save file (autosave.js), browser mirror (save-mirror.js), and cloud saves (online/account.js). No page or browser code here, so it runs in the tests.
 import {levelOf,START_CHANGE} from './purse.js';
-import {modernize,OLD_APP} from './renames.js';
-export const VERSION=2,APP='grand-cyclissimo',PREFIX='cyclissimo.';
+import {modernize,LEGACY_APPS} from './renames.js';
+export const VERSION=2,APP='grand-cyclismo',PREFIX='cyclismo.';
 // Every key the game keeps in the browser is in one of these two lists. test/save.mjs fails when a new one is in neither.
 export const KEYS=['settings','purse','rides','prs','pbs','done','stamps','eggs','kits','wear','padmap','trio','rode-cloud','serial','tricks','trickn','medals','races','training'];
 export const NOT_SAVED=['trlog','devices','ant','profiles','intro']; // the trainer log, the remembered Bluetooth devices and having seen the opening film only mean something on this computer
@@ -61,7 +61,7 @@ export function migrate(save,migrations=MIGRATIONS,target=VERSION){
 }
 
 export function parse(text){let s;try{s=JSON.parse(text);}catch{throw Error('That file is not a Grand Cyclismo save.');}
- if(!isO(s)||s.app!==APP&&s.app!==OLD_APP||!isO(s.data))throw Error('That file is not a Grand Cyclismo save.');if(!(s.v>=1))throw Error('That save is damaged.');if(s.v>VERSION)throw Error('That save is from a newer version of the game. Update the game first.');
+ if(!isO(s)||s.app!==APP&&!LEGACY_APPS.includes(s.app)||!isO(s.data))throw Error('That file is not a Grand Cyclismo save.');if(!(s.v>=1))throw Error('That save is damaged.');if(s.v>VERSION)throw Error('That save is from a newer version of the game. Update the game first.');
  const m=migrate(s),data=clean(modernize(m.data));
  return{app:APP,v:VERSION,at:isNaN(Date.parse(m.at))?new Date(0).toISOString():new Date(m.at).toISOString(),data};}
 
