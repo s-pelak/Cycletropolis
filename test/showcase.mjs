@@ -1,0 +1,102 @@
+// Local-file showcase smoke and stills. GC.hold keeps shot timing independent of GPU speed.
+import assert from 'node:assert/strict';
+import {chromium} from 'playwright-core';
+import {own} from './own.mjs';
+const browser=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome',
+ args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+try{
+ const p=await browser.newPage({viewport:{width:960,height:540}});
+ const errors=[];
+ p.on('pageerror',e=>errors.push(e.message));
+ await own(p);
+ await p.goto(`file://${process.cwd()}/dist/GrandCyclissimo.html?q=low&still`);
+ await p.waitForFunction('window.GC',null,{timeout:60000});
+ await p.evaluate(()=>{GC.hold(true);GC.openRoom('shop');});
+ await p.waitForSelector('.shr.ready');
+ const run=s=>p.evaluate(s=>GC.room.run(s,.025),s);
+ const active=()=>p.evaluate(()=>GC.room.root.classList.contains('showcase'));
+ const selected=()=>p.evaluate(()=>GC.room.S.at[GC.room.S.type]);
+ const shot=async n=>{
+  await p.waitForFunction(visible=>+getComputedStyle(document.querySelector('.s-ui')).opacity===visible,['menu','mobile','return'].includes(n)?1:0);
+  await p.screenshot({path:`shots/showcase-${n}.png`});
+ };
+ const start=()=>p.click('.shr [data-do=showcase]');
+ await run(2);
+ const bike=await selected();
+ await shot('menu');
+ await start();
+ await run(.15);
+ const dim=()=>p.evaluate(()=>+getComputedStyle(GC.room.root,'::after').opacity);
+ assert.equal(await dim(),0);
+ await run(1.85);
+ assert.equal(await dim(),0);
+ assert(await active());
+ await shot('reveal');
+ await run(1.8);
+ assert(await dim()>0&&await dim()<1);
+ for(const [name,seconds] of [['fork',2.7],['frame',5],['crank',5],['hub',4.5],['profile',4.5],['reverse',4.5]]){
+  await run(seconds);
+  await shot(name);
+  assert.equal(await selected(),bike);
+ }
+ await p.keyboard.press('ArrowRight');
+ await run(1);
+ assert.equal(await dim(),0);
+ await run(1);
+ assert.equal(await dim(),0);
+ assert(await p.isVisible('.s-blend'));
+ await run(.6);
+ await shot('return');
+ assert(!await active());
+ assert.equal(await selected(),bike);
+ await p.click('.shr [data-do=garage]');
+ await run(29);
+ assert(!await active());
+ await run(2);
+ assert(await active());
+ await shot('garage');
+ await p.mouse.click(450,250);
+ await run(2.6);
+ assert(!await active());
+ await start();
+ await run(2.5);
+ await shot('garage-push');
+ for(const [name,seconds] of [['fork',4],['frame',5],['crank',5],['hub',4.5],['profile',4.5],['reverse',4.5],['fork-other',4.5],['frame-other',5]]){
+  await run(seconds);
+  await shot('garage-'+name);
+  assert.equal(await selected(),bike);
+ }
+ await p.evaluate(()=>GC.gp.nav('back'));
+ await run(1);
+ assert.equal(await dim(),0);
+ await run(1);
+ assert.equal(await p.locator('.s-blend').count(),0);
+ await p.screenshot({path:'shots/showcase-garage-return.png'});
+ await run(.6);
+ assert(!await active());
+ assert.equal(await selected(),bike);
+ assert(await p.isVisible('.shr.ready'));
+ await p.setViewportSize({width:390,height:844});
+ await p.evaluate(()=>GC.room.tick(.01));
+ await run(1);
+ await shot('mobile');
+ await p.evaluate(()=>GC.room.close());
+ await p.setViewportSize({width:960,height:540});
+ await p.evaluate(()=>GC.openRoom('shop'));
+ await p.waitForSelector('.shr.ready');
+ await p.evaluate(()=>GC.room.go('portafoglio'));
+ await run(3);
+ await start();
+ await run(3);
+ assert(await active());
+ await shot('covered');
+ await run(6);
+ await shot('sheet-profile');
+ await p.mouse.move(100,200);
+ await run(2.6);
+ assert(!await active());
+ assert.equal(await selected(),'portafoglio');
+ assert(await p.isVisible('.shr [data-do=buy]'));
+ assert.deepEqual(errors,[]);
+ console.log('showcase ok');
+}finally{await browser.close();}

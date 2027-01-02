@@ -72,4 +72,13 @@ export function garageRoom(env){const g=new THREE.Group(),std=o=>new THREE.MeshS
  // light: one lamp straight above, a cool edge from behind, almost nothing else
  const key=new THREE.SpotLight('#fff8ee',74,12,.52,.75,1.6);key.position.set(-1.5,5.2,.1);key.target.position.set(.15,.5,0);key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.camera.near=1;key.shadow.camera.far=9;key.shadow.radius=6;key.shadow.bias=-.0004;key.shadow.normalBias=.015;
  const side2=[-1,1].map(s=>{const l=new THREE.SpotLight('#e9eeff',17,9,.42,.9,1.6);l.position.set(-.6,4.2,s*2.6);l.target.position.set(1.6,1.0,s*2.45);g.add(l,l.target);return l;}),sky=new THREE.HemisphereLight('#c9d3e6','#3a3532',.5);side2[1].castShadow=true;side2[1].shadow.mapSize.set(1024,1024);side2[1].shadow.camera.near=1;side2[1].shadow.camera.far=7;side2[1].shadow.bias=-.0004;side2[1].shadow.normalBias=.01;side2[1].shadow.radius=4;g.add(key,key.target,sky);
- for(const o of g.children)if(o.isMesh&&o.position.z>1.4&&o.position.y>T+.4&&o.position.y<2.45&&!over.includes(o))over.push(o);g.userData={stand:sg,cat,trophies,open:v=>{for(const o of over)o.visible=!v;},tick:t=>{cat.userData.bod.scale.y=.66+.022*Math.sin(t*1.7);cat.userData.tl.rotation.x=Math.sin(t*1.1)*.1;beam.uniforms.t.value=t;},seat:b=>{b?cat.position.set(BENCH.x-.03,T+.075,BENCH.z-.6):cat.position.set(BENCH.x-.05,T,-BENCH.z+.5);},light:l=>{key.intensity=74*l;for(const q of side2)q.intensity=17*(.2+.8*l);sky.intensity=.5*(.3+.7*l);for(const q of cl_)q.intensity=1.25*l;for(const q of glow)q.intensity=1*l;led.color.set('#eef2ff').multiplyScalar(.2+.8*l);beam.uniforms.lit.value=.15+.85*l;}};g.userData.seat(0);return g;}
+ function light(l,focus=0){
+  const background=1-.55*focus;
+  key.intensity=74*l;sky.intensity=.5*(.3+.7*l);
+  for(const q of side2)q.intensity=17*(.2+.8*l)*background;
+  for(const q of cl_)q.intensity=1.25*l*background;
+  for(const q of glow)q.intensity=l*background;
+  led.color.set('#eef2ff').multiplyScalar((.2+.8*l)*background);
+  beam.uniforms.lit.value=(.15+.85*l)*background;
+ }
+ for(const o of g.children)if(o.isMesh&&o.position.z>1.4&&o.position.y>T+.4&&o.position.y<2.45&&!over.includes(o))over.push(o);g.userData={stand:sg,cat,trophies,open:v=>{for(const o of over)o.visible=!v;},tick:t=>{cat.userData.bod.scale.y=.66+.022*Math.sin(t*1.7);cat.userData.tl.rotation.x=Math.sin(t*1.1)*.1;beam.uniforms.t.value=t;},seat:b=>{b?cat.position.set(BENCH.x-.03,T+.075,BENCH.z-.6):cat.position.set(BENCH.x-.05,T,-BENCH.z+.5);},light};g.userData.seat(0);return g;}

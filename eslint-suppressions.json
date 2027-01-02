@@ -215,7 +215,7 @@
   },
   "src/showroom.js": {
     "no-unused-vars": {
-      "count": 4
+      "count": 3
     },
     "no-useless-assignment": {
       "count": 5

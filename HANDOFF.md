@@ -1,5 +1,25 @@
 # Current handoff
 
+## Showcase on current main
+
+- Worktree `showcase-current`, `task/showcase-current` from remote main
+  `67c38a4` (0.4.0). The earlier `showcase` worktree remains intact.
+  Tested preview `dist/GrandCyclissimo.html`, SHA-256
+  `307a4c8f7078e10a7a0d4999da178afc6f7dfc785ecb7b35bda34e38970110b0`.
+  Tracked download unchanged.
+- Preserves Grand Cyclismo branding, controller hints and cached Garage
+  shadows. Showcase starts in the lower action row or after 30 idle seconds.
+  Live-angle push in, 0.7s internal fades, 2.4s pullback. Covered bikes stay
+  covered. The global autosave notice can briefly appear over the scene.
+- Garage Showcase stays on the repair stand, dims the surroundings and
+  shelf lights, keeps the key steady and moves a soft rim light. The wide
+  shots keep the stand behind the frame. Workbench components and stripped
+  frame remain parked. Shop keeps its reflective turntable.
+- Build, syntax, lint, types, fast tests, diff check and Chrome menu,
+  showroom, garageroom and showcase checks passed. Reviewed
+  `shots/garage-board.jpg`. Simulated inputs only. Long race test not
+  rerun locally; see the baseline issue below.
+
 ## Race menu and name correction
 
 - Task worktree: `race-menu-cyclismo`, branch `task/race-menu-cyclismo`, integrated with PR #16 (`a58be56`).
